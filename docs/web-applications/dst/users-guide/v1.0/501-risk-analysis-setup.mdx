@@ -3,6 +3,7 @@ title: 'Setup'
 ---
 
 import CollectionList from '@site/src/components/CollectionList';
+import Figure from '@site/src/components/Figure';
 import FigReference from '@site/src/components/FigureReference';
 import Link from '@docusaurus/Link';
 import NavContainer from '@site/src/components/NavContainer';
@@ -15,8 +16,8 @@ import riskSetupPageCallouts from '@site/static/figures/web-applications/dst/use
 
 # Setup
 
-Before the risk can be computed, each failure mode requires a consequence function. The Setup page (**Risk Analysis > Setup**) assigns these
-functions and identifies the failure modes that still need input. Selecting **Risk Analysis** in the module navigation opens it.
+Each failure mode needs a consequence function before the risk can be computed. On the Setup page (**Risk Analysis > Setup**), you assign these
+functions and find the failure modes that still need input.
 
 <FigReference figKey="dst-users-guide-fig-risk-setup-page" /> shows the page, and
 <TableReference tableKey="dst-users-guide-table-risk-setup-regions" /> describes each numbered region.
@@ -24,7 +25,7 @@ functions and identifies the failure modes that still need input. Selecting **Ri
 <AnnotatedFigure
   figKey="dst-users-guide-fig-risk-setup-page"
   src="figures/web-applications/dst/users-guide/v1.0/figures/risk-setup-page.png"
-  alt="The Risk Analysis Setup page. The Non-failure consequences row reads Non-Failure with a Change on Results Data link. The setup table has the columns Failure Mode / Location, Hazard, Response, Consequence Function, APF, EALL and EAD, with rows for PFM 01 (Overtopping function, APF 4.29E-07), PFM 03 (Composite response, Prior to Overtopping function, APF 4.91E-06) with its two location rows beneath, PFM 10, PFM 21 and PFM 22. The Total row reads an APF of 2.66E-04, an EALL of 7.21E-05 and an EAD of $9.71E+02. Below the table, the status reads Computed 2:11 PM beside an Export to TotalRisk button. The Mean Risk Plot for Excess Societal Risk shows a point for each failure mode and the Total (adjusted)."
+  alt="The Risk Analysis Setup page. The Non-failure consequences row reads Non-Failure with a Change on Results Data link. The setup table has the columns Failure Mode / Location, Hazard, Response, Consequence Function, APF, EALL and EAD, with rows for PFM 01 (Overtopping function, APF 4.29E-07), PFM 03 (Composite response, Prior to Overtopping function, APF 4.91E-06) with its two location rows beneath, PFM 10, PFM 21 and PFM 22. The Total row reads an APF of 5.08E-04, an EALL of 1.34E-04 and an EAD of $1.55E+03. Below the table, the status reads Computed 11:24 PM beside an Export to TotalRisk button. The Mean Risk Plot for Excess Societal Risk shows a point for each failure mode and the Total (adjusted)."
   caption="The Risk Analysis Setup page."
   width="100%"
   tableKey="dst-users-guide-table-risk-setup-regions"
@@ -43,9 +44,9 @@ functions and identifies the failure modes that still need input. Selecting **Ri
 
 ## Assigning Consequence Functions
 
-The setup table has one row per failure mode, with a row beneath it for each of its locations, and a **Total** row.
-<TableReference tableKey="dst-users-guide-table-risk-setup-columns" /> lists its columns. The one input on the page is the **Consequence Function**
-of each failure mode; it saves when chosen (see [Saving](./040-working-in-dst.mdx#saving)). The locations share their failure mode's function.
+The setup table has one row per failure mode, a row beneath it for each of its locations, and a **Total** row.
+<TableReference tableKey="dst-users-guide-table-risk-setup-columns" /> lists its columns. The only input on the page is the **Consequence Function**
+of each failure mode. It saves automatically (see [Saving](./040-working-in-dst.mdx#saving)).
 
 <TableVertical
   tableKey="dst-users-guide-table-risk-setup-columns"
@@ -59,9 +60,9 @@ of each failure mode; it saves when chosen (see [Saving](./040-working-in-dst.md
     ['Read-only', 'Read-only', 'Read-only', 'Required', 'Read-only', 'Read-only', 'Read-only'],
     [
       'The failure mode, and its locations beneath it.',
-      'Flood (the stage–AEP hazard function) or Seismic, from the failure mode type.',
+      'Flood: the flood hazard curve.',
       'Defined, Composite for a failure mode with locations, or Evaluate → when no system response curve is defined yet.',
-      'One of the failure functions from Results Data. A function with nothing to send yet is unavailable. One selection drives both EALL and EAD.',
+      'One of the failure functions from Results Data. One selection drives both EALL and EAD.',
       'The annual probability of failure (marginal).',
       'The expected annual life loss (marginal).',
       'The expected annual damages (marginal).',
@@ -69,84 +70,118 @@ of each failure mode; it saves when chosen (see [Saving](./040-working-in-dst.md
   ]}
 />
 
+The **Consequence Function** drop-down lists the failure functions from the Results Data page. A function with nothing to send yet is listed, but
+you cannot choose it. A row still assigned such a function shows its name grayed out. A location row shows its failure mode's function, which all its
+locations share.
+
+The failure mode rows show marginal risk. The **Total** row is the system-combined (adjusted) result. It is computed once every row is complete. An
+incomplete row has an amber left edge, and the page messages give the reason.
+
+### Response
+
 The **Response** column shows the state of each row's system response curve:
 
-- **Defined** means the row has an active system response curve. Selecting it opens a **System Response Preview** of the curve, from the "DST
-  curve" or a "User-defined curve", with **Linear** and **Log** buttons for the probability axis. Selecting **Defined** again, selecting outside the
-  preview, or pressing <kbd>Esc</kbd> closes it.
-- **Composite** appears on a failure mode with locations. Its response combines its locations, which share the failure mode's consequence function.
-- **Evaluate →** appears when no system response curve is defined yet, and opens the Failure Mode Evaluation page (see
+- **Defined** means the row has an active system response curve. Selecting **Defined** opens a **System Response Preview** of the curve
+  (<FigReference figKey="dst-users-guide-fig-risk-analysis-setup-srp-preview" />). Its subtitle says whether it is the DST curve or a
+  user-defined curve.
+  **Linear** and **Log** set the probability axis.
+- **Composite** appears on a failure mode with locations. Its response combines the responses of its locations.
+- **Evaluate →** appears when no system response curve is defined yet. It opens the Failure Mode Evaluation page (see
   [Failure Mode Evaluation](./340-failure-mode-evaluation.mdx)).
 
-The **Consequence Function** drop-down lists the failure functions from the Results Data page. A function with nothing to send yet is listed but
-cannot be chosen, and a row still assigned such a function shows its name grayed out. A location row shows its failure mode's function, with the
-tooltip "Shared by all locations; select the consequence function on the failure-mode row".
-
-The failure mode rows show marginal risk. The **Total** row is the system-combined (adjusted) result, computed once every row is complete. An
-incomplete row has an amber edge, and the page messages give the reason.
+<Figure
+  figKey="dst-users-guide-fig-risk-analysis-setup-srp-preview"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/risk-setup-srp-preview.png"
+  alt="The Defined link of the PFM 10 row, beside its Prior to Overtopping consequence function, with the System Response Preview open below it. The preview is titled 'PFM 10 — Foundation Backward Erosion Piping — DST curve' and plots probability against headwater elevation (ft-NAVD88) from 727 to 812 ft on a log axis, with Linear and Log buttons and Log selected."
+  caption="The System Response Preview of a failure mode."
+  width="58%"
+/>
 
 ## Non-Failure Consequences
 
-The **Non-failure consequences** row names the non-failure function chosen on the Results Data page. It applies to every failure mode: it gives the
-background risk, and DST compares it with each failure function to find the excess life loss and damages. It is read-only here; **Change on Results
-Data** (or **Select one on Results Data** when none is chosen) opens that page. The info button explains how the non-failure consequences are used.
+The **Non-failure consequences** row names the non-failure function chosen on the Results Data page. It applies to every failure mode. It gives
+the background risk, and DST compares it with each failure function to find the excess life loss and damages. The row is read-only. **Change on
+Results Data**, or **Select one on Results Data** when none is chosen, opens that page. The **?** button explains how the non-failure consequences
+are used (<FigReference figKey="dst-users-guide-fig-risk-analysis-setup-non-failure-info" />).
 
-With no non-failure function, the row reads "None selected: taken as zero", and with one that has no results yet, "[name]: nothing to send yet,
-taken as zero". In both cases the background consequences are taken as zero.
+<Figure
+  figKey="dst-users-guide-fig-risk-analysis-setup-non-failure-info"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/risk-setup-non-failure-info.png"
+  alt="The Non-failure consequences row, reading Non-Failure, with the help open. Titled 'How the non-failure consequences are used', it says the function represents conditions when the dam does not fail, applies to every failure mode, and is the function selected as non-failure on its card on Results Data; without one, the background consequences are taken as zero. Under Background flood risk, it provides the non-failure consequences used to calculate background flood risk. Under PFM excess consequences, it is compared with each PFM-specific function to determine the excess life loss and excess damages."
+  caption="How the non-failure consequences are used."
+  width="72%"
+/>
+
+With no non-failure function, the row reads "None selected: taken as zero". With one that has nothing to send yet, it reads "[name]: nothing to
+send yet, taken as zero". In both cases the background consequences are taken as zero, and the page messages give a warning.
 
 ## Compute Status and Export
 
-The status beside the table reads "Computing…", "Computed [time]", "[K] of [N] failure modes need input" or "Not computed". The risk recomputes
-whenever an input upstream changes.
+The status below the table reads "Computing…", "Computed [time]", "[K] of [N] failure modes need input" or "Not computed"
+(<FigReference figKey="dst-users-guide-fig-risk-setup-page" />).
 
-**Export to TotalRisk** downloads an RMC-TotalRisk project (.tra) with the system diagram and one diagram for each failure mode location, for life
-loss and economic cost. It does not need a computed result.
+**Export to TotalRisk** downloads an RMC-TotalRisk project (.tra). The project holds the system diagram and one diagram for each failure mode
+location, for life loss and for economic cost. The export does not need computed results. It does need the flood hazard curve and at least one
+failure mode with a usable system response curve. When the project cannot be built, a message below the button gives the reason.
 
 ## Risk Preview
 
-The **Mean Risk Plot for Excess Societal Risk** plots each failure mode, once its inputs are complete, and the **Total (adjusted)**, as annual
-probability of failure against expected life loss given failure, with the tolerable risk guideline line for EALL = 1E-03. Failure modes with an
-APF below 1E-07 are not plotted and are listed in a footnote. The full results are on the Results page (see
-[Results](./502-risk-analysis-results.mdx)).
+The **Mean Risk Plot for Excess Societal Risk** plots each failure mode with its marginal risk once its inputs are complete
+(<FigReference figKey="dst-users-guide-fig-risk-setup-page" />). It also plots the **Total (adjusted)**. Each point is the annual probability of
+failure against the expected life loss given failure. The dashed line is the tolerable risk guideline, labeled "EALL = 1E-03". A failure mode whose
+point falls outside the plot is listed in a note below it: "APF < 1E-07 (not plotted): [failure modes]". The full results are on the Results page
+(see [Results](./502-risk-analysis-results.mdx)).
 
 ## Common Problems
 
-When the status reads "[K] of [N] failure modes need input", the page messages list each missing input (see
-[Page Messages](./040-working-in-dst.mdx#page-messages)). The common messages and their resolutions are:
+When the status reads "[K] of [N] failure modes need input", the page messages list what is missing (see
+[Page Messages](./040-working-in-dst.mdx#page-messages)). Each message names the failure mode, and the location where it applies. The common
+messages and their resolutions are:
 
 <CollectionList
   anchorPrefix="problem"
   defaultOpen="none"
   items={[
     {
-      title: '"[failure mode] has no consequence function. Choose one on Risk Setup."',
+      title: '"[failure mode]: no consequence function"',
       child: (
         <>
           <p>
-            The user chooses a function in the row's <strong>Consequence Function</strong> drop-down.
+            No function is chosen, the chosen function was deleted, or it is now the non-failure function. Choose a failure function in
+            the row's <strong>Consequence Function</strong> drop-down.
           </p>
         </>
       ),
     },
     {
-      title: '"[failure mode]\'s consequence function, [name], has nothing to send yet. See Results Data."',
+      title: '"[failure mode]: its consequence function has nothing to send yet"',
       child: (
         <>
           <p>
-            The user runs the function's loading levels on the Consequence Analysis page, or enters its rows on the Results Data page.
+            Run the function's loading levels on the Consequence Analysis page, or enter its rows on the Results Data page (see <Link
+            to="/docs/web-applications/dst/users-guide/v1.0/results-data">Results Data</Link>).
           </p>
         </>
       ),
     },
     {
-      title: '"[failure mode]\'s consequence function, [name], is now a non-failure function. Choose a failure function on Risk Setup." or "[failure mode]\'s consequence function no longer exists. Choose another on Risk Setup."',
-    },
-    {
-      title: '"[location] has no active system response curve."',
+      title: '"[failure mode], [location]: no active system response curve"',
       child: (
         <>
           <p>
-            The user selects <strong>Evaluate →</strong> and completes the location's system response.
+            Select <strong>Evaluate →</strong> and complete the system response of the location. The message "invalid system response
+            curve" means the active curve has a value that is not a probability.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: '"[failure mode], [location]: crest elevation not available"',
+      child: (
+        <>
+          <p>
+            The overtopping failure mode needs the crest elevation of each location's cross section. Enter it on the Dam Information page
+            (see <Link to="/docs/web-applications/dst/users-guide/v1.0/dam-information">Dam Information</Link>).
           </p>
         </>
       ),
@@ -156,7 +191,7 @@ When the status reads "[K] of [N] failure modes need input", the page messages l
       child: (
         <>
           <p>
-            The user corrects the curve on the Flood Hazard page (see <Link to="/docs/web-applications/dst/users-guide/v1.0/flood-hazard">Flood
+            Correct the curve on the Flood Hazard page (see <Link to="/docs/web-applications/dst/users-guide/v1.0/flood-hazard">Flood
             Hazard</Link>).
           </p>
         </>
@@ -167,13 +202,20 @@ When the status reads "[K] of [N] failure modes need input", the page messages l
       child: (
         <>
           <p>
-            The user selects failure modes on the Failure Mode Selection page.
+            Select failure modes on the Failure Mode Selection page.
           </p>
         </>
       ),
     },
     {
       title: '"The DST recommendation for PFM-[NN] changed. Confirm your decision on the Failure Mode Selection page; until then PFM-[NN] is left out of the risk analysis."',
+      child: (
+        <>
+          <p>
+            Confirm the decision for that failure mode on the Failure Mode Selection page.
+          </p>
+        </>
+      ),
     },
   ]}
 />
@@ -188,18 +230,19 @@ Other cases:
       child: (
         <>
           <p>
-            Its tooltip reads "No consequence functions yet: set them up on Results Data". The user runs the consequence simulations, or adds a
-            function on the Results Data page.
+            Its tooltip reads "No consequence functions yet: set them up on Results Data". Run the consequence simulations, or add a function
+            on the Results Data page.
           </p>
         </>
       ),
     },
     {
-      title: 'The row or column reads "Consequences module required"',
+      title: 'A warning reads "[function] isn\'t ready, so it is sent as it is. See Results Data."',
       child: (
         <>
           <p>
-            The Consequences module is not available to the screening.
+            The function still has something to send, but a loading level is left out or a table does not form a curve of its own. The notes under
+            the function's graphs on the Results Data page say why.
           </p>
         </>
       ),
@@ -209,8 +252,8 @@ Other cases:
       child: (
         <>
           <p>
-            When the risk calculation service is down, the page reports "The risk calculation service could not be reached. Existing results are
-            unchanged; the analysis will recompute when the service recovers."
+            When the risk calculation service cannot be reached, the page messages read "The risk calculation service could not be reached.
+            Existing results are unchanged; the analysis will recompute when the service recovers."
           </p>
         </>
       ),

@@ -4,6 +4,7 @@ title: 'Review'
 
 import CollectionList from '@site/src/components/CollectionList';
 import Figure from '@site/src/components/Figure';
+import FigureInline from '@site/src/components/FigureInline';
 import FigReference from '@site/src/components/FigureReference';
 import Link from '@docusaurus/Link';
 import NavContainer from '@site/src/components/NavContainer';
@@ -42,7 +43,7 @@ the screening is Complete. The review levels and their reviewers are set up in t
     [
       "Submits the screening for review. Assigns the review lead of each level and adds or removes reviewers. Responds to comments for the screening team, and submits the team's responses for backcheck.",
       'Responds to comments for the screening team.',
-      "Is assigned to one review level. Adds comments during the level's review period, and imports comments or submits No Comments during its review or resolution period. Edits and deletes the reviewer's own comments during the review period. Closes or returns the reviewer's own comments during backcheck.",
+      "Is assigned to a review level. Adds comments during the level's review period, and imports comments or submits No Comments during its review or resolution period. Edits and deletes the reviewer's own comments during the review period. Closes or returns the reviewer's own comments during backcheck.",
       "A reviewer marked (Lead) on the level. Does everything a reviewer does, and also ends the review period, adds or removes reviewers, marks reviewers Unresponsive, closes or backchecks other reviewers' comments, and approves or rejects the level.",
       'Reads the review levels and their comments.',
     ],
@@ -82,19 +83,34 @@ whether the screening's inputs can be changed in each.
 />
 
 The first level starts its review period as soon as the screening is submitted. Each later level starts its review period as soon as the level
-before it is approved, and its reviewers are notified. While inputs are locked, a strip across the top of every page explains why (see
+before it is approved. While inputs are locked, a strip across the top of every page explains why (see
 [Input Lock](./040-working-in-dst.mdx#input-lock)).
 
 Resolution and backcheck repeat in rounds until every comment is closed, and the level's page shows the round number. A review lead can reject the
 review at any time from the review period through backcheck, which ends the review of the whole screening, not only of that level (see
 [Rejecting a Review](#rejecting-a-review)).
 
+### Review Notifications
+
+DST notifies the people who act next at each step of the review (see [The Site Header](./040-working-in-dst.mdx#the-site-header)):
+
+- A level's review period starts: the level's reviewers and the Facilitator.
+- The review period ends: the Facilitator and Team Members.
+- The responses are submitted for backcheck: the level's reviewers.
+- Comments are returned in backcheck: the Facilitator and Team Members.
+- Every comment is closed: the review lead.
+- A level is approved: the Facilitator.
+- The review is rejected: the Facilitator and the level's reviewers.
+- A reviewer is added to a level: the reviewer and the review lead.
+
+Nobody is notified of an action they took themselves. These notifications appear in DST only; no email is sent.
+
 ## Submitting for Review
 
 The Facilitator submits the screening from **Review > Submission Readiness** once every page tile reads Ready. Submitting starts the first level's
-review period, notifies its reviewers and locks the screening's inputs. A submission cannot be withdrawn except by a rejection. The steps, the
-readiness statuses and the confirmation dialog are described in [Submitting for Review](./040-working-in-dst.mdx#submitting-for-review). When
-**Submit for Review** stays unavailable, see [Submit for Review is unavailable](#problem-submit-for-review-is-unavailable).
+review period, notifies its reviewers and locks the screening's inputs. To withdraw a submission, the Facilitator asks the review lead of the active
+level to reject it. The steps, the readiness statuses and the confirmation dialog are described in
+[Submitting for Review](./040-working-in-dst.mdx#submitting-for-review). When **Submit for Review** stays unavailable, see [Submit for Review is unavailable](#problem-submit-for-review-is-unavailable).
 
 ## Review Levels
 
@@ -133,8 +149,7 @@ The Review Levels page (**Review > Review Levels**) lists every review level of 
   ]}
 />
 
-An approved level's card also shows "Approved on [date] by [name]". When no levels are set up, the page reads "No review levels configured. Go to
-Screening Management to add levels."
+An approved level's card also shows "Approved on [date] by [name]".
 
 ## Opening a Review Level
 
@@ -203,9 +218,21 @@ each numbered region.
   ]}
 />
 
-Before its review period starts, a level's page shows only its name and "This level's review period starts automatically when the screening is
-submitted." or "This level's review period starts automatically when the previous level is approved." When other reviewers add or change comments
-while the page is open, a **New comments available — Refresh** button appears above the table; selecting it updates the list.
+Before its review period starts, a level's page shows only its name, a note on when the review period starts and, for the Facilitator, administrators
+and the review lead, the **Review Team** button (<FigReference figKey="dst-users-guide-fig-review-pending-level" />). The note reads "This level's
+review period starts automatically when the screening is submitted." for the first level and "This level's review period starts automatically when
+the previous level is approved." for later levels.
+
+<Figure
+  figKey="dst-users-guide-fig-review-pending-level"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/review-pending-level.png"
+  alt="The Level 1 page of Thistlewood Dam Screening before submission, signed in as the Facilitator. Below the heading Level 1, the note reads 'This level's review period starts automatically when the screening is submitted.' above a Review Team (2) button."
+  caption="A review level waiting for its review period."
+  width="100%"
+/>
+
+When other reviewers add or change comments while the page is open, a **New comments available — Refresh** button appears above the table.
+Selecting it updates the list.
 
 ### Filtering Comments
 
@@ -224,14 +251,12 @@ lists them.
       'All Statuses, Open, Responded, Closed, Concurrence.',
       'All Categories, then the modules Screening Information, Documents, Hazards, Response, Consequences, Risk Analysis and Major Findings, and General.',
       'All Sub-categories, then the pages of the chosen category. Unavailable until a category with pages, that is, not Documents or General, is chosen.',
-      "All Reviewers, then the signed-in user marked (you), then the level's other reviewers. Shown only when the level has reviewers.",
+      "All Reviewers, then your own name marked (you), then the level's other reviewers. Shown only when the level has reviewers.",
       'All, Critical only, Non-critical only.',
-      '15 (the default), 25 or 50 rows per page.',
+      '15, 25 or 50 rows.',
     ],
   ]}
 />
-
-When no comment matches, the table reads "No comments match the current filters."
 
 :::tip
 
@@ -252,7 +277,7 @@ reviewer.
 
 ### Reading a Comment
 
-The comment table lists the level's comments for the current review cycle, with the columns **#** (with an icon for a critical comment),
+The comment table lists the level's comments, with the columns **#** (with an icon for a critical comment),
 **Category** and **Sub-category** (the module and page the comment concerns, or "-" when it names no page), **Author**, **Comment** and **Status**.
 Resting the pointer on a long comment shows all of it. <TableReference tableKey="dst-users-guide-table-review-comment-statuses" /> lists the
 statuses.
@@ -277,11 +302,10 @@ statuses.
 Selecting a row opens the comment in a panel headed **Comment #N**. The panel shows the comment's category, sub-category, a **Critical** tag when it
 applies, its status, its text, and its author and date, with "(edited [date and time])" when the author has changed it. Below these, the thread lists
 each **Team Response** with its disposition, each **Backcheck** reply, and a final **Closed** or **Closed without response** entry. The actions
-available below the thread depend on the user's role and the level's phase, as described in the sections that follow. The × button, <kbd>Esc</kbd>
-or a selection outside the panel closes it.
+available below the thread depend on your role and the level's phase, as described in the sections that follow.
 
-After a rejection, the comments of the earlier review cycle remain on the level as a read-only record, under the collapsed **Archived Comments
-(Prior Cycles)** section below the table.
+After a rejection, the comments of the rejected cycle stay on their level. When the level is reviewed again, they are listed in the table with the
+new comments.
 
 ### The Review Team
 
@@ -291,8 +315,18 @@ The Facilitator, administrators and the level's review lead.
 
 :::
 
-**Review Team** opens a dialog listing the level's reviewers, the review lead marked **(Lead)**. During and after the review period, each reviewer
-has a participation status:
+**Review Team** opens a dialog listing the level's reviewers, the review lead marked **(Lead)**
+(<FigReference figKey="dst-users-guide-fig-review-team-dialog" />). The button is not shown once the level is approved.
+
+<Figure
+  figKey="dst-users-guide-fig-review-team-dialog"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/review-team-dialog.png"
+  alt="The Review Team dialog for Level 1 before submission, signed in as the Facilitator. The note reads 'Add or remove reviewers before this level's review period starts. The Facilitator assigns the review lead.' Below it, an Add Reviewer box holds a 'Search by name or email...' field. The reviewers listed are Sam Okafor, marked (Lead), and Dana Whitfield, with a remove button."
+  caption="The Review Team dialog of a level waiting for its review period."
+  width="63%"
+/>
+
+Once the review period starts, each reviewer has a participation status:
 
 - **Pending**: the reviewer has not yet commented or submitted No Comments.
 - **Participated**: the reviewer has commented or submitted No Comments. The review lead counts as Participated when the review period ends.
@@ -306,17 +340,35 @@ reviewers, such as **Review Team (2)**. In the dialog:
   here; only the Facilitator or an administrator assigns the review lead, on the Screening Management page. During resolution and backcheck the team
   cannot be changed.
 - **Marking Unresponsive.** During the active phases the review lead selects **Mark Unresponsive** beside a Pending reviewer, enters a
-  **Justification (required)** and selects **Confirm**. **Remove Unresponsive** reverses it, except during backcheck. When the review lead ends the
-  review period, every reviewer still Pending is marked Unresponsive.
+  **Justification (required)** and selects **Confirm** (<FigReference figKey="dst-users-guide-fig-review-mark-unresponsive" />). **Remove
+  Unresponsive** reverses it, except during backcheck. When the review lead ends the review period, every reviewer still Pending is marked
+  Unresponsive.
+
+<Figure
+  figKey="dst-users-guide-fig-review-mark-unresponsive"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/review-mark-unresponsive.png"
+  alt="The Review Team dialog for Level 1 during its review period, signed in as the review lead. The note reads 'Reviewers you add now are notified and can comment right away. Reviewers who have commented in this review cycle can't be removed. Anyone who has not responded by the end of the period may be marked Unresponsive.' Below the Add Reviewer search box, Sam Okafor (Lead) reads Participated, and Dana Whitfield reads Pending, with Mark Unresponsive and remove buttons. Below Dana Whitfield, the Justification (required) box reads 'Dana Whitfield is on leave until after the review period ends.', followed by Confirm and Cancel."
+  caption="Marking a reviewer Unresponsive."
+  width="63%"
+/>
 
 ### Importing and Exporting Comments
 
-**Export**, available to everyone who can open the level, downloads comments as an Excel workbook (.xlsx). In the **Export Comments** dialog, the user
-checks the levels to include, or **Select all**, and selects **Export N Levels**. The workbook has one worksheet per level, and one row per comment of
-the current review cycle with the columns **Comment #**, **Category**, **Commenter**, **Comment Text**, **Critical**, **Status**, **Disposition**,
-**Response Text** and **Backcheck Text**. The last three hold only the latest team response and the latest backcheck reply; earlier replies in a
-thread and archived comments are not exported. The file is named for the screening, the level and the date, for example
+**Export**, available to everyone who can open the level, downloads comments as an Excel workbook (.xlsx). In the **Export Comments** dialog
+(<FigReference figKey="dst-users-guide-fig-review-export-comments" />), check the levels to include, or **Select all**, and select **Export N
+Levels**. The workbook has one worksheet per level, and one row per comment of the current review cycle with the columns **Comment #**,
+**Category**, **Commenter**, **Comment Text**, **Critical**, **Status**, **Disposition**, **Response Text** and **Backcheck Text**. The last three hold
+only the latest team response and the latest backcheck reply. Earlier replies in a thread and comments of earlier review cycles are not exported. The
+file is named for the screening and the date, and for the level when one level is exported, for example
 `Screening-Name_Level-1_comments_2026-11-20.xlsx`.
+
+<Figure
+  figKey="dst-users-guide-fig-review-export-comments"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/review-export-comments.png"
+  alt="The Export Comments dialog. The note reads 'Select which review levels to include in the export.' Below a Select all check box, Level 1 is checked, with a Review Period badge, and Level 2 is unchecked, with a Pending badge. The buttons Export 1 Level and Cancel follow."
+  caption="The Export Comments dialog."
+  width="63%"
+/>
 
 **Import** adds many comments at once.
 
@@ -332,7 +384,8 @@ The level's reviewers, during the review and resolution periods.
     {
       title: (
         <>
-          In the <strong>Import Comments</strong> dialog, choose <strong>Upload file</strong> and select <strong>Select & Upload File</strong> to
+          In the <strong>Import Comments</strong> dialog (<FigReference figKey="dst-users-guide-fig-review-import-comments" />), choose{' '}
+          <strong>Upload file</strong> and select <strong>Select & Upload File</strong> to
           choose a filled .xlsx template (<strong>Download import template</strong> provides a blank one), or choose <strong>Paste rows</strong>, paste
           rows copied from a spreadsheet in the column order Category, Sub-category, Comment, Critical, and select <strong>Preview Rows</strong>. A
           header row is optional.
@@ -340,7 +393,8 @@ The level's reviewers, during the review and resolution periods.
       ),
       result: (
         <>
-          The <strong>Preview Import</strong> step lists each row with its status and a count of valid rows, warnings and errors.
+          The <strong>Preview Import</strong> step lists each row with its status and a count of valid rows, warnings and errors (
+          <FigReference figKey="dst-users-guide-fig-review-import-preview" />).
         </>
       ),
     },
@@ -366,18 +420,33 @@ The level's reviewers, during the review and resolution periods.
   ]}
 />
 
-DST checks every row when the rows are read and again after each edit in the preview:
+<Figure
+  figKey="dst-users-guide-fig-review-import-comments"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/review-import-comments.png"
+  alt="The Import Comments dialog with Upload file selected and Paste rows beside it. The note reads 'Upload a filled .xlsx template to bulk-import comments. Need the template?', followed by a Download import template link and a Select & Upload File button."
+  caption="The Import Comments dialog."
+  width="63%"
+/>
+
+<Figure
+  figKey="dst-users-guide-fig-review-import-preview"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/review-import-preview.png"
+  alt="The Preview Import dialog. The summary reads 2 valid, 1 warnings, 1 errors and 4 total rows. The table, with the columns #, Category, Sub-category, Comment, Critical and Status, lists four rows: row 1, Hazards, Flood Hazard, 'Extend the flood hazard curve to cover the 822 ft loading level.', critical, Valid; row 2, Hazards, Stage Duration, 'State the period of record used for the stage-duration curve.', Valid; row 3, Response, Dam Information, 'Add the source of the embankment material properties.', Warning, 'Critical defaulted to No.'; and row 4, Hydrology, no sub-category, 'Compare the inflow design flood with the latest state study.', Error, 'Invalid category: “Hydrology”.' Each row has a delete button. The buttons Import 3 Comments (unavailable), Start Over and Cancel follow."
+  caption="The Preview Import step, with a warning and an error."
+  width="100%"
+/>
+
+DST checks every row in the preview, and again after each edit:
 
 - **Category** must name one of the seven modules or General, in any capitalization. Otherwise the row has the error 'Invalid category: "[value]".'
 - **Sub-category** is optional. When given, it must name a page of the row's category, or the row has the error '"[page]" is not a sub-category of
   [category].'
-- **Comment** is required ("Comment text is required.") and holds at most 5,000 characters ("Comment text exceeds the 5000-character limit.").
+- **Comment** is required ("Comment text is required.").
 - **Critical** takes Yes or No. A blank cell is taken as No with the warning "Critical defaulted to No.", and any other value is taken as No with the
   warning 'Unrecognized critical value: "[value]". Defaulted to No.'
 
-Rows with warnings are imported; rows with errors must be corrected or deleted first. When the first row has Category and Comment headings, DST reads
-the columns by their headings rather than by their order. Blank rows are skipped, an import holds at most 5,000 rows, and only the first worksheet of
-an uploaded workbook is read. Imported comments count as the reviewer's participation. A reviewer who has submitted No Comments must revert it before
+Rows with warnings are imported; correct or delete rows with errors first. When the first row has Category and Comment headings, DST reads
+the columns by their headings rather than by their order. Only the first worksheet of an uploaded workbook is read. Imported comments count as the reviewer's participation. A reviewer who has submitted No Comments must revert it before
 importing.
 
 ## Adding Comments
@@ -388,7 +457,8 @@ The level's reviewers, during its review period.
 
 :::
 
-An **Add a review comment** button at the lower right of every page of the screening opens the **New Comment** panel
+An **Add a review comment** button <FigureInline src="figures/web-applications/dst/users-guide/v1.0/figures/inline-images/add-review-comment.png" /> at
+the lower right of every page of the screening opens the **New Comment** panel
 (<FigReference figKey="dst-users-guide-fig-review-new-comment-panel" />). The reviewer can continue reading and navigating the screening while the
 panel is open.
 
@@ -416,7 +486,7 @@ panel is open.
       'The module the comment concerns: one of the seven modules, or General. Defaults to the module of the page on screen.',
       'The page the comment concerns. Defaults to the page on screen. Unavailable for Documents and General, which have no pages.',
       'The comment text. Submit Comment stays unavailable until it holds text.',
-      'Flags the comment as critical. Unchecked by default.',
+      'Flags the comment as critical.',
     ],
   ]}
 />
@@ -452,8 +522,8 @@ To add a comment:
   ]}
 />
 
-A comment is not saved until it is submitted. While the Comment box is empty, Category and Sub-category follow the page on screen; once it holds
-text they stay fixed, and the draft is kept when the panel is closed and opened again. **Clear** empties the form.
+A comment is not saved until you submit it. While the Comment box is empty, Category and Sub-category follow the page on screen; once it holds
+text they stay fixed, and the draft is kept when you close the panel and open it again. **Clear** empties the form.
 
 **Existing Comments**, at the bottom of the panel, lists comments already made, so the reviewer can avoid repeating one. **Scope** chooses between the
 page on screen and **Entire screening**, which adds Category and Sub-category filters and shows each comment's level and author. **Author** chooses
@@ -495,7 +565,7 @@ table.
 ### Editing and Deleting a Comment
 
 During the review period, the author of a comment sees **Edit** and **Delete** in its panel. **Edit** opens the comment's Category, Sub-category,
-Comment and **Mark as critical** for change; **Save changes** keeps the change and **Cancel** discards it. **Delete** asks for confirmation.
+Comment and **Mark as critical** for change, and **Save changes** saves them. **Delete** asks for confirmation.
 
 :::caution
 
@@ -506,14 +576,22 @@ review period.
 
 ### Ending the Review Period
 
-The review lead ends the review period with **End Review Period**, on the Review Levels page or on the level's page. The confirmation dialog states
-that reviewers can no longer submit or revise comments, that the screening team can begin responding, and which reviewers will be marked Unresponsive
-because they have not participated. Selecting **End Review Period** in the dialog moves the level to its resolution period, unlocks the screening's
-inputs and notifies the screening team.
+The review lead ends the review period with **End Review Period**, on the Review Levels page or on the level's page. The confirmation dialog
+(<FigReference figKey="dst-users-guide-fig-review-end-review-period" />) states that reviewers can no longer submit or revise comments, that the
+screening team can begin responding, and which reviewers will be marked Unresponsive because they have not participated. Selecting **End Review
+Period** in the dialog moves the level to its resolution period, unlocks the screening's inputs and notifies the Facilitator and Team Members.
+
+<Figure
+  figKey="dst-users-guide-fig-review-end-review-period"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/review-end-review-period-dialog.png"
+  alt="The End Review Period — Level 1 dialog. It reads 'Ending the review period moves this level into the Resolution Period. After you confirm:' above three points: reviewers can no longer submit or revise comments; the screening team can begin responding to submitted comments; and the reviewer Dana Whitfield will be auto-marked Unresponsive because they have not participated. It ends with 'Are you sure you want to end the review period?' above the Cancel and End Review Period buttons."
+  caption="The End Review Period confirmation."
+  width="63%"
+/>
 
 ## Responding to Comments
 
-During the resolution period, the Facilitator and Team Members respond to every comment and may change the screening to address them. A strip above
+During the resolution period, the Facilitator, Team Members and administrators respond to every comment and may change the screening to address them. A strip above
 the level's heading shows the round, such as "Resolution — round 1", the number of comments awaiting a team response, and the screening's Submission
 Readiness status (<FigReference figKey="dst-users-guide-fig-review-resolution-strip" />).
 
@@ -586,7 +664,7 @@ To respond to a comment:
   ]}
 />
 
-A further response can be added to a Responded comment during the same resolution period. Changes to the screening clear the verification of the
+You can add a further response to a Responded comment during the same resolution period. Changes to the screening clear the verification of the
 pages they touch, and those pages must be verified again before backcheck (see [Human Verification](./040-working-in-dst.mdx#human-verification)).
 **Go to Submission Readiness** in the strip opens the Submission Readiness page to find them.
 
@@ -676,12 +754,20 @@ The review lead, on another reviewer's comment.
 
 :::
 
-The **Review Lead Actions** box is used when a reviewer cannot act:
+The **Review Lead Actions** box (<FigReference figKey="dst-users-guide-fig-review-lead-actions" />) is used when a reviewer cannot act:
 
 - **Force Close**, while the comment is Open or Responded, closes it. The lead enters a **Force close justification (required for the record)** and
   selects **Confirm Force Close**. The justification appears in the comment's Closed entry.
 - **Backcheck on Behalf**, during backcheck, replies for the author. The lead enters a **Backcheck comment** and a **Lead justification (required for
   the record)** and selects **Submit Backcheck**, which returns the comment to the team.
+
+<Figure
+  figKey="dst-users-guide-fig-review-lead-actions"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/review-lead-actions.png"
+  alt="The comment panel for Comment #2 during the review period, signed in as the Level 1 review lead. The tags read Hazards, Flood Hazard and Open, above the comment 'Check the gage datum used for the stage record near 800 ft.' and the line 'By Dana Whitfield on 11/28/2026, 8:53:55 AM'. Below it, the Review Lead Actions box holds a Force Close button."
+  caption="The Review Lead Actions box on another reviewer's comment."
+  width="50%"
+/>
 
 ## Approving or Rejecting a Level
 
@@ -735,12 +821,22 @@ Review** attestation, and the level marked approved.
 ### Rejecting a Review
 
 The review lead rejects the review with **Reject**, in the level's header during the review and resolution periods or in the decision panel during
-backcheck. The **Reject Review** dialog requires a **Justification (required)**; **Reject Review** confirms.
+backcheck. The **Reject Review** dialog (<FigReference figKey="dst-users-guide-fig-review-reject-dialog" />) requires a **Justification
+(required)**, and **Reject Review** confirms. The Facilitator and the level's reviewers are notified. The reviewers stay assigned to their levels but
+cannot open the screening again until it is resubmitted.
+
+<Figure
+  figKey="dst-users-guide-fig-review-reject-dialog"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/review-reject-dialog.png"
+  alt="The Reject Review dialog. It reads 'Rejecting this review resets all review progress. The screening returns to In Progress, its inputs unlock, and it must pass through every review level again after it is resubmitted. Comments from this review cycle are kept as a read-only record. This cannot be undone.' The Justification (required) box reads 'The screening was submitted before the updated spillway rating curve was added. Resubmit once it is included.', followed by the Reject Review and Cancel buttons."
+  caption="The Reject Review dialog."
+  width="63%"
+/>
 
 :::caution
 
 Rejecting resets all review progress. The screening returns to In Progress, its inputs unlock, and it must pass through every review level again after
-it is resubmitted. The comments of the rejected cycle are kept as a read-only record. A rejection cannot be undone.
+it is resubmitted. The comments of the rejected cycle are kept on their levels. A rejection cannot be undone.
 
 :::
 
@@ -758,7 +854,7 @@ it is resubmitted. The comments of the rejected cycle are kept as a read-only re
             The button stays unavailable until every tile on the Submission Readiness page reads Ready. Selecting a tile opens its page. An <strong>Incomplete</strong> page
             lists what it needs in its page messages (see <Link to="/docs/web-applications/dst/users-guide/v1.0/working-in-dst#page-messages">Page
             Messages</Link>); a <strong>Not verified</strong> page needs its verification badge selected; a <strong>Blocked</strong> page waits on
-            another page, and resting the pointer on its tile highlights the pages it waits on, which must be resolved first. The Screening Management
+            another page, and resting the pointer on its tile highlights the pages it waits on; resolve those first. The Screening Management
             tile stays Incomplete until the screening has at least two review levels, each with a review lead ("Set up at least two review levels in
             Screening Management." and "Assign a review lead to [level]."). A Testing screening can never be submitted ("Testing screenings cannot be
             submitted for review.").
@@ -772,7 +868,7 @@ it is resubmitted. The comments of the rejected cycle are kept as a read-only re
         <>
           <p>
             This page message appears when a page stopped being ready after the Submission Readiness page loaded, for example because another team
-            member changed it. The user reloads the Submission Readiness page, resolves the tiles that are no longer Ready and submits again.
+            member changed it. Reload the Submission Readiness page, resolve the tiles that are no longer Ready and submit again.
           </p>
         </>
       ),
@@ -810,7 +906,7 @@ it is resubmitted. The comments of the rejected cycle are kept as a read-only re
       child: (
         <>
           <p>
-            Only the Facilitator and Team Members respond, and only while the level is in its resolution period. During the review period the team
+            Only the Facilitator, Team Members and administrators respond, and only while the level is in its resolution period. During the review period the team
             waits for the review lead to end it; during backcheck the team waits for the reviewers to return or close the comments.
           </p>
         </>
@@ -822,7 +918,7 @@ it is resubmitted. The comments of the rejected cycle are kept as a read-only re
         <>
           <p>
             Resting the pointer on the button shows the reason. "Every open comment needs a team response before backcheck." means at least one
-            comment is still Open; setting the <strong>Status</strong> filter to <strong>Open</strong> lists them. "The screening must pass Submission
+            comment is still Open; set the <strong>Status</strong> filter to <strong>Open</strong> to list them. "The screening must pass Submission
             Readiness before backcheck. Re-verify any page your changes affected." means a change during resolution cleared a page's verification or
             left a page incomplete; <strong>Go to Submission Readiness</strong> shows which pages to correct and verify.
           </p>
@@ -870,8 +966,8 @@ it is resubmitted. The comments of the rejected cycle are kept as a read-only re
       child: (
         <>
           <p>
-            Another user changed the comment, for example by responding to it or closing it, before this user's action was saved. DST does not apply
-            the action and reloads the comment. The user reads the updated comment and repeats the action if it is still needed. "This review level
+            Another user changed the comment, for example by responding to it or closing it, before your action was saved. DST does not apply the action
+            and reloads the comment. Read the updated comment and repeat the action if it is still needed. "This review level
             was modified by another user. Your view has been refreshed." means the same for a level action, such as approving the level or submitting
             for backcheck.
           </p>

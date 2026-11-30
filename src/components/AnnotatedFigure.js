@@ -211,7 +211,7 @@ const AnnotatedFigure = ({
                   <th className="table-header" style={{ textAlign: 'center', width: '3.5em' }}>
                     {numberHeader}
                   </th>
-                  <th className="table-header" style={{ textAlign: 'left' }}>
+                  <th className="table-header" style={{ textAlign: 'left', whiteSpace: 'nowrap' }}>
                     {regionHeader}
                   </th>
                   <th className="table-header" style={{ textAlign: 'left', minWidth: '26ch' }}>
@@ -225,7 +225,7 @@ const AnnotatedFigure = ({
                     <td className="table-body-cell" style={{ textAlign: 'center', verticalAlign: 'top' }}>
                       <span className="callout-marker callout-marker--inline">{c.n}</span>
                     </td>
-                    <td className="table-body-cell" style={{ verticalAlign: 'top' }} {...cell(c.region)} />
+                    <td className="table-body-cell" style={{ verticalAlign: 'top', whiteSpace: 'nowrap' }} {...cell(c.region)} />
                     <td className="table-body-cell" style={{ verticalAlign: 'top' }} {...cell(c.text)} />
                   </tr>
                 ))}

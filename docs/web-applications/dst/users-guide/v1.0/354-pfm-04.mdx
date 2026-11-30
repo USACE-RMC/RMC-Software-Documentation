@@ -3,6 +3,7 @@ title: 'PFM-04: CLE due to Poor Compaction within the Core'
 ---
 
 import CollectionList from '@site/src/components/CollectionList';
+import Figure from '@site/src/components/Figure';
 import FigReference from '@site/src/components/FigureReference';
 import Link from '@docusaurus/Link';
 import NavContainer from '@site/src/components/NavContainer';
@@ -16,12 +17,11 @@ import pfm04PageCallouts from '@site/static/figures/web-applications/dst/users-g
 
 # PFM-04: CLE due to Poor Compaction within the Core
 
-The PFM-04 page produces the SRP curve for CLE along a flaw left in the core by poor
-compaction, or along a path where leakage through the embankment has been observed. PFM-04 is loaded by the reservoir
-pool, and the SRP is plotted against headwater elevation. [Failure Mode Pages](./342-failure-mode-pages.mdx) and
-[System Response](./343-system-response.mdx) describe the parts every failure mode page shares.
+PFM-04 is CLE along a flaw left in the core by poor compaction, or along a path where leakage through the embankment has been observed.
+[Failure Mode Pages](./342-failure-mode-pages.mdx) and [System Response](./343-system-response.mdx) describe the parts every failure mode page
+shares.
 
-The user opens a PFM-04 location from **Response > Failure Mode Evaluation** (see [Opening a Location](./341-locations.mdx#opening-a-location)).
+Open a PFM-04 location from **Response > Failure Mode Evaluation** (see [Opening a Location](./341-locations.mdx#opening-a-location)).
 The page heading reads **04 - CLE due to Poor Compaction within the Core**. To evaluate a location:
 
 <ProcessList
@@ -71,34 +71,17 @@ describes each numbered region.
   ]}
 />
 
-## Location and Cross Section
+## Cross Section
 
-A PFM-04 location is one embankment cross section. The failure mode may have any number of locations, and **Copy location** copies a location with
-all of its inputs, overrides and results (see [Locations](./341-locations.mdx)). [The Page Toolbar](./342-failure-mode-pages.mdx#the-page-toolbar)
-describes the toolbar, and <TableReference tableKey="dst-users-guide-table-pfm-04-toolbar-inputs" /> describes its inputs.
-
-<TableVertical
-  tableKey="dst-users-guide-table-pfm-04-toolbar-inputs"
-  colWidths={['14ch', '7ch', '11ch', '57ch']}
-  alt="The toolbar inputs of a PFM-04 location page"
-  caption="PFM-04 toolbar inputs"
-  headers={[[{ value: 'Field' }, { value: 'Units' }, { value: 'Required' }, { value: 'Description' }]]}
-  columns={[
-    ['Location', 'Cross Section', 'SRP mode'],
-    ['—', '—', '—'],
-    ['Required', 'Required', 'Required'],
-    [
-      'The location name. A blank name is not saved ("Name cannot be empty.").',
-      'An embankment (earth) cross section from the Dam Information page. Supplies the geometry, the zones and their materials, and the headwater range.',
-      'DST Based SRP (default) or User Defined SRP.',
-    ],
-  ]}
-/>
+A PFM-04 location evaluates one embankment (earth) cross section from the Dam Information page. The cross section supplies the geometry, the zones
+and their materials, and the headwater range. The failure mode may have any number of locations (see [Locations](./341-locations.mdx)). The
+toolbar works as described in [The Page Toolbar](./342-failure-mode-pages.mdx#the-page-toolbar).
 
 ## Core Flaw and Seepage Pathway
 
-Where DST places the flaw, and which material governs initiation, are set in the **Core flaw and seepage pathway** section. DST places the flaw at the
-observed leakage elevation when leakage through the embankment has been observed, and otherwise one third of the way from normal pool to the crest.
+The **Core flaw and seepage pathway** section sets where DST places the flaw and which material governs initiation. When leakage through the
+embankment has been observed, DST places the base of the flaw at the leakage elevation. Otherwise it places it one third of the way from normal
+pool to the crest.
 <TableReference tableKey="dst-users-guide-table-pfm-04-inputs" /> describes the inputs.
 
 <TableVertical
@@ -109,43 +92,65 @@ observed leakage elevation when leakage through the embankment has been observed
   headers={[[{ value: 'Field' }, { value: 'Units' }, { value: 'Required' }, { value: 'Description' }]]}
   columns={[
     ['Observed leakage', 'Leakage elevation', 'Initiation material'],
-    ['—', 'ft', '—'],
-    ['Read-only', 'Conditional: leakage observed', 'Required'],
+    ['—', 'ft or m', '—'],
+    ['Read-only', 'Conditional: required when leakage is observed', 'Required'],
     [
-      'Yes, No, Unknown or Not answered, from Failure Mode Screening question 11; the information icon links to step 11.',
-      'The elevation of the observed leakage or wet spot, between the embankment base and the crest, one decimal place. The base of the flaw is placed here.',
-      'The material treated as representative of the whole failure pathway, chosen from the materials the pathway crosses. Default: the pathway material with the lowest critical shear stress (Auto). Reads No usable materials until the candidates are known.',
+      'From Failure Mode Screening question 11.',
+      'Shown only when leakage is observed. The elevation of the observed leakage or wet spot, between the embankment base and the crest.',
+      'The material treated as representative of the whole failure pathway, chosen from the materials the pathway crosses. Default: the pathway material with the lowest critical shear stress, marked (Default) and Auto. Reads No usable materials until the candidates are known.',
     ],
   ]}
 />
 
-Choosing a different initiation material is an override with a justification (see
-[Characterization](./342-failure-mode-pages.mdx#characterization)); the revert button beside it ("Revert to the most erodible material") restores
-the default. The section's inputs save automatically (see [Saving](./040-working-in-dst.mdx#saving)).
+A different initiation material changes the badge to **Manual** and needs a justification (see
+[Justifications](./342-failure-mode-pages.mdx#justifications)). The revert button beside the badge restores the most erodible material
+(<FigReference figKey="dst-users-guide-fig-pfm-04-initiation-manual" />).
+
+<Figure
+  figKey="dst-users-guide-fig-pfm-04-initiation-manual"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/pfm-04-initiation-manual.png"
+  alt="The Initiation material drop-down set to Clay core. Beside its label are a Manual badge, a revert button and a justification button highlighted to show that a justification is needed."
+  caption="An initiation material changed from the default."
+  width="46%"
+/>
+
+Until DST can place the flaw, the drop-down reads **No usable materials** and a note below it says why
+(<FigReference figKey="dst-users-guide-fig-pfm-04-no-usable-materials" />; see
+[The Initiation material drop-down reads "No usable materials"](#problem-the-initiation-material-drop-down-reads-no-usable-materials)).
+
+<Figure
+  figKey="dst-users-guide-fig-pfm-04-no-usable-materials"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/pfm-04-no-usable-materials.png"
+  alt="The inputs of a PFM-04 location with no cross section selected: Observed leakage reads No, and the Initiation material drop-down is disabled and reads No usable materials. The note below it reads 'The candidates are known once the flaw elevation is calculated.'"
+  caption="The Initiation material drop-down before the flaw is placed."
+  width="46%"
+/>
 
 ### Readings
 
-The readings show the values DST derives, or a dash until the system response has been calculated: **Core compaction** (Well compacted, Poorly
-compacted, Very poorly compacted or Unknown, from Failure Mode Screening question 4, with a link to step 4), **Height** and **Width-to-height
-ratio** (the base width up to the first drain or filter, divided by the embankment height; shown only when leakage is not observed), **Base of flaw
-elevation** and **Seepage path length**.
+The readings show the values DST derives. Except for the core compaction, they show a dash until the system response is calculated:
+
+- **Core compaction**: Well compacted, Poorly compacted, Very poorly compacted or Unknown, from Failure Mode Screening question 4.
+- **Height** and **Width-to-height ratio**: the embankment height, and the base width up to the first drain or filter divided by that height.
+  Shown only when leakage is not observed.
+- **Base of flaw elevation** and **Seepage path length**.
 
 ### Pathway Figure
 
 The drawing shows the selected cross section to scale with the pathway along the flaw. DST reads the pathway from the drawing on the Dam Information
-page: it follows the section at the flaw elevation from the upstream face and stops at the first drain or filter, so the seepage path length is the
-distance to that filter, or the full width of the embankment when there is none. Changing the drawing changes the pathway.
+page. The pathway runs through the section at the flaw elevation from the upstream face to the first drain or filter, or across the full width of
+the embankment when there is none. Its length is the seepage path length. A change to the drawing changes the pathway.
 
 ### Node Assumption Cards
 
-One card per node states how DST treats it at this location: **Flaw** (when leakage is observed, the flaw is assigned a probability of 1),
-**Initiation**, **Filter compatibility**, **Roof support**, and, when they reduce the probability, **Flow limitation** and **Crack filling**.
+One card per node states how DST treats it at this location: **Initiation**, **Filter compatibility** and **Roof support**, and, when they reduce
+the probability, **Flow limitation** and **Crack filling**. When leakage is observed, a **Flaw** card states that the flaw was assigned a
+probability of 1.
 
 ### Advanced Initiation Overrides
 
-**Advanced initiation overrides** replaces the screening defaults for the two initiation parameters with site-specific distributions. Its
-description reads "Screening defaults come from the governing initiation material and stay locked until a site-specific distribution is chosen."
-<TableReference tableKey="dst-users-guide-table-pfm-04-overrides" /> lists the parameters.
+The collapsed **Advanced initiation overrides** section replaces the screening defaults for the two initiation parameters with site-specific
+distributions. <TableReference tableKey="dst-users-guide-table-pfm-04-overrides" /> lists the parameters.
 
 <TableVertical
   tableKey="dst-users-guide-table-pfm-04-overrides"
@@ -157,22 +162,20 @@ description reads "Screening defaults come from the governing initiation materia
     ['Critical shear stress, τ<sub>c</sub>', 'Initial pipe diameter'],
     ['psf', 'mm'],
     ['Optional', 'Optional'],
-    ['Default: a Triangular distribution from the initiation material.', 'Default: Triangular, 2, 3 and 5 mm (minimum, most likely, maximum).'],
+    [
+      'The shear stress below which the initiation material does not erode. The default depends on the initiation material.',
+      'The diameter of the initial pipe along the flaw.',
+    ],
   ]}
 />
 
 For each parameter, the **Distribution** drop-down offers the default, labeled for example **Default (Triangular)**, and **Deterministic**,
-**Uniform**, **Triangular** and **PERT**. The minimum must be greater than zero and less than the maximum, and for Triangular and PERT the most
-likely value must lie between them. The section works as described in [Parameter Overrides](./342-failure-mode-pages.mdx#parameter-overrides).
-
-Changing any input in this section recalculates the system response (see
-[Automatic Calculation](./040-working-in-dst.mdx#automatic-calculation)) and clears the location's verification (see
-[Verifying a Location](./342-failure-mode-pages.mdx#verifying-a-location)).
+**Uniform**, **Triangular** and **PERT**. The section works as described in [Parameter Overrides](./342-failure-mode-pages.mdx#parameter-overrides).
 
 ## System Response
 
-The **System Response** section shows the SRP against **Headwater Elevation (ft)** on a logarithmic probability axis, as a table of up to eight
-headwaters and a chart. It works as described in [System Response](./343-system-response.mdx).
+The **System Response** section shows the SRP against **Headwater Elevation**, in the screening's elevation units, as a table of up to eight
+headwaters and a chart with a logarithmic probability axis. It works as described in [System Response](./343-system-response.mdx).
 <TableReference tableKey="dst-users-guide-table-pfm-04-nodes" /> lists the nodes.
 
 <TableVertical
@@ -199,19 +202,24 @@ headwaters and a chart. It works as described in [System Response](./343-system-
 
 ## User-Defined SRP
 
-With **User Defined SRP** selected, the page replaces its sections with a table of **Headwater Elevation (ft)** and **Probability** and its chart.
+With **User Defined SRP** selected, the page replaces its sections with a table of **Headwater Elevation** and **Probability** and its chart.
 The table works as described in [User-Defined SRP](./343-system-response.mdx#user-defined-srp).
 
 ## Failure Mode Summary
 
 The **Failure mode summary** tray lists the screening answers this location reads that were answered Unknown, the overrides and the nodal revisions
-(see [Failure Mode Summary](./342-failure-mode-pages.mdx#failure-mode-summary)). For PFM-04, an Unknown embankment compaction is treated as between
-bulldozer compaction and no formal compaction, and an Unknown embankment leakage is treated as not observed.
+(see [Failure Mode Summary](./342-failure-mode-pages.mdx#failure-mode-summary)). For PFM-04:
+
+- An Unknown embankment compaction is treated as between bulldozer compaction and no formal compaction.
+- An Unknown embankment leakage is treated as not observed.
+- The overrides are the critical shear stress and the initial pipe diameter when a distribution is chosen, and the initiation material when it
+  differs from the default.
 
 ## Page Messages
 
 The page messages button lists the messages in <TableReference tableKey="dst-users-guide-table-pfm-04-messages" /> (see
-[Page Messages](./040-working-in-dst.mdx#page-messages)). [Parameter] is Critical shear stress or Initial pipe diameter.
+[Page Messages](./040-working-in-dst.mdx#page-messages)). [Parameter] is Critical shear stress or Initial pipe diameter, and other text in square
+brackets stands for the value shown.
 
 <TableVertical
   tableKey="dst-users-guide-table-pfm-04-messages"
@@ -222,7 +230,6 @@ The page messages button lists the messages in <TableReference tableKey="dst-use
   headers={[[{ value: 'Severity' }, { value: 'Message' }]]}
   columns={[
     [
-      'Required input',
       'Required input',
       'Required input',
       'Required input',
@@ -256,6 +263,8 @@ The page messages button lists the messages in <TableReference tableKey="dst-use
       'Error',
       'Error',
       'Warning',
+      'Warning',
+      'Warning',
     ],
     [
       'Select a cross section for this location.',
@@ -271,7 +280,6 @@ The page messages button lists the messages in <TableReference tableKey="dst-use
       'Enter the elevation of the observed leakage or wet spot.',
       'Answer question 4 on the Failure Mode Screening page.',
       'Answer question 11 on the Failure Mode Screening page.',
-      'The Dam Information page reports a cutoff or seepage barrier wall with no wall type selected. Select its type there so the flow-limitation credit can be applied.',
       'The Dam Information page reports a cutoff or seepage barrier wall with no top elevation. Enter it there, or mark the wall as reaching the crest, so the flow-limitation credit can be applied.',
       '[Parameter]: enter the deterministic value.',
       '[Parameter]: enter the minimum and maximum.',
@@ -291,6 +299,8 @@ The page messages button lists the messages in <TableReference tableKey="dst-use
       '[Parameter]: the minimum must be greater than zero.',
       '[Parameter]: the minimum must be less than the maximum.',
       '[Parameter]: parameters must satisfy minimum ≤ most likely ≤ maximum with minimum &lt; maximum.',
+      'The Dam Information page reports a cutoff or seepage barrier wall with no wall type selected. Select its type there so the flow-limitation credit can be applied.',
+      "The normal pool can't be taken from the stage-duration curve ([reason]), so the Dam Data normal pool ([elevation]) is used instead.",
       "No Operational Data tailwater relationship covers this location's full headwater analysis range, or none is defined. Where tailwater is unknown the model takes no downstream head, which raises the hydraulic gradient driving initiation.",
     ],
   ]}
@@ -314,13 +324,13 @@ are described in [Common Problems](./342-failure-mode-pages.mdx#common-problems)
           </p>
           <ul>
             <li>
-              "The candidates are known once the flaw elevation is calculated." DST cannot place the flaw yet. The user completes the required inputs
+              "The candidates are known once the flaw elevation is calculated." DST cannot place the flaw yet. Complete the required inputs
               in the page messages, most often the cross section, the Stage Duration page (for the normal pool) or, when leakage is observed, the
               leakage elevation.
             </li>
             <li>
               "No pathway material carries a USCS classification with a default critical shear stress. Review the cross section materials on Dam
-              Information." The user assigns a supported USCS classification to the materials of the cross section's zones on the Dam Information page
+              Information." Assign a supported USCS classification to the materials of the cross section's zones on the Dam Information page
               (see <Link
               to="/docs/web-applications/dst/users-guide/v1.0/failure-mode-pages#problem-a-material-has-no-uscs-classification">A material
               has no USCS classification</Link>).
@@ -334,8 +344,8 @@ are described in [Common Problems](./342-failure-mode-pages.mdx#common-problems)
       child: (
         <>
           <p>
-            Failure Mode Screening question 11 reports leakage through the embankment, so DST places the flaw at the leakage elevation. The user
-            enters <strong>Leakage elevation</strong>, between the embankment base and the crest.
+            Failure Mode Screening question 11 reports leakage through the embankment, so DST places the flaw at the leakage elevation. Enter
+            <strong>Leakage elevation</strong>, between the embankment base and the crest.
           </p>
         </>
       ),
@@ -345,8 +355,10 @@ are described in [Common Problems](./342-failure-mode-pages.mdx#common-problems)
       child: (
         <>
           <p>
-            Without observed leakage, DST places the flaw one third of the way from normal pool to the crest and takes the normal pool from the Stage
-            Duration page. The user completes <Link to="/docs/web-applications/dst/users-guide/v1.0/stage-duration">Stage Duration</Link>.
+            Without observed leakage, DST places the flaw one third of the way from normal pool to the crest. It takes the normal pool from the Stage
+            Duration page, or from the Dam Data page when the stage-duration curve cannot provide one. Complete <Link
+            to="/docs/web-applications/dst/users-guide/v1.0/stage-duration">Stage Duration</Link>, or enter the normal pool on the <Link
+            to="/docs/web-applications/dst/users-guide/v1.0/dam-data">Dam Data</Link> page.
           </p>
         </>
       ),
@@ -368,8 +380,8 @@ are described in [Common Problems](./342-failure-mode-pages.mdx#common-problems)
       child: (
         <>
           <p>
-            No tailwater relationship on the Operational Data page covers the location's headwater range, so DST assumes no downstream head. The user
-            adds or extends a relationship on <Link to="/docs/web-applications/dst/users-guide/v1.0/operational-data#tailwater">Operational
+            No tailwater relationship on the Operational Data page covers the location's headwater range, so DST assumes no downstream head. Add or
+            extend a relationship on <Link to="/docs/web-applications/dst/users-guide/v1.0/operational-data#tailwater">Operational
             Data</Link> when tailwater is known.
           </p>
         </>

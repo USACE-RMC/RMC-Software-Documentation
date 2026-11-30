@@ -2,25 +2,26 @@
 title: 'Seismic Hazard'
 ---
 
+import Link from '@docusaurus/Link';
+import AnnotatedFigure from '@site/src/components/AnnotatedFigure';
 import CollectionList from '@site/src/components/CollectionList';
 import Figure from '@site/src/components/Figure';
 import FigReference from '@site/src/components/FigureReference';
-import Link from '@docusaurus/Link';
 import NavContainer from '@site/src/components/NavContainer';
 import TableReference from '@site/src/components/TableReference';
 import TableVertical from '@site/src/components/TableVertical';
 import Video from '@site/src/components/Video';
 import VideoReference from '@site/src/components/VideoReference';
-import { MEDIA_WIDTH } from './_media-width.js';
-import AnnotatedFigure from '@site/src/components/AnnotatedFigure';
 import seismicHazardDstBasedCallouts from '@site/static/figures/web-applications/dst/users-guide/v1.0/figures/seismic-hazard-dst-based.callouts.json';
+import { MEDIA_WIDTH } from './_media-width.js';
 
 <NavContainer link="/web-applications/dst" linkTitle="Dam Screening Tool" document="web-applications/dst/users-guide" />
 
 # Seismic Hazard
 
-A seismic hazard curve gives the AEP of each level of ground motion. The Seismic Hazard page (**Hazards > Seismic
-Hazard**) holds one or more such curves, obtained either from the USGS (**DST Based**) or from the user (**User Defined**).
+A seismic hazard curve gives the AEP of each level of ground motion at the dam. The Seismic Hazard page, under **Hazards > Seismic Hazard**, holds
+one or more such curves. DST retrieves the curves from the USGS (**DST Based**), or the team enters them (**User Defined**).
+
 <FigReference figKey="dst-users-guide-fig-seismic-hazard-dst-based" /> shows the page with DST-based curves, and
 <TableReference tableKey="dst-users-guide-table-hazards-seismic-hazard-regions" /> describes each numbered region.
 
@@ -44,40 +45,71 @@ Hazard**) holds one or more such curves, obtained either from the USGS (**DST Ba
   ]}
 />
 
+:::note[Availability]
+The Facilitator, Team Members and administrators can edit the page while the screening's inputs are open for editing; everyone else sees it
+read-only.
+:::
+
 ## Source
 
-**DST Based** retrieves the curves from the USGS dynamic seismic hazard web service for the dam's coordinates on the Dam Data page. A screening
-opens in DST Based mode where it is available. **User Defined** accepts curves the user enters.
+**DST Based** uses curves from the USGS dynamic seismic hazard web service for the dam's latitude and longitude on the Dam Data page. **User
+Defined** uses curves the team enters (see [Data Sources](./040-working-in-dst.mdx#data-sources)). The page starts in DST Based mode wherever DST
+Based is available.
 
 :::note[Availability]
-**DST Based** is available only when the dam's coordinates lie in a region the USGS seismic hazard models cover: the conterminous United States,
-Alaska, Hawaii, and Puerto Rico and the U.S. Virgin Islands.
+**DST Based** is available only when the dam lies in a region the USGS seismic hazard models cover: the conterminous United States, Alaska, Hawaii,
+and Puerto Rico with the U.S. Virgin Islands. For any other dam, enter the curves in User Defined mode.
 :::
 
-## Fetching USGS Curves (DST Based)
+## USGS Curves (DST Based)
 
-Before the first fetch, the page reads "No seismic hazard data fetched yet". The user selects **Fetch USGS data**. While the fetch runs, the page shows "Fetching Seismic Hazard Data…" with its progress and the site class being queried.
+DST fetches the USGS curves when the screening is created. It fetches them again whenever the dam's latitude or longitude changes, on the Dam Data
+page, on the Overview map or through a re-fetch from the NID. When the new location is outside the USGS model regions, the page changes to User
+Defined. While a fetch runs, the page reads "Fetching Seismic Hazard Data…" and shows its progress.
 
-:::note[Requires]
-A successful fetch before the page can be verified.
-:::
+When no curves have been fetched, the page reads "No seismic hazard data fetched yet"
+(<FigReference figKey="dst-users-guide-fig-seismic-hazard-not-fetched" />). **Fetch USGS data** starts the fetch.
 
-Once the curves are in place, the status line reads **Last fetched:** and the date. Its information icon, **USGS Data Source**, lists the **NSHM
-Model**, the **Coordinates** and the **Service**, with a **Dam location** map. To fetch again, the user selects **Re-fetch** and confirms in the
-**Re-fetch from USGS?** dialog; the fresh curves for the dam's current coordinates replace the current ones.
+<Figure
+  figKey="dst-users-guide-fig-seismic-hazard-not-fetched"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/seismic-hazard-not-fetched.png"
+  alt="The Seismic Hazard page in DST Based mode before any fetch. A card reads 'No seismic hazard data fetched yet' and 'Dynamic Seismic Hazard Curves have not been pulled from USGS for this screening. Fetch them now — the pull runs in the background and this view updates as it progresses.', with a Fetch USGS data button at the right."
+  caption="The Seismic Hazard page before the USGS curves are fetched."
+  width="100%"
+/>
+
+Once the curves are in place, the status line reads **Last fetched:** and the date. The question-mark button beside the date opens **USGS Data
+Source**. The panel lists the **NSHM Model**, the **Coordinates** and the **Service**, with a map of the dam location
+(<FigReference figKey="dst-users-guide-fig-seismic-hazard-source-info" />).
+
+<Figure
+  figKey="dst-users-guide-fig-seismic-hazard-source-info"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/seismic-hazard-source-info.png"
+  alt="The USGS Data Source panel open beside 'Last fetched: Nov 19, 2026' on the Seismic Hazard page. It lists NSHM Model 'Conterminous U.S. 2023 (conus-2023.R2)', Coordinates 42.804090, -90.621830, and Service 'USGS NSHMP dynamic hazard web service (earthquake.usgs.gov)'. Below, a satellite map headed Dam location marks the dam."
+  caption="The data source details of the USGS curves."
+  width="80%"
+/>
+
+**Re-fetch** retrieves the curves again. The **Re-fetch from USGS?** dialog asks for confirmation; **Continue and re-fetch** starts the fetch. The
+fresh curves for the dam's current coordinates replace the current ones.
 
 ### Choosing Which Curves to Show
 
-The **Chart Filters**, **Site Classes**, **Source Components** and **Intensity Measure Types (IMTs)**, each take one or more values. The table and
-chart show one curve for every combination of the selected values: two site classes and two IMTs with **Total**, for example, plot four curves. A
-new screening starts with **BC**, **Total** and **PGA**, which plots one curve, as in <FigReference figKey="dst-users-guide-fig-seismic-hazard-dst-based" />.
-The choices save with the page.
+The **Chart Filters** are **Site Classes**, **Source Components** and **Intensity Measure Types (IMTs)**. Each takes one or more values. The table
+and chart show one curve for every combination of the selected values. For example, two site classes and two IMTs with **Total** plot four curves.
+A new screening starts with Site Class = **BC**, Source Components = **Total** and Intensity Measure Type = **PGA**, which plots one curve, as
+in <FigReference figKey="dst-users-guide-fig-seismic-hazard-dst-based" />. The choices are saved with the page.
 
-The filters control only what the page displays: "These filters only control data visualization for this page. They do not select hazard curves for
-any seismic potential failure modes."
+The filters control only what the page displays. The page states: "These filters only control data visualization for this page. They do not select
+hazard curves for any seismic potential failure modes."
 
 <VideoReference videoKey="dst-users-guide-video-seismic-hazard-filters" /> shows two site classes added in the **Site Classes** filter: a curve and a
 summary column appear for each.
+
+:::warning[Seismic Hazard Chart is for Plotting Purposes Only]
+The curves plotted on the seismic hazard chart **do not** determine the seismic hazard curves that are used for failure mode evaluation or risk calculations.
+The curves used for failure mode evaluation and risk calculations are selected in the individual failure mode evaluation pages.
+:::
 
 <Video
   videoKey="dst-users-guide-video-seismic-hazard-filters"
@@ -91,9 +123,9 @@ The chart plots **Annual Exceedance Probability** against **Ground Motion (g)** 
 
 ## Entering Curves (User Defined)
 
-In User Defined mode, the user enters each curve in its own table. The curve chips list the curves; selecting a chip shows that curve's table, and
-the chart plots every curve with the selected one emphasized (<FigReference figKey="dst-users-guide-fig-seismic-hazard-user-defined" />). A dot on
-a chip marks a curve without a justification.
+In User Defined mode, each curve has its own table. The curve chips list the curves. Selecting a chip shows that curve's table, and the chart plots
+every curve with the selected one emphasized (<FigReference figKey="dst-users-guide-fig-seismic-hazard-user-defined" />). A dot on a chip marks a
+curve without a justification.
 
 <Figure
   figKey="dst-users-guide-fig-seismic-hazard-user-defined"
@@ -103,14 +135,30 @@ a chip marks a curve without a justification.
   width="100%"
 />
 
-- **Add curve** opens the **Add hazard curve** dialog with **Name**, **Description** and **Justification**; **Add** adds the curve.
-- The menu on a chip offers **Edit**, which opens the same fields in **Edit hazard curve**, and, when there is more than one curve, **Delete**.
-  **Delete curve** in the confirmation removes the curve and its points permanently.
+- **Add curve** opens the **Add hazard curve** dialog with **Name**, **Description** and **Justification**
+  (<FigReference figKey="dst-users-guide-fig-seismic-hazard-add-curve" />). **Add** adds the curve.
+- The menu on a chip offers **Edit**, which opens the same fields in **Edit hazard curve**. With more than one curve, it also offers **Delete**
+  (<FigReference figKey="dst-users-guide-fig-seismic-hazard-curve-menu" />). Deleting a curve removes it and its points permanently.
 - **Add justification** (or **Justification**) beside the chips edits the selected curve's justification.
 
-<TableReference tableKey="dst-users-guide-table-hazards-seismic-hazard-inputs" /> lists the inputs of a curve. The curve table works like the other
-tables in DST, including pasting a block of rows from a spreadsheet (see [Tables](./040-working-in-dst.mdx#tables)). At least one curve is
-required, and a screening holds at most 20.
+<Figure
+  figKey="dst-users-guide-fig-seismic-hazard-add-curve"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/seismic-hazard-add-curve.png"
+  alt="The Add hazard curve dialog. Name holds 'Updated PSHA', Description holds '2026 site-specific study' with the count 24/200 characters, and Justification holds 'Site-specific PSHA completed for the 2026 periodic assessment, Site Class C.' with the count 76 / 4000. Cancel and Add buttons close the dialog."
+  caption="The Add hazard curve dialog."
+  width="40%"
+/>
+
+<Figure
+  figKey="dst-users-guide-fig-seismic-hazard-curve-menu"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/seismic-hazard-curve-menu.png"
+  alt="The curve chips Site-Specific PSHA, selected, and Alternative PSHA, marked with a dot, followed by Add curve. The menu of the Site-Specific PSHA chip is open with Edit and a red Delete."
+  caption="The menu of a curve chip."
+  width="45%"
+/>
+
+<TableReference tableKey="dst-users-guide-table-hazards-seismic-hazard-inputs" /> lists the inputs of a curve. You can paste a block of rows into a
+curve table from a spreadsheet (see [Tables](./040-working-in-dst.mdx#tables)). At least one curve is required.
 
 <TableVertical
   tableKey="dst-users-guide-table-hazards-seismic-hazard-inputs"
@@ -123,138 +171,41 @@ required, and a screening holds at most 20.
     ['—', '—', '—', '—', 'g'],
     ['Required', 'Optional', 'Required', 'Required', 'Required'],
     [
-      'Up to 200 characters, for example "Site-Specific PSHA".',
-      'Up to 200 characters, shown above the curve table.',
-      'Up to 4,000 characters: the source of the curve and any judgment applied.',
-      'Between 0 and 1, in scientific notation, decreasing down the table. At least two complete rows per curve.',
+      'The curve name shown on its chip, for example "Site-Specific PSHA".',
+      'Shown above the curve table.',
+      'The source of the curve and any judgment applied.',
+      'Between 0 and 1, decreasing down the table. Shown in scientific notation. At least two complete rows per curve.',
       'Zero or greater, increasing down the table.',
     ],
   ]}
 />
 
-Until a curve has points to plot, the chart reads "Enter values in the curve table to plot the hazard curves." **Export to CSV** saves every curve's
-points.
+Changing a curve clears the page's verification. Until a curve has points to plot, the chart reads "Enter values in the curve table to plot the
+hazard curves." **Export to CSV** saves every curve's points.
 
 ## Common Return Periods
 
-The **Summary Table for Common Return Periods** reads each curve at return periods of 145, 225, 475, 975, 2,475 and 10,000 years, in both modes, with
-one column per curve. DST interpolates each value between the curve's points.
+The **Summary Table for Common Return Periods** reads each curve at return periods of 145, 225, 475, 975, 2,475 and 10,000 years, with one column
+per curve. It appears in both modes. DST interpolates each value between the curve's points.
 
 A curve is never extended past its own points. When a return period falls outside the curve's range of AEPs, the cell shows "—". For example, a
-curve whose smallest AEP is 1E-4 shows "—" at 10,000 years, because the AEP of that return period is slightly below 1E-4.
+curve whose smallest AEP is 8.00E-03 shows "—" at 10,000 years, because the AEP of that return period is more frequent than 1.00E-4.
 
 ## Seismic Hazard Summary
 
-The summary tray, **Seismic hazard summary**, holds in DST Based mode the optional section **Basis of the DST based seismic hazard**: "Anything a
-reviewer should know about the USGS hazard curves, such as the site class chosen and why." In User Defined mode each curve carries its own
-justification instead. The tray also holds the page's supporting documents (see [Supporting Documents](./150-documents.mdx#supporting-documents)).
+The summary tray, **Seismic hazard summary**, holds the page's supporting documents (see
+[Supporting Documents](./150-documents.mdx#supporting-documents)). In DST Based mode, it also holds the optional justification **Basis of the DST
+based seismic hazard**: anything a reviewer should know about the USGS hazard curves, such as the site class chosen and why. In User Defined mode,
+each curve carries its own justification instead.
 
-## Common Problems
+The Seismic Hazard page is Ready on the Submission Readiness page when the curves are complete and the page is verified. In DST Based mode, the
+curves must come from a successful fetch for the dam's current coordinates. In User Defined mode, every curve needs its justification.
 
-<CollectionList
-  anchorPrefix="problem"
-  defaultOpen="none"
-  items={[
-    {
-      title: 'DST Based cannot be selected',
-      child: (
-        <>
-          <p>
-            "Coordinates are outside supported USGS model regions. Use User Defined mode." The user checks the dam's latitude and longitude on the Dam
-            Data page, or enters the curves with <strong>User Defined</strong>.
-          </p>
-        </>
-      ),
-    },
-    {
-      title: '"USGS fetch failed"',
-      child: (
-        <>
-          <p>
-            "The last fetch did not complete. Re-fetch to try again or switch to User Defined to load data." The user selects <strong>Re-fetch</strong>.
-          </p>
-        </>
-      ),
-    },
-    {
-      title: '"No Dynamic Seismic Hazard data is available for the specified coordinates."',
-      child: (
-        <>
-          <p>
-            The USGS returned no curves for the dam's location. The user enters the curves with <strong>User Defined</strong>.
-          </p>
-        </>
-      ),
-    },
-    {
-      title: '"The saved USGS Seismic Hazard data does not match the current project coordinates."',
-      child: (
-        <>
-          <p>
-            The dam's coordinates changed on Dam Data after the fetch. The user selects <strong>Re-fetch</strong>. If the coordinates change while the
-            re-fetch starts, DST shows "The project coordinates changed while this re-fetch was starting. The latest data has been loaded — try the
-            fetch again.", and the user selects <strong>Re-fetch</strong> again.
-          </p>
-        </>
-      ),
-    },
-    {
-      title: 'Verification refused',
-      child: (
-        <>
-          <p>
-            "Seismic Hazard cannot be verified while USGS data is being fetched." means the user waits for the fetch to finish. "Seismic Hazard cannot
-            be verified until a successful USGS fetch completes." means the last fetch failed. "Resolve all missing or invalid user-defined Seismic
-            Hazard curve values before verification." means a curve still has page messages.
-          </p>
-        </>
-      ),
-    },
-    {
-      title: 'The chart reads "No hazard curves match the selected filters."',
-      child: (
-        <>
-          <p>
-            One of the chart filters has no value selected. The user selects at least one value in each filter.
-          </p>
-        </>
-      ),
-    },
-    {
-      title: '"No more than 20 user-defined curves are allowed."',
-      child: (
-        <>
-          <p>
-            <strong>Add curve</strong> does not stop at 20, but the page does not save while it holds more. The user deletes the extra curves.
-          </p>
-        </>
-      ),
-    },
-    {
-      title: 'A curve without a justification on Submission Readiness',
-      child: (
-        <>
-          <p>
-            "Seismic Hazard: write a justification for the user-defined curve "[name]" (on the Seismic Hazard page)." The user selects the curve's
-            chip and then <strong>Add justification</strong>.
-          </p>
-        </>
-      ),
-    },
-    {
-      title: 'Errors in a curve table',
-      child: (
-        <>
-          <p>
-            <TableReference tableKey="dst-users-guide-table-hazards-seismic-hazard-messages" /> lists them; each begins with the curve's label. The
-            table highlights the cell at fault (see <Link to="/docs/web-applications/dst/users-guide/v1.0/working-in-dst#page-messages">Page
-            Messages</Link>).
-          </p>
-        </>
-      ),
-    },
-  ]}
-/>
+## Seismic Hazard Messages
+
+In User Defined mode, the page messages button lists the problems of the curves (see [Page Messages](./040-working-in-dst.mdx#page-messages)). Each
+curve message begins with the curve's name. <TableReference tableKey="dst-users-guide-table-hazards-seismic-hazard-messages" /> lists the
+messages.
 
 <TableVertical
   tableKey="dst-users-guide-table-hazards-seismic-hazard-messages"
@@ -276,5 +227,118 @@ justification instead. The tray also holds the page's supporting documents (see 
       '[Curve]: Invalid AEP at row [n]: [value]. Value must be between 0 and 1.',
       "[Curve]: AEP value [value] at row [n] is below the chart's minimum display threshold. The point will snap to 1.00E-16 on the chart.",
     ],
+  ]}
+/>
+
+## Common Problems
+
+<CollectionList
+  anchorPrefix="problem"
+  defaultOpen="none"
+  items={[
+    {
+      title: 'DST Based cannot be selected',
+      child: (
+        <>
+          <p>
+            "Coordinates are outside supported USGS model regions. Use User Defined mode." Check the dam's latitude and longitude on the Dam Data
+            page. If they are correct, enter the curves with <strong>User Defined</strong>.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: '"USGS fetch failed"',
+      child: (
+        <>
+          <p>
+            "The last fetch did not complete. Re-fetch to try again or switch to User Defined to load data." Select <strong>Re-fetch</strong>.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: '"No Dynamic Seismic Hazard data is available for the specified coordinates."',
+      child: (
+        <>
+          <p>
+            The USGS returned no curves for the dam's location. Enter the curves with <strong>User Defined</strong>.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: '"The saved USGS Seismic Hazard data does not match the current project coordinates."',
+      child: (
+        <>
+          <p>
+            The dam's coordinates changed after the last fetch, and the curves for the new location were not retrieved. Select{' '}
+            <strong>Re-fetch</strong>. If the coordinates change while the re-fetch starts, DST shows "The project coordinates changed while this
+            re-fetch was starting. The latest data has been loaded — try the fetch again." Select <strong>Re-fetch</strong> again.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: '"The primary changes were saved, but Seismic Hazard could not be updated for the current coordinates."',
+      child: (
+        <>
+          <p>
+            This appears on the page where the coordinates changed. The new coordinates are saved, but DST could not start the USGS fetch. Open the
+            Seismic Hazard page and select <strong>Re-fetch</strong>.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: 'Verification refused',
+      child: (
+        <>
+          <p>
+            "Seismic Hazard cannot be verified while USGS data is being fetched." means a fetch is still running; wait for it to finish. "Seismic
+            Hazard cannot be verified until a successful USGS fetch completes." means the last fetch failed. "Resolve all missing or invalid
+            user-defined Seismic Hazard curve values before verification." means a curve still has page messages.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: 'The chart reads "No hazard curves match the selected filters."',
+      child: (
+        <>
+          <p>One of the chart filters has no value selected. Select at least one value in each filter.</p>
+        </>
+      ),
+    },
+    {
+      title: '"No more than 20 user-defined curves are allowed."',
+      child: (
+        <>
+          <p>The page holds more than 20 curves and does not save until it holds 20 or fewer. Delete the extra curves.</p>
+        </>
+      ),
+    },
+    {
+      title: 'A curve without a justification on Submission Readiness',
+      child: (
+        <>
+          <p>
+            "Seismic Hazard: write a justification for the user-defined curve "[name]" (on the Seismic Hazard page)." Select the curve's chip and then{' '}
+            <strong>Add justification</strong>.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: '"Seismic hazard data was modified by another session. The latest data has been loaded — review your changes and try again."',
+      child: (
+        <>
+          <p>
+            Another user saved the page first. DST shows the latest data. Make the change again if you still want it (see{' '}
+            <Link to="/docs/web-applications/dst/users-guide/v1.0/working-in-dst#editing-conflicts">Editing Conflicts</Link>).
+          </p>
+        </>
+      ),
+    },
   ]}
 />

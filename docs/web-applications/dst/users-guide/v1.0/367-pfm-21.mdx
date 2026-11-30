@@ -3,6 +3,7 @@ title: 'PFM-21: Concrete Dam Instability'
 ---
 
 import CollectionList from '@site/src/components/CollectionList';
+import Figure from '@site/src/components/Figure';
 import FigReference from '@site/src/components/FigureReference';
 import Link from '@docusaurus/Link';
 import NavContainer from '@site/src/components/NavContainer';
@@ -16,22 +17,27 @@ import pfm21PageCallouts from '@site/static/figures/web-applications/dst/users-g
 
 # PFM-21: Concrete Dam Instability
 
-DST calculates the SRP curve of PFM-21, Concrete Dam Instability, for one concrete
-monolith at each location. PFM-21 is sliding instability of a concrete gravity monolith along a preferential sliding plane in or at the top of its
-foundation. The loading is the reservoir (headwater) from normal pool up to the top of dam. [Failure Mode Pages](./342-failure-mode-pages.mdx) and
-[System Response](./343-system-response.mdx) describe the parts that every failure mode page shares.
+In PFM-21, a concrete gravity monolith slides along a preferential sliding plane in or at the top of its foundation. The reservoir loads the
+failure mode from the normal pool up to the top of dam. DST calculates the SRP of one monolith at each location. [Failure Mode
+Pages](./342-failure-mode-pages.mdx) and [System Response](./343-system-response.mdx) describe the parts every failure mode page shares.
 
-The user opens a PFM-21 location from **Response > Failure Mode Evaluation** (see [Opening a Location](./341-locations.mdx#opening-a-location)). The
-page heading reads **21 - Concrete Dam Instability**. This page applies when the dam types on the Dam Data page include **Gravity** or
-**Roller-Compacted Concrete**.
+Open a PFM-21 location from **Response > Failure Mode Evaluation** (see [Opening a Location](./341-locations.mdx#opening-a-location)).
+This page applies when the dam types on the Dam Data page include **Gravity** or **Roller-Compacted Concrete**. The PFM-21 model calculates in US
+customary units only, so this page gives its values in feet and pounds.
 
 :::note
 
-For a concrete dam whose dam types include neither **Gravity** nor **Roller-Compacted Concrete**, for example an arch or buttress dam, the PFM-21
-page is an event tree instead, with no **Cross Section** drop-down. Its default stages are Normal Pool, Spillway Crest and Top of Dam, and it has three
-nodes: **1 Shear Failure** ("Shear resistance along the preferential sliding plane is exceeded?"), **2 Unsuccessful Intervention** ("Intervention to
-arrest monolith movement is unsuccessful?") and **3 Breach** ("Additional resistance within the foundation and shear resistance along vertical
-monolith joints is exceeded resulting in a moveable block sliding downstream?"). [Event Trees](./344-event-trees.mdx) describes that page.
+When the dam types include a concrete type but neither **Gravity** nor **Roller-Compacted Concrete**, for example an arch or buttress dam, the
+PFM-21 page is an event tree instead, with no **Cross Section** drop-down. Its default stages are Normal Pool, Spillway Crest and Top of Dam. It has
+three nodes, each with one probability at each stage:
+
+- **1 Shear Failure**: "Shear resistance along the preferential sliding plane is exceeded?"
+- **2 Unsuccessful Intervention**: "Intervention to arrest monolith movement is unsuccessful?"
+- **3 Breach**: "Additional resistance within the foundation and shear resistance along vertical monolith joints is exceeded resulting in a moveable
+  block sliding downstream?"
+
+[Event Trees](./344-event-trees.mdx) describes that page. Its Top of Dam stage is the lowest crest of the dam's earth embankment and non-overflow
+concrete cross sections, or the Dam Data dam crest when none of them has a crest elevation.
 
 :::
 
@@ -41,31 +47,18 @@ To calculate the SRP for a location:
   variant="steps"
   items={[
     {
-      title: (
-        <>
-          Choose the monolith's concrete cross section in <strong>Cross Section</strong> and check it in the section figure (see{' '}
-          <a href="#location-and-cross-section">Location and Cross Section</a>).
-        </>
-      ),
+      title: <>Select the monolith's concrete cross section in <strong>Cross Section</strong>, and check it in the section figure.</>,
     },
-    { title: <>Set the <a href="#loading">Loading</a> inputs and check the readings from the Dam Information page.</> },
+    { title: <>Set the <strong>Loading</strong> inputs and check the readings from the Dam Information page.</> },
     {
       title: (
         <>
-          Choose the <strong>Friction angle, φ</strong> and <strong>Cohesion, c</strong> distributions (see{' '}
-          <a href="#foundation-and-sliding-plane">Foundation and Sliding Plane</a>), and override the drain and bearing defaults if site data
-          support it.
+          Choose the <strong>Friction angle, φ</strong> and <strong>Cohesion, c</strong> distributions. Override the drain and bearing defaults
+          when site data support it.
         </>
       ),
     },
-    {
-      title: (
-        <>
-          Review the <a href="#system-response">System Response</a>, clear any page messages, and verify the location with the verification
-          badge.
-        </>
-      ),
-    },
+    { title: <>Review the <strong>System Response</strong>, resolve any page messages, and verify the location.</> },
   ]}
 />
 
@@ -84,8 +77,24 @@ describes each numbered region.
   positions={pfm21PageCallouts}
   callouts={[
     { n: 1, region: 'Page heading', text: 'The failure mode number and name.' },
-    { n: 2, region: 'Location', text: 'The location name.' },
-    { n: 3, region: 'Cross Section', text: 'The concrete cross section the location evaluates.' },
+    {
+      n: 2,
+      region: 'Location',
+      text: (
+        <>
+          The location name (see <a href="#cross-section">Cross Section</a>).
+        </>
+      ),
+    },
+    {
+      n: 3,
+      region: 'Cross Section',
+      text: (
+        <>
+          The concrete cross section of the monolith (see <a href="#cross-section">Cross Section</a>).
+        </>
+      ),
+    },
     {
       n: 4,
       region: 'SRP mode',
@@ -134,48 +143,30 @@ describes each numbered region.
   ]}
 />
 
-Inputs on this page save automatically (see [Saving](./040-working-in-dst.mdx#saving)). Results recalculate automatically when an input changes (see
-[Automatic Calculation](./040-working-in-dst.mdx#automatic-calculation)). Changing an input clears the location's verification (see
-[Verifying a Location](./342-failure-mode-pages.mdx#verifying-a-location)).
+## Cross Section
 
-## Location and Cross Section
-
-Each PFM-21 location evaluates one concrete monolith on one cross section. The user adds, copies, renames and deletes locations as described in
-[Locations](./341-locations.mdx); a copy keeps every input of the original. <TableReference tableKey="dst-users-guide-table-pfm-21-toolbar-inputs" />
-lists the toolbar inputs (see also [The Page Toolbar](./342-failure-mode-pages.mdx#the-page-toolbar)).
-
-<TableVertical
-  tableKey="dst-users-guide-table-pfm-21-toolbar-inputs"
-  colWidths={['14ch', '7ch', '11ch', '57ch']}
-  alt="Toolbar inputs of the PFM-21 page"
-  caption="PFM-21 toolbar inputs"
-  headers={[[{ value: 'Field' }, { value: 'Units' }, { value: 'Required' }, { value: 'Description' }]]}
-  columns={[
-    ['Location', 'Cross Section', 'SRP mode'],
-    ['—', '—', '—'],
-    ['Required', 'Required', 'Required'],
-    [
-      'The location name. Saves when the user leaves the box. A blank name is rejected with "Name cannot be empty."',
-      'The concrete cross section of the monolith, from the Dam Information page. Its outline, section type (non-overflow, overflow weir or gated), drain, gate and applied forces feed the page.',
-      <>
-        <strong>DST Based SRP</strong> (default) calculates the SRP from the inputs below; <strong>User Defined SRP</strong> replaces them with an
-        entered SRP curve.
-      </>,
-    ],
-  ]}
-/>
+Each PFM-21 location evaluates one monolith on one concrete cross section from the Dam Information page. DST calculates from the section's outline,
+its type (non-overflow, overflow weir or gated), its drain, its gate and its applied forces. The rest of the toolbar works as described in
+[The Page Toolbar](./342-failure-mode-pages.mdx#the-page-toolbar). Add, copy, rename and delete locations as described in
+[Locations](./341-locations.mdx).
 
 ## Section Figure
 
-The section figure draws the selected monolith to scale, so the user can confirm DST reads the intended section. It labels the **Crest** (or
-**Spillway crest** for an overflow or gated section), the **Top of dam** when it differs from the section crest, the **Top of gate** of a gated
-section, the **Design pool** when entered, and the **Base**. With no section selected, it reads "Select a concrete cross section to see the evaluated
-monolith."
+The section figure draws the selected monolith to scale, so you can confirm that the intended section is selected
+(<FigReference figKey="dst-users-guide-fig-pfm-21-page" />). It labels these elevations:
+
+- **Crest**, or **Spillway crest** for an overflow or gated section.
+- **Top of dam**, the dam crest elevation from the Dam Data page, when it differs from the section crest.
+- **Top of gate**, for a gated section.
+- **Design pool**, when entered.
+- **Base**.
+
+With no section selected, it reads "Select a concrete cross section to see the evaluated monolith."
 
 ## Loading
 
-The **Loading** section sets how the reservoir and tailwater load the monolith, and shows the values DST reads from the Dam Information page.
-<TableReference tableKey="dst-users-guide-table-pfm-21-loading" /> lists the inputs.
+The **Loading** section sets how the reservoir and tailwater load the monolith (<FigReference figKey="dst-users-guide-fig-pfm-21-page" />).
+<TableReference tableKey="dst-users-guide-table-pfm-21-loading" /> lists its inputs.
 
 <TableVertical
   tableKey="dst-users-guide-table-pfm-21-loading"
@@ -188,45 +179,33 @@ The **Loading** section sets how the reservoir and tailwater load the monolith, 
     ['ft', 'ft', '—'],
     ['Optional', 'Optional; gated sections only', 'Required'],
     [
-      'When entered, DST computes instability only up to this elevation and assigns a 2D instability probability of 1 to every pool above it. Blank computes every pool up to the top of dam. Must be above normal pool. One decimal.',
-      'The pool elevation at which the gates open. Below it the gates are closed; at and above it they are open 0.1 ft, starting at the first evaluated pool at or above it. Blank keeps the gates closed at every pool. Must not be below the gate sill. One decimal.',
+      'When entered, DST computes instability only up to this elevation and assigns a 2D instability probability of 1 to every pool above it. When blank, DST computes every pool up to the top of dam.',
+      'The pool elevation at which the gates open. Below it the gates are closed. At and above it they are open 0.1 ft, starting at the first evaluated pool at or above it. When blank, the gates stay closed at every pool.',
       <>
-        <strong>Yes</strong> adds the weight of tailwater standing on the downstream face to the stabilizing forces. Default <strong>No</strong>.
+        <strong>Yes</strong> adds the weight of tailwater standing on the downstream face to the stabilizing forces. Default: <strong>No</strong>.
       </>,
     ],
   ]}
 />
 
-The readings in <TableReference tableKey="dst-users-guide-table-pfm-21-readings" /> show values from the selected cross section and the Dam
-Information page. A reading shows "—" until it is available; to change one, the user edits the cross section or the Materials section on the Dam
-Information page.
+Below the inputs, the section shows readings from the selected cross section and the Dam Information page. A reading shows a dash until it is
+available. To change one, edit the cross section or the Materials section on the Dam Information page.
 
-<TableVertical
-  tableKey="dst-users-guide-table-pfm-21-readings"
-  colWidths={['19ch', '7ch', '12ch', '51ch']}
-  alt="Loading readings of the PFM-21 page"
-  caption="PFM-21 loading readings"
-  headers={[[{ value: 'Field' }, { value: 'Units' }, { value: 'Required' }, { value: 'Description' }]]}
-  columns={[
-    ['Structural height', 'Concrete unit weight', 'Drain gallery', 'Applied forces', 'Gate operation'],
-    ['ft', 'pcf', '—', '—', '—'],
-    ['Read-only', 'Read-only', 'Read-only', 'Read-only', 'Read-only; gated sections only'],
-    [
-      'The height of the monolith from the cross section.',
-      'The concrete unit weight distribution from the Materials section of the Dam Information page, for example "Normal · 150.0 · 3.0 pcf". The pointer resting on it names each parameter.',
-      'The drain of the cross section: gallery elevation, lean ("vertical", or the angle from vertical and direction) and spacing, for example "El 520.0 · vertical · 10.0 ft apart"; "None" without a drain.',
-      'The number of applied forces drawn on the cross section, for example "2 from Dam Information", or "None".',
-      '"Open 0.1 ft at and above" the gate opening elevation, or "Closed at every pool" when that elevation is blank.',
-    ],
-  ]}
-/>
+- **Structural height**: the height of the monolith, in ft.
+- **Concrete unit weight**: the concrete unit weight distribution from the Materials section, for example "Normal · 150.0 · 3.0 pcf". Resting the
+  pointer on it names each parameter.
+- **Drain gallery**: the gallery elevation, lean and spacing of the section's drain, for example "El 722.0 · vertical · 10.0 ft apart", or "None"
+  without a drain.
+- **Applied forces**: the number of applied forces drawn on the section, for example "2 from Dam Information", or "None".
+- **Gate operation** (gated sections only): "Open 0.1 ft at and above" the gate opening elevation, or "Closed at every pool" when that elevation is
+  blank.
 
 ## Foundation and Sliding Plane
 
 The **Foundation and sliding plane** section sets the shear strength of the sliding plane with the two distribution cards in
-<TableReference tableKey="dst-users-guide-table-pfm-21-foundation" />. Each card starts at "Select distribution"; choosing **Deterministic**,
-**Uniform**, **Triangular**, **PERT** or **Normal** shows its parameter boxes and a preview of the distribution (see
-[Parameter Overrides](./342-failure-mode-pages.mdx#parameter-overrides)).
+<TableReference tableKey="dst-users-guide-table-pfm-21-foundation" /> (<FigReference figKey="dst-users-guide-fig-pfm-21-page" />). Each card reads
+**Select distribution** until a distribution is chosen. Choosing **Deterministic**, **Uniform**, **Triangular**, **PERT** or **Normal** shows its
+parameter boxes and a preview of the distribution.
 
 <TableVertical
   tableKey="dst-users-guide-table-pfm-21-foundation"
@@ -238,16 +217,24 @@ The **Foundation and sliding plane** section sets the shear strength of the slid
     ['Friction angle, φ', 'Cohesion, c'],
     ['deg', 'psf'],
     ['Required', 'Required'],
-    ['The friction angle of the sliding plane, 0 to less than 90, one decimal. No default.', 'The cohesion of the sliding plane, zero or more, one decimal. No default.'],
+    ['The friction angle of the sliding plane.', 'The cohesion of the sliding plane.'],
   ]}
 />
 
 ### Advanced Drain and Bearing Overrides
 
-The **Advanced drain and bearing overrides** bar opens the two parameters in
-<TableReference tableKey="dst-users-guide-table-pfm-21-overrides" />. Each starts at **Default (Deterministic)**, which stays locked until the user
-chooses **Deterministic**, **Uniform**, **Triangular**, **PERT** or **Normal**. The bar counts the overridden parameters, for example "1 overridden"
-(see [Parameter Overrides](./342-failure-mode-pages.mdx#parameter-overrides)).
+The **Advanced drain and bearing overrides** section holds the two parameters in <TableReference tableKey="dst-users-guide-table-pfm-21-overrides" />
+(<FigReference figKey="dst-users-guide-fig-pfm-21-overrides" />). Each shows its DST default, **Default (Deterministic)**, locked until you
+choose a distribution. The section works as described in [Parameter Overrides](./342-failure-mode-pages.mdx#parameter-overrides), and each
+override needs a justification.
+
+<Figure
+  figKey="dst-users-guide-fig-pfm-21-overrides"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/pfm-21-overrides.png"
+  alt="The Advanced drain and bearing overrides section of a PFM-21 location, open, with '1 overridden' in its title, the note 'Defaults stay shown and locked until you choose a site-specific distribution.' and a Revert to defaults button. Uncracked drain effectiveness (ratio) is set to Triangular with 0.250, 0.400 and 0.500, a distribution preview and a Justification chip. Foundation allowable bearing capacity (psf) shows Default (Deterministic) with the locked value 1000000 and the note 'Deterministic value — no distribution to preview'."
+  caption="The drain and bearing overrides with one parameter overridden."
+  width="100%"
+/>
 
 <TableVertical
   tableKey="dst-users-guide-table-pfm-21-overrides"
@@ -260,62 +247,56 @@ chooses **Deterministic**, **Uniform**, **Triangular**, **PERT** or **Normal**. 
     ['ratio', 'psf'],
     ['Optional', 'Optional'],
     [
-      'The fraction of the uplift reduction the drains achieve while the base is uncracked, from 0 (no relief) to 1 (full relief). Default: Deterministic 0. Unavailable, with "No drain on this section", when the cross section has no drain.',
-      'The allowable bearing pressure at the toe, which the bearing factor of safety compares with the computed toe pressure; greater than zero. Default: Deterministic 1,000,000, high enough that bearing does not govern.',
+      'The fraction of the uplift reduction the drains achieve while the base is uncracked, from 0 (no relief) to 1 (full relief). DST default: 0. Unavailable, with "No drain on this section", when the cross section has no drain.',
+      'The allowable bearing pressure at the toe, which DST compares with the computed toe pressure. The DST default is high enough that bearing does not govern.',
     ],
   ]}
 />
 
 ## System Response
 
-The **System Response** section shows the PFM-21 SRP curve, its table and the three nodal tables (see [SRP Charts](./343-system-response.mdx#srp-charts)
-and [Nodal Tables](./343-system-response.mdx#nodal-tables)). The chart plots **System Response Probability** on a logarithmic axis from 1E-6 against
-**Headwater Elevation (ft)**, and **Download SRP curves as a CSV file** exports the curves. <TableReference tableKey="dst-users-guide-table-pfm-21-nodes" />
-lists the nodes. [Nodal Revisions](./343-system-response.mdx#nodal-revisions) describes revising a node, and
-[Calculation Currency](./343-system-response.mdx#calculation-currency) describes the notice about out-of-date results.
+The **System Response** section shows the PFM-21 SRP in a table and a chart against **Headwater Elevation**
+(<FigReference figKey="dst-users-guide-fig-pfm-21-system-response" />). The chart's probability axis is logarithmic and starts at 1.00E-06; smaller
+probabilities are marked along its bottom edge. The section works as described in [System Response](./343-system-response.mdx), including the
+copy and download buttons and [Nodal Revisions](./343-system-response.mdx#nodal-revisions).
 
-<TableVertical
-  tableKey="dst-users-guide-table-pfm-21-nodes"
-  widthMode="auto"
-  alt="Nodes of the PFM-21 system response"
-  caption="PFM-21 nodes"
-  headers={[[{ value: 'Node' }, { value: 'Name' }, { value: 'Varies with headwater' }]]}
-  columns={[
-    ['Node 1', 'Node 2', 'Node 3'],
-    ['2D Instability', 'Intervention', '3D Effects'],
-    ['Yes', 'Yes', 'Yes'],
-  ]}
+<Figure
+  figKey="dst-users-guide-fig-pfm-21-system-response"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/pfm-21-system-response.png"
+  alt="The System Response section of a PFM-21 location. A table of Headwater Elevation (ft-NAVD88) and System Response Probability has eight rows, from 790.00 and 803.47 at 1.00E-16 through 805.27 at 1.69E-02 and 807.96 at 7.04E-01 to 812.00 at 1.00E+00. A chart plots the DST Estimate curve on a logarithmic axis from 1.00E-06 to 1.00E+00 against Headwater Elevation from 790 to 812: markers run along the bottom edge to about 803.5, then the curve rises steeply and reaches 1 near 810. Copy and download buttons sit at the chart's top right. Below is the collapsed heading Nodal System Response."
+  caption="The PFM-21 system response."
+  width="100%"
 />
 
-The location's verification appears as "PFM-21 SRP —" followed by the location name (see [Verifying a Location](./342-failure-mode-pages.mdx#verifying-a-location)).
+The system response has three nodes, each varying with headwater: **Node 1 - 2D Instability**, **Node 2 - Intervention** and **Node 3 - 3D
+Effects**.
 
 ## User-Defined SRP
 
-With **User Defined SRP** selected, the user enters the SRP curve as headwater elevations and probabilities in place of the section figure and the
-input and system response sections; the chart plots **Headwater Elevation (ft)**. [User-Defined SRP](./343-system-response.mdx#user-defined-srp) and
-[Active SRP](./343-system-response.mdx#active-srp) describe the grid and the switch between modes.
-
-## Failure Mode Summary
-
-The **Failure mode summary** tray (see [Failure Mode Summary](./342-failure-mode-pages.mdx#failure-mode-summary)) lists the uncracked drain
-effectiveness and the foundation allowable bearing capacity in its **Parameter overrides** section when they are overridden.
+With **User Defined SRP** selected, the page replaces the section figure and the input and system response sections with a table of **Headwater
+Elevation** and **Probability** and its chart. The table works as described in [User-Defined SRP](./343-system-response.mdx#user-defined-srp).
 
 ## Page Messages
 
 The page messages button lists what keeps DST from calculating the PFM-21 SRP (see [Page Messages](./040-working-in-dst.mdx#page-messages)).
-<TableReference tableKey="dst-users-guide-table-pfm-21-messages" /> lists the messages specific to this page and where to correct each. Text in square
-brackets stands for the value shown; [Parameter] is "Friction angle", "Cohesion", "Uncracked drain effectiveness", "Foundation allowable bearing
-capacity" or "Concrete unit weight". DST raises the cross-section messages in the order listed.
+<TableReference tableKey="dst-users-guide-table-pfm-21-messages" /> lists the messages of this page and where to correct each. Text in square brackets
+stands for the value shown:
+
+- [Parameter] is "Friction angle", "Cohesion", "Uncracked drain effectiveness", "Foundation allowable bearing capacity" or "Concrete unit weight".
+- [region] is "monolith", or "weir" for a gated section.
+- [value] names the entry checked, such as "the value", "the minimum", "the maximum" or "the mean".
 
 <TableVertical
   tableKey="dst-users-guide-table-pfm-21-messages"
   colFormat={['severity', 'message', null]}
   colWidths={['16ch', '56ch', '17ch']}
-  alt="Page messages specific to the PFM-21 page, with their severity and where to correct each"
+  alt="Page messages of the PFM-21 page, with their severity and where to correct each"
   caption="PFM-21 page messages"
   headers={[[{ value: 'Severity' }, { value: 'Message' }, { value: 'Where to correct' }]]}
   columns={[
     [
+      'Required input',
+      'Required input',
       'Required input',
       'Required input',
       'Required input',
@@ -361,20 +342,23 @@ capacity" or "Concrete unit weight". DST raises the cross-section messages in th
     ],
     [
       'Select a cross section for this location.',
-      'Draw the monolith region of the selected cross section on the Dam Information page. (weir region for a gated section)',
+      'Draw the [region] region of the selected cross section on the Dam Information page.',
       "Complete every point of the selected cross section's outline on the Dam Information page.",
       "The selected cross section's heel and toe could not be resolved. Check that its base is flat on the Dam Information page.",
       'Select the upstream and downstream crest points of the selected cross section on the Dam Information page.',
       'The upstream and downstream crest points of the selected cross section must be different points.',
-      'Enter the width of the monolith region on the Dam Information page. (weir region for a gated section)',
+      'Enter the width of the [region] region on the Dam Information page.',
       'Draw the pier region of the selected gated cross section on the Dam Information page.',
       "Complete every point of the selected cross section's pier outline on the Dam Information page.",
       'Enter the width of the pier region on the Dam Information page.',
       "Complete the drain's gallery point, base point, and spacing on the Dam Information page, or remove the drain.",
       'The drain must rise from the base toward its gallery point on the Dam Information page.',
+      'The drain must extend down to the base of the selected cross section on the Dam Information page so it crosses the sliding plane.',
+      'Complete the Tainter gate (trunnion, radius, sill and top-of-gate elevations, weight, width) on the Dam Information page.',
+      'Complete the applied force "[force]" (point, magnitude, direction) on the Dam Information page, or remove it.',
       "Complete the selected cross section's outline on the Dam Information page.",
-      'Enter the Friction angle distribution.',
-      'Enter the Cohesion distribution.',
+      'This model currently supports US customary screening units only.',
+      'Enter the [Parameter] distribution.',
       '[Parameter]: enter the deterministic value.',
       '[Parameter]: enter the minimum and maximum.',
       '[Parameter]: enter the mean and standard deviation.',
@@ -383,7 +367,6 @@ capacity" or "Concrete unit weight". DST raises the cross-section messages in th
       'Provide the Dam Crest elevation on the Dam Data page.',
       'Define the tailwater relationship on the Operational Data page. It is required to evaluate sliding stability.',
       'Define the concrete unit weight in the Materials section of the Dam Information page.',
-      'This model currently supports US customary screening units only.',
       'The selected cross section is not a concrete section.',
       'Normal pool elevation must be finite.',
       'The Dam Crest elevation from Dam Data must be above the normal pool elevation.',
@@ -393,13 +376,13 @@ capacity" or "Concrete unit weight". DST raises the cross-section messages in th
       'Gate opening elevation must not be below the gate sill elevation.',
       "The gate opens 0.1 ft above the sill, but that elevation lies off the drawn gate arc. Check the Tainter gate's trunnion, radius, and sill elevation on the Dam Information page.",
       "[Parameter]: distribution type '[type]' is not supported for this analysis.",
-      '[Parameter]: the [parameter] must be finite.',
-      'Friction angle: the minimum must be at least 0. (also the maximum must be less than 90)',
-      'Foundation allowable bearing capacity: the value must be greater than 0. (also Concrete unit weight)',
-      'Uncracked drain effectiveness: the maximum must not exceed 1.',
+      '[Parameter]: [value] must be finite.',
+      '[Parameter]: [value] must be at least 0. (Friction angle, Cohesion and Uncracked drain effectiveness) or [value] must be greater than 0. (Foundation allowable bearing capacity and Concrete unit weight)',
+      'Friction angle: [value] must be less than 90.',
+      'Uncracked drain effectiveness: [value] must not exceed 1.',
       '[Parameter]: the standard deviation must be greater than zero.',
       '[Parameter]: the minimum must be less than the maximum.',
-      '[Parameter]: parameters must satisfy minimum ≤ most likely ≤ maximum with minimum &lt; maximum.',
+      '[Parameter]: parameters must satisfy minimum ≤ most likely ≤ maximum with minimum < maximum.',
       'The Operational Data tailwater relationship covers pools [low] to [high], but this evaluation runs from [normal pool] to [top]. Outside that range the model holds the end-row tailwater, which is not guaranteed conservative.',
       "The normal pool can't be taken from the stage-duration curve ([reason]), so the Dam Data normal pool ([elevation]) is used instead.",
     ],
@@ -417,8 +400,11 @@ capacity" or "Concrete unit weight". DST raises the cross-section messages in th
       'Dam Information',
       'Dam Information',
       'Dam Information',
-      'This page',
-      'This page',
+      'Dam Information',
+      'Dam Information',
+      'Dam Information',
+      'User Defined SRP',
+      'This page or Dam Information',
       'This page or Dam Information',
       'This page or Dam Information',
       'This page or Dam Information',
@@ -427,7 +413,6 @@ capacity" or "Concrete unit weight". DST raises the cross-section messages in th
       'Dam Data',
       'Operational Data',
       'Dam Information',
-      'User Defined SRP',
       'This page: Cross Section',
       'Stage Duration or Dam Data',
       'Dam Data',
@@ -436,10 +421,10 @@ capacity" or "Concrete unit weight". DST raises the cross-section messages in th
       'This page',
       'This page',
       'Dam Information',
-      'This page',
+      'This page or Dam Information',
+      'This page or Dam Information',
       'This page or Dam Information',
       'This page',
-      'This page or Dam Information',
       'This page',
       'This page or Dam Information',
       'This page or Dam Information',
@@ -452,9 +437,8 @@ capacity" or "Concrete unit weight". DST raises the cross-section messages in th
 
 ## Common Problems
 
-Problems every failure mode page shares, such as a system response that does not calculate, no usable cross sections, a deleted cross
-section or a refused verification, are described in [Common Problems](./342-failure-mode-pages.mdx#common-problems) on the Failure Mode
-Pages page. This page adds its own.
+Problems every failure mode page shares, such as a system response that does not calculate, no usable cross sections or a refused verification,
+are described in [Common Problems](./342-failure-mode-pages.mdx#common-problems) on the Failure Mode Pages page. This page adds its own.
 
 <CollectionList
   anchorPrefix="problem"
@@ -467,9 +451,16 @@ Pages page. This page adds its own.
           <p>
             The page messages list at least one required input or error (see <Link
             to="/docs/web-applications/dst/users-guide/v1.0/failure-mode-pages#problem-the-system-response-does-not-calculate">The system response does not
-            calculate</Link>). For PFM-21 the usual causes are the cross-section drawing on the Dam Information page, the two foundation
-            distributions, the tailwater relationship on the Operational Data page and the concrete unit weight in the Materials section; <TableReference
-            tableKey="dst-users-guide-table-pfm-21-messages" /> gives where to correct each.
+            calculate</Link>). For PFM-21 the usual causes are:
+          </p>
+          <ul>
+            <li>an incomplete cross-section drawing on the Dam Information page;</li>
+            <li>a missing friction angle or cohesion distribution;</li>
+            <li>no tailwater relationship on the Operational Data page;</li>
+            <li>no concrete unit weight in the Materials section of the Dam Information page.</li>
+          </ul>
+          <p>
+            <TableReference tableKey="dst-users-guide-table-pfm-21-messages" /> gives where to correct each message.
           </p>
         </>
       ),
@@ -479,7 +470,7 @@ Pages page. This page adds its own.
       child: (
         <>
           <p>
-            The screening uses metric units, so DST cannot calculate PFM-21. The user selects <strong>User Defined SRP</strong> and enters the curve.
+            The screening uses metric units, so DST cannot calculate PFM-21. Select <strong>User Defined SRP</strong> and enter the curve.
           </p>
         </>
       ),
@@ -489,7 +480,7 @@ Pages page. This page adds its own.
       child: (
         <>
           <p>
-            The location reads an earth embankment section. The user chooses a concrete section in <strong>Cross Section</strong>.
+            The location uses a cross section that is not concrete. Choose a concrete section in <strong>Cross Section</strong>.
           </p>
         </>
       ),
@@ -499,7 +490,7 @@ Pages page. This page adds its own.
       child: (
         <>
           <p>
-            The user raises <strong>Gate opening elevation</strong> to the sill or above.
+            Raise <strong>Gate opening elevation</strong> to the sill or above.
           </p>
         </>
       ),
@@ -509,7 +500,7 @@ Pages page. This page adds its own.
       child: (
         <>
           <p>
-            The drawn Tainter gate cannot open 0.1 ft. The user corrects the gate's trunnion, radius or sill elevation on the Dam Information page.
+            The drawn Tainter gate cannot open 0.1 ft. Correct the gate's trunnion, radius or sill elevation on the Dam Information page.
           </p>
         </>
       ),
@@ -519,8 +510,8 @@ Pages page. This page adds its own.
       child: (
         <>
           <p>
-            The Operational Data tailwater relationship does not span normal pool to top of dam, so DST holds the end-row tailwater outside it. The
-            user extends the relationship on the Operational Data page to clear the warning.
+            The Operational Data tailwater relationship does not span the normal pool to the top of dam, so DST holds the end-row tailwater outside
+            it. Extend the relationship on the Operational Data page to clear the warning.
           </p>
         </>
       ),
@@ -530,7 +521,7 @@ Pages page. This page adds its own.
       child: (
         <>
           <p>
-            The cross section has no drain. The user draws the drain on the Dam Information page to override its effectiveness.
+            The cross section has no drain. Draw the drain on the Dam Information page to override its effectiveness.
           </p>
         </>
       ),

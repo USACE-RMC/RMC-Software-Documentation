@@ -2,27 +2,29 @@
 title: 'Screening Management'
 ---
 
+import AnnotatedFigure from '@site/src/components/AnnotatedFigure';
 import CollectionList from '@site/src/components/CollectionList';
+import Figure from '@site/src/components/Figure';
 import FigReference from '@site/src/components/FigureReference';
 import NavContainer from '@site/src/components/NavContainer';
 import TableReference from '@site/src/components/TableReference';
 import Video from '@site/src/components/Video';
 import VideoReference from '@site/src/components/VideoReference';
-import { MEDIA_WIDTH } from './_media-width.js';
-import AnnotatedFigure from '@site/src/components/AnnotatedFigure';
 import screeningManagementCallouts from '@site/static/figures/web-applications/dst/users-guide/v1.0/figures/screening-management.callouts.json';
+import { MEDIA_WIDTH } from './_media-width.js';
 
 <NavContainer link="/web-applications/dst" linkTitle="Dam Screening Tool" document="web-applications/dst/users-guide" />
 
 # Screening Management
 
-The Screening Management page administers the screening team, the access requests and the review levels with their reviewers. The user
-reaches it from **Screening Information > Screening Management**. For anyone without access the page does not appear in the sub-navigation, and
-following a link to it opens the Overview page. <FigReference figKey="dst-users-guide-fig-screening-management" /> shows the page, and
+The Screening Management page holds the screening team, the access requests and the review levels with their reviewers. The page is under
+**Screening Information > Screening Management**. <FigReference figKey="dst-users-guide-fig-screening-management" /> shows the page, and
+
 <TableReference tableKey="dst-users-guide-table-screening-information-management-regions" /> describes each numbered region.
 
 :::note[Availability]
-Only the Facilitator and administrators see the page.
+The Facilitator and administrators only. The page does not appear in the sub-navigation for other users, and a link to it opens the Overview page
+instead.
 :::
 
 <AnnotatedFigure
@@ -48,73 +50,105 @@ Only the Facilitator and administrators see the page.
     { n: 2, region: 'Facilitator', text: "The screening's Facilitator." },
     { n: 3, region: 'Team Members', text: 'The Team Members and Viewers, with their roles.' },
     { n: 4, region: 'Add Member', text: 'Opens the search for a person to add.' },
-    { n: 5, region: 'Level header', text: 'The level name, status and reviewer count, with the drag handle, rename and delete buttons.' },
+    {
+      n: 5,
+      region: 'Review level header',
+      text: 'The review level name, status and reviewer count, with the drag handle, rename and delete buttons.',
+    },
     { n: 6, region: 'Reviewers', text: "The level's reviewers, with the review lead first." },
     { n: 7, region: 'Add Review Level', text: 'Adds a review level.' },
   ]}
 />
 
-Changes on this page take effect immediately, with no confirmation step, and DST confirms each one with a notice. The page has nothing to verify. The
-screening cannot be submitted until it has at least two review levels and each level has a review lead (see
+Each change on this page takes effect immediately, with no confirmation step. DST confirms each change with a notice. The page has no
+verification. The screening cannot be submitted until it has at least two review levels and each level has a review lead (see
 [Review Configuration](#review-configuration)).
 
 ## Team Management
 
-Team membership is controlled from the **Team Management** card, where people are added, assigned roles and removed. The card manages the same team as the Manage Team dialog
-on the Dashboard (see [Managing the Screening Team](./030-getting-started.mdx#managing-the-screening-team)). Reviewers are not listed here; they are
-assigned to each review level under [Review Configuration](#review-configuration).
+The **Team Management** card shows the Facilitator and the team, and adds, changes and removes Team Members and Viewers. It manages the same team
+as the Manage Team dialog on the Dashboard (see [Managing the Screening Team](./030-getting-started.mdx#managing-the-screening-team)). Reviewers are
+not listed here. They are assigned to each review level under [Review Configuration](#review-configuration).
 
-- **Add Member** — opens a search, "Search by name or email...", with a role drop-down. The user chooses the role and selects **+ Add as Team
-  Member** or **+ Add as Viewer** on the person. "No users found" appears when nothing matches.
-- **Team Members** — each person's name and email address, a role drop-down (**Team Member** or **Viewer**) and a remove button. Changing the role or
-  removing the person takes effect at once.
-- **Facilitator** — the Facilitator's name and email address, or "No facilitator assigned". Only an administrator can assign a different
-  Facilitator, and only before the screening is submitted; the previous Facilitator then loses access to the screening. For an Official screening of
-  a USACE dam, the new Facilitator must be a member of the USACE Facilitators group.
+- **Facilitator** — the Facilitator's name and email address. Only an administrator can assign a different Facilitator.
+- **Team Members** — each person's name and email address, a role drop-down (**Team Member** or **Viewer**) and a remove button.
+- **Add Member** — searches all active DST users by name or email (<FigReference figKey="dst-users-guide-fig-screening-management-add-member" />).
+  People already on the screening are left out of the results. Choose the role in the drop-down, then select **+ Add as Team Member** or **+ Add as
+  Viewer** on the person.
+
+<Figure
+  figKey="dst-users-guide-fig-screening-management-add-member"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/screening-management-add-member.png"
+  alt="The Team Members heading of the Team Management card with the Add Member search open. The search box holds 'Lindq', the role drop-down beside it is set to Team Member, and the one result, Chris Lindqvist, chris.lindqvist@example.com, ends in '+ Add as Team Member'. A Cancel link sits at the right of the heading."
+  caption="Searching for a person to add to the team."
+  width="100%"
+/>
+
+DST notifies a person who is added to the team as a Team Member or Viewer, a member whose role changes, and a member who is removed (see
+[The Site Header](./040-working-in-dst.mdx#the-site-header)). The notification names the person who made the change. These notifications appear in
+DST only; no email is sent. Nobody is notified of a change they made themselves. Changes made in the Manage Team dialog send the same notifications.
+Reviewers do not receive them.
 
 ### Changes after Submission
 
-Once the screening is submitted, a note at the top of the card says which changes remain possible:
+Once the screening is submitted, a note at the top of the card states which changes remain possible
+(<FigReference figKey="dst-users-guide-fig-screening-management-under-review" />):
 
 - Under review: "This screening is under review. Team members and Viewers can still be added or removed; the name, description and Facilitator stay
   fixed."
 - Complete: "This screening is complete. Only Viewer access can be changed."
-- No Facilitator: "This screening needs a facilitator. Only Viewer access can be changed until one is assigned."
 
-While only Viewer access can be changed, roles cannot be changed and only Viewers can be added or removed.
+<Figure
+  figKey="dst-users-guide-fig-screening-management-under-review"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/screening-management-under-review.png"
+  alt="The Team Management (7) heading above an amber note that reads 'This screening is under review. Team members and Viewers can still be added or removed; the name, description and Facilitator stay fixed.'"
+  caption="The Team Management note on a screening under review."
+  width="100%"
+/>
+
+Once the screening is complete, you cannot change roles, and you can add or remove only Viewers.
 
 ### Access Requests
 
-Users ask for access to a screening from the Dashboard's Search Catalog (see [Search Catalog](./030-getting-started.mdx#search-catalog)). The
-Facilitator receives a notification and an email when a request arrives, and an **Access Requests** list appears at the top of the Team Management
-card, with each requester's name, email address and reason, when one was given.
+Users request access to an Official screening from the Search Catalog on the Dashboard (see
+[Search Catalog](./030-getting-started.mdx#search-catalog)). When a request arrives, the Facilitator receives a notification and an email. The
+request appears in the **Access Requests** list at the top of the Team Management card. Each request shows the requester's name and email address,
+and the reason when one was given.
 
 - The check-mark button, "Approve — grant Viewer access", adds the requester to the team as a Viewer.
 - The × button, "Deny request", declines the request.
 
-Either way the request leaves the list, and the requester receives a notification and an email.
+The request then leaves the list, and the requester receives a notification and an email.
 
 ## Review Configuration
 
-After submission, the screening passes through a series of review levels, in order from top to bottom. The **Review Configuration** card defines
-those levels and assigns each level's reviewers and review lead. Every screening starts with **Level 1** and **Level 2**.
+After submission, the screening passes through its review levels in order, from top to bottom. The **Review Configuration** card defines the levels
+and assigns each level's reviewers and review lead. Every screening starts with **Level 1** and **Level 2**.
 [Review Levels](./700-review.mdx#review-levels) describes the review itself.
 
-Each level's header shows its name, a status badge (**Not Started** until the level begins, then the level's review phase), the number of reviewers
-and any configuration issue. Selecting the header shows the reviewers.
+Each level's header shows its name, a status badge, the number of reviewers and any configuration issue. The badge reads **Not Started** until the
+level begins, then shows the level's review phase. Selecting the header shows the level's reviewers.
 
 ### Adding and Arranging Levels
 
 :::note[Availability]
-Only while the level is Not Started.
+You can rename, reorder or delete a level only while it is Not Started.
 :::
 
-A level can be changed in these ways:
+- **Rename** — the pencil beside the name. Edit the name and press <kbd>Enter</kbd> or leave the field.
+- **Reorder** — dragging the handle on the header moves the level up or down the list. With the keyboard, focus the handle, press <kbd>Space</kbd>,
+  move the level with the arrow keys and press <kbd>Space</kbd> again.
+- **Delete** — the trash button removes the level. A screening keeps at least two levels.
+- **Add Review Level** — opens a **Level Name** field, for example "District Review"
+  (<FigReference figKey="dst-users-guide-fig-screening-management-add-level" />). **Create Level** adds the level to the list.
 
-- **Rename** — the pencil beside the name. The user edits the name and presses <kbd>Enter</kbd> or leaves the field; <kbd>Esc</kbd> restores the name.
-- **Reorder** — dragging the handle on the header moves the level up or down the list. The keyboard can also move a level.
-- **Delete** — the trash button removes the level, with the notice "Review level deleted."
-- **Add Review Level** — opens a **Level Name** field, for example "District Review". **Create Level** adds the level at the end of the list. A screening with no levels shows **Add your first review level** instead.
+<Figure
+  figKey="dst-users-guide-fig-screening-management-add-level"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/screening-management-add-level.png"
+  alt="The Levels list of the Review Configuration card with Level 1 (Not Started, 2 reviewers) and Level 2 (Not Started, 1 reviewer), each with a drag handle, a rename pencil, a delete button and an expand arrow. Below the Add Review Level button, the Level Name box holds 'District Review', followed by Create Level and Cancel buttons."
+  caption="Adding a review level."
+  width="60%"
+/>
 
 <VideoReference videoKey="dst-users-guide-video-screening-management-reorder" /> shows Level 2 dragged above Level 1 by its handle, and then back.
 
@@ -127,38 +161,40 @@ A level can be changed in these ways:
 
 ### Assigning Reviewers and the Review Lead
 
-The reviewers of a level are listed with their names and email addresses, the review lead first with a **Lead** badge:
+The reviewers of a level are listed with their names and email addresses. The review lead comes first, with a **Lead** badge.
 
-- **Add Reviewer** — searches users by name or email ("Search by name or email..."), leaving out people already on the level. Selecting a person adds
-  that person as a reviewer.
+- **Add Reviewer** — searches all active DST users by name or email. People already on the level are left out of the results. Selecting a person
+  adds the person as a reviewer.
 - **Make lead** — the crown button on a reviewer makes that reviewer the level's review lead.
 - **Remove reviewer** — the trash button removes the reviewer.
 
-Each level needs a review lead before the screening can be submitted; the lead can add the rest of the review team once the screening is submitted
-(see [The Review Team](./700-review.mdx#the-review-team)). When the same person is a reviewer on more than one level, a note titled
-"Reviewer overlap detected" names the person and the levels.
+Each level needs a review lead before the screening can be submitted. A level without a lead shows **No review lead** in its header
+(<FigReference figKey="dst-users-guide-fig-screening-management-no-review-lead" />). After submission, the lead can add the rest of the review team
+(see [The Review Team](./700-review.mdx#the-review-team)).
+
+<Figure
+  figKey="dst-users-guide-fig-screening-management-no-review-lead"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/screening-management-no-review-lead.png"
+  alt="A collapsed review level under the Levels heading of the Review Configuration card. The header shows a drag handle, the name Level 1 with a rename pencil, a Not Started badge, '0 reviewers', an amber 'No review lead' badge with a warning triangle, a delete button and an expand arrow."
+  caption="A review level with no review lead."
+  width="100%"
+/>
+
+When the same person is a reviewer on more than one level, a note titled "Reviewer overlap detected" names the person and the levels
+(<FigReference figKey="dst-users-guide-fig-screening-management-reviewer-overlap" />).
+
+<Figure
+  figKey="dst-users-guide-fig-screening-management-reviewer-overlap"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/screening-management-reviewer-overlap.png"
+  alt="The Review Configuration card with an amber note titled 'Reviewer overlap detected' that reads 'Dana Whitfield is assigned to multiple levels: Level 1, Level 2'. Below it, Level 1 (Not Started, 2 reviewers) is collapsed and Level 2 (Not Started, 2 reviewers) is expanded, showing the Add Reviewer search box and the reviewers Chris Lindqvist, with a Lead badge, and Dana Whitfield."
+  caption="Reviewer overlap note."
+  width="50%"
+/>
 
 :::note[Availability]
-Reviewers can be added and removed only while a level is Not Started or in its review period, and the review lead can be changed until the level is
+You can add and remove reviewers only while a level is Not Started or in its review period, and you can change the review lead until the level is
 approved.
 :::
-
-### Setting the Target Review Cycle
-
-**Target Review Cycle** sets the quarterly cycle in which the National Cadre and Senior Oversight Group review the screening. The drop-down
-appears at the top of the Review Configuration card.
-
-:::note[Availability]
-Only for a USACE screening that is not a Testing screening and has a **National Cadre Review** level.
-:::
-
-The Facilitator or an administrator chooses one of the next 10 fiscal-quarter cycles, named by fiscal year and quarter (for example "FY2027
-Q1"), or **— No target cycle —** to clear it. DST confirms with "Target review cycle updated." or "Target review cycle cleared."
-
-Changing the cycle replaces the National Cadre Review level's reviewers with that cycle's participants and the National Cadre chair and vice chair.
-If the review lead is not a participant in the new cycle, DST clears the lead, and a new lead must be assigned. The National Cadre and Senior
-Oversight Group levels cannot be renamed, deleted or reordered. The cycle can be changed at any stage of the review until the screening is
-complete; after that the drop-down is unavailable and reads "This screening is complete — the target review cycle can no longer be changed."
 
 ## Common Problems
 
@@ -167,21 +203,23 @@ complete; after that the drop-down is unavailable and reads "This screening is c
   defaultOpen="none"
   items={[
     {
-      title: 'The Submission Readiness page reports "Set up at least two review levels in Screening Management." or "Assign a review lead to Level 1."',
+      title:
+        'The Submission Readiness page reports "Set up at least two review levels in Screening Management." or "Assign a review lead to Level 1."',
       child: (
         <>
           <p>
-            The user adds a level or selects <strong>Make lead</strong> on a reviewer of the named level.
+            The screening has fewer than two review levels, or the named level has no review lead. Add a level, or select{' '}
+            <strong>Make lead</strong> on a reviewer of the named level.
           </p>
         </>
       ),
     },
     {
-      title: 'A level header shows No review lead',
+      title: 'A review level header shows No review lead',
       child: (
         <>
           <p>
-            No reviewer on the level is the lead. The user expands the level and selects <strong>Make lead</strong> on a reviewer.
+            No reviewer on the level is the lead. Expand the level and select <strong>Make lead</strong> on a reviewer.
           </p>
         </>
       ),
@@ -190,9 +228,7 @@ complete; after that the drop-down is unavailable and reads "This screening is c
       title: 'Delete is unavailable, with "A screening needs at least two review levels"',
       child: (
         <>
-          <p>
-            The screening has only two levels. The user adds a level first.
-          </p>
+          <p>The screening has only two levels. Add a level first.</p>
         </>
       ),
     },
@@ -211,9 +247,7 @@ complete; after that the drop-down is unavailable and reads "This screening is c
       title: '"This user is inactive and cannot be assigned as a reviewer."',
       child: (
         <>
-          <p>
-            The person's account is inactive. The user chooses someone else.
-          </p>
+          <p>The person's account is inactive. Only active users can be reviewers. Choose someone else.</p>
         </>
       ),
     },
@@ -221,9 +255,7 @@ complete; after that the drop-down is unavailable and reads "This screening is c
       title: '"This user is already assigned to this level."',
       child: (
         <>
-          <p>
-            Someone else added the person in the meantime; no action is needed.
-          </p>
+          <p>Another user added the person to the level first. No action is needed.</p>
         </>
       ),
     },
@@ -231,9 +263,7 @@ complete; after that the drop-down is unavailable and reads "This screening is c
       title: '"This review level was modified by another user. Your view has been refreshed."',
       child: (
         <>
-          <p>
-            Another user changed the level first. DST shows the latest levels; the user makes the change again if it is still wanted.
-          </p>
+          <p>Another user changed the level first. DST shows the latest levels. Make the change again if you still want it.</p>
         </>
       ),
     },
@@ -241,9 +271,7 @@ complete; after that the drop-down is unavailable and reads "This screening is c
       title: 'The Facilitator cannot be changed on this page',
       child: (
         <>
-          <p>
-            Only an administrator can assign a different Facilitator, and only before the screening is submitted. The Facilitator asks an administrator.
-          </p>
+          <p>Only an administrator can assign a different Facilitator. Ask an administrator.</p>
         </>
       ),
     },
@@ -252,7 +280,18 @@ complete; after that the drop-down is unavailable and reads "This screening is c
       child: (
         <>
           <p>
-            The screening is complete or has no Facilitator (see <a href="#changes-after-submission">Changes after Submission</a>).
+            The screening is complete (see <a href="#changes-after-submission">Changes after Submission</a>).
+          </p>
+        </>
+      ),
+    },
+    {
+      title: '"… is a reviewer on this screening. Remove them from the review team before adding them to the screening team."',
+      child: (
+        <>
+          <p>
+            The person is on the review team of a review level. Remove the person from the review team before adding them to the screening team, or
+            choose someone else.
           </p>
         </>
       ),

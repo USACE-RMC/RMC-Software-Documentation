@@ -4,6 +4,7 @@ title: 'Inundation Analysis'
 
 import CollectionList from '@site/src/components/CollectionList';
 import Figure from '@site/src/components/Figure';
+import FigureInline from '@site/src/components/FigureInline';
 import FigReference from '@site/src/components/FigureReference';
 import NavContainer from '@site/src/components/NavContainer';
 import ProcessList from '@site/src/components/ProcessList';
@@ -20,7 +21,7 @@ import inundationAnalysisInflowTabularCallouts from '@site/static/figures/web-ap
 
 # Inundation Analysis
 
-The flood simulations are set up, run and reviewed on the Inundation Analysis page (**Consequences > Inundation Analysis**). Each simulation belongs
+You set up, run and review the flood simulations on the Inundation Analysis page (**Consequences > Inundation Analysis**). Each simulation belongs
 to an analysis: a named set of loading levels, which are reservoir water-surface elevations. DST simulates each loading level in HEC-RAS with the
 analysis's boundary conditions and plan settings, and produces one flood map per loading level.
 
@@ -54,8 +55,8 @@ analysis's boundary conditions and plan settings, and produces one flood map per
   ]}
 />
 
-The page is a map (see [The Map](./401-inundation-geometry.mdx#the-map)). The model geometry is read-only here; it is edited on the Inundation
-Geometry page.
+The page uses the same map tools as the Inundation Geometry page (see [The Map](./401-inundation-geometry.mdx#the-map)). The model geometry is
+read-only here. You edit it on the Inundation Geometry page.
 
 ## Setting Up and Running an Analysis
 
@@ -83,23 +84,36 @@ The usual workflow for one analysis is:
 ## Analyses
 
 Selecting a tile in the Analysis Configuration panel makes it the active analysis. The icons on a tile are **Edit analysis**, **Run the
-simulation**, **Copy analysis** and **Delete analysis**. The tile's status dot shows the last simulation: green "Simulated.", amber "Inputs have
-changed since the last simulation.", or red when the last simulation did not complete or could not start.
+simulation**, **Copy analysis** and **Delete analysis** (<FigReference figKey="dst-users-guide-fig-inundation-analysis-page" />). The tile's
+status dot shows the last simulation:
 
-- **Add analysis** creates an analysis named "Set N" and opens its **Edit Analysis** dialog.
-- **Copy analysis** copies the plan settings, loading levels and boundary conditions into "[name] (Copy)".
-- **Delete analysis** asks for confirmation, then deletes the analysis and all of its loading levels, and cancels a simulation that is running.
+- Green: "Simulated."
+- Amber: "Inputs have changed since the last simulation."
+- Red: the last simulation did not complete or could not start.
+
+**Add analysis** creates an analysis named "Set N" and opens its **Edit Analysis** dialog. **Copy analysis** copies the plan settings, loading
+levels and boundary conditions into a new analysis named "[name] (Copy)". **Delete analysis** asks for confirmation. It then deletes the analysis,
+its loading levels and their results, and cancels a simulation that is running.
 
 :::tip
 
-A different breach or inflow can be tested without losing a finished run by copying the analysis and changing the copy.
+To test a different breach or inflow without losing a finished run, copy the analysis and change the copy.
 
 :::
 
 ## Edit Analysis
 
-The **Edit Analysis** dialog holds the analysis name, its plan settings and its loading levels. **Save** keeps the changes and **Cancel** discards
-them. <TableReference tableKey="dst-users-guide-table-consequences-plan-settings" /> lists its fields.
+The **Edit Analysis** dialog holds the analysis name, its plan settings and its loading levels
+(<FigReference figKey="dst-users-guide-fig-inundation-analysis-edit-analysis" />). Its changes are kept only when you select **Save** (see
+[Saving](./040-working-in-dst.mdx#saving)). <TableReference tableKey="dst-users-guide-table-consequences-plan-settings" /> lists its fields.
+
+<Figure
+  figKey="dst-users-guide-fig-inundation-analysis-edit-analysis"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/inundation-analysis-edit-analysis.png"
+  alt="The Edit Analysis dialog for the Overtopping analysis. Analysis Name reads Overtopping, Run time after inflow ends (hrs) reads 6, Equation set reads Diffusion wave (faster), Computation time step reads 5 seconds and Mapping Interval reads 10 minutes. Adjust time step automatically (Courant) is cleared, so Maximum Courant number (3) is unavailable. Below, a table headed Rows sort automatically by loading level lists the loading levels 812.00 (labeled Top of dam), 814.00, 817.00 and 822.00 in ft-NAVD88. Cancel and Save are at the bottom."
+  caption="The Edit Analysis dialog."
+  width="63%"
+/>
 
 <TableVertical
   tableKey="dst-users-guide-table-consequences-plan-settings"
@@ -120,25 +134,25 @@ them. <TableReference tableKey="dst-users-guide-table-consequences-plan-settings
     ['—', 'hrs', '—', 's or min', 'min', '—', '—'],
     ['Required', 'Optional', 'Required', 'Required', 'Required', 'Optional', 'Conditional: when the time step is adjusted automatically'],
     [
-      'A descriptive name, up to 200 characters, unique in the screening.',
-      'How long the model keeps running after the last inflow ends, in whole hours from 0 to 8760. Blank estimates it from the terrain and land cover.',
-      'Diffusion wave (faster), the default, or Full momentum, SWE-ELM (slower).',
-      '1, 2, 3, 5, 10, 15, 20 or 30 seconds (the default), or 1 minute.',
-      'How often the model saves a snapshot of the flood: 5, 10 (the default), 15 or 30 minutes.',
-      'Allows HEC-RAS to lengthen and shorten the step from the computation time step. Off by default.',
-      '1, 2, 3 (the default) or 5. The lower limit is a third of it.',
+      'A descriptive name for the analysis.',
+      'How long the model keeps running after the last inflow ends, so the flood can move through the model area. Blank estimates it from the terrain and land cover.',
+      'Diffusion wave (faster), which suits most floods, or Full momentum, SWE-ELM (slower), which handles sudden, fast-changing flow better.',
+      'How far the model moves forward in time per step. Shorter steps are more stable but slower.',
+      'How often the model saves a snapshot of the flood for the depth animation and the time series in the results.',
+      'Lets HEC-RAS shorten and lengthen the step from the computation time step as the flow speeds up and slows down.',
+      'The upper limit of the automatic time step.',
     ],
   ]}
 />
 
-The **Loading Level** table lists the analysis's loading levels, one row each: the **Loading Level** (the pool elevation, a positive number,
-unique in the analysis) and an optional **Label** of up to 100 characters. Rows are added, pasted and deleted like any DST table (see
-[Tables](./040-working-in-dst.mdx#tables)). A new loading level copies the boundary conditions of the lowest existing level, without its per-level
-values, and starts its reservoir at the loading level.
+The loading level table lists the analysis's loading levels, one row each: the **Loading Level** (the pool elevation) and an optional **Label**,
+such as "Top of dam". Rows sort by loading level, and you add, paste and delete them as in any DST table (see
+[Tables](./040-working-in-dst.mdx#tables)). A new loading level takes the analysis's boundary-condition settings, and its reservoir starts at the
+loading level.
 
 :::caution
 
-Removing a loading level deletes its results and its consequence runs.
+Removing a loading level, or changing its value, deletes its results and its consequence runs.
 
 :::
 
@@ -146,32 +160,51 @@ Removing a loading level deletes its results and its consequence runs.
 
 The boundary-condition list holds the features that can take a boundary condition in the active analysis: the dam centerline, the model area, the
 rivers that enter the model area, and the coastlines. Selecting one opens its boundary conditions, headed "[feature] ([analysis])". Settings apply
-to every loading level of the analysis, except the values in tables with one row per loading level. Boundary conditions save as they are entered;
-there is no Save button.
+to every loading level of the analysis, except the values in tables with one row per loading level. Boundary conditions save automatically
+(see [Saving](./040-working-in-dst.mdx#saving)).
 
 ### Dam
 
-**Boundary Condition Type** is **None** (the default), **Hydrograph** or **1D Reservoir**:
+**Boundary Condition Type** is **None**, **Hydrograph** or **1D Reservoir**:
 
-- **Hydrograph** applies a dam-breach hydrograph directly to the 2D mesh. **Latitude** and **Longitude** set its location (or the crosshair button
-  and a click on the dam centerline), and **Width** is the breach width over which it enters the mesh. **Hydrograph Type** and its tables are
-  described in [Hydrographs](#hydrographs).
+- **Hydrograph** applies a dam-breach hydrograph directly to the 2D mesh. **Latitude** and **Longitude** set its location. The crosshair button
+  sets them with a click on the dam centerline. **Width** is the breach width over which the hydrograph enters the mesh. **Hydrograph Type** and
+  its tables are described in [Hydrographs](#hydrographs) (<FigReference figKey="dst-users-guide-fig-inundation-analysis-dam-hydrograph" />).
 - **1D Reservoir** routes an inflow through a reservoir and a breach, on three tabs: **Reservoir**, **Inflow** and **Breach**.
 
+<Figure
+  figKey="dst-users-guide-fig-inundation-analysis-dam-hydrograph"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/inundation-analysis-dam-hydrograph.png"
+  alt="The Dam Centerline Boundary Conditions panel for Thistlewood Dam (Overtopping) with a Results button. Boundary Condition Type reads Hydrograph. Below it are a crosshair button and empty Latitude, Longitude and Width (ft) boxes, and Hydrograph Type reads Trapezoidal. An empty chart area reads 'The hydrograph will plot once its data is entered.' A table lists the loading levels 812.00, 814.00, 817.00 and 822.00 with empty Base (cfs), Base Time (hrs), Peak (cfs) and Peak Time (hrs) columns."
+  caption="A dam boundary condition of type Hydrograph."
+  width={MEDIA_WIDTH}
+/>
+
 The **Reservoir** tab states how the reservoir releases water: through the Stage-Outflow curve on the Operational Data page, or, without one, only
-over the dam crest. **Storage & outflow curves** shows the Operational Data curves the reservoir uses, with a link to edit them there. Its table
-gives, for each loading level, the **Initial WSE** (the reservoir level at the start of the simulation, defaulting to the loading level) and, when
-the outlet curve is in use, the **Release at start**. A message explains any problem in the Stage-Outflow curve that stops a run.
+over the dam crest (<FigReference figKey="dst-users-guide-fig-inundation-analysis-page" />). **Storage & outflow curves** shows the Operational Data
+curves the reservoir uses, with a link to edit them there. The tab's table gives, for each loading level, the **Initial WSE** and, when the outlet
+curve is in use, the **Release at start**. The Initial WSE is the reservoir level at the start of the simulation, and starts at the loading level. A
+message explains any problem in the Stage-Outflow curve that stops a run.
 
 The **Inflow** tab's **Inflow Hydrograph** check box routes an inflow hydrograph into the reservoir (see [Hydrographs](#hydrographs)). The **Breach**
 tab's **Breach** check box turns the breach on.
 
 ### Breach
 
-The breach fields appear on the Breach tab once **Breach** is checked. <TableReference tableKey="dst-users-guide-table-consequences-breach" /> lists
-them. **Breach Method** sets where the breach geometry comes from: **User Defined** takes the development time, bottom width and side slopes for each
-loading level, and **FEMA Defaults** calculates them from the dam type, height and length (FEMA P-946, Table 9.3). Values entered under User Defined
-are kept while FEMA Defaults is selected.
+The breach fields appear on the Breach tab once **Breach** is checked (<FigReference figKey="dst-users-guide-fig-inundation-analysis-breach" />).
+<TableReference tableKey="dst-users-guide-table-consequences-breach" /> lists them. **Breach Method** sets where the breach geometry comes from:
+
+- **User Defined** takes the development time, bottom width and side slopes for each loading level.
+- **FEMA Defaults** calculates them from the dam type, height and length (FEMA P-946, Table 9.3) and applies them to every loading level. Values
+  you enter under User Defined are kept while FEMA Defaults is selected.
+
+<Figure
+  figKey="dst-users-guide-fig-inundation-analysis-breach"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/inundation-analysis-breach.png"
+  alt="The Breach tab of the Thistlewood Dam boundary conditions in the Overtopping analysis, with Boundary Condition Type 1D Reservoir and a Results button. The Breach check box is checked. Breach Method reads User Defined and Failure Mode reads Overtopping. Breach Latitude 42.804070 and Breach Longitude -90.621874 follow a crosshair button. Dam Height (ft) 85 and Dam Length (ft) 1100 are read-only. Trigger Type reads Elevation, Weir Coefficient 2.60 and Bottom Elevation (ft-NAVD88) 740.00. A table lists, for the loading levels 812.00, 814.00, 817.00 and 822.00, Trigger Values from 811.50 to 821.50, a Development of 0.600 hrs, a Bottom Width of 180.00 ft and Side Slopes of 1.00."
+  caption="The Breach tab of a 1D reservoir boundary condition."
+  width="100%"
+/>
 
 <TableVertical
   tableKey="dst-users-guide-table-consequences-breach"
@@ -215,12 +248,12 @@ are kept while FEMA Defaults is selected.
       'User Defined or FEMA Defaults.',
       'Overtopping, or Piping, which starts a pipe at the Initial Piping Elevation.',
       'The breach location on the dam centerline (WGS84). The crosshair button sets it with a click on the map.',
-      "One of the screening's dam types. Defaults to the primary dam type.",
+      "One of the screening's dam types, starting with the primary dam type.",
       'From Screening Information.',
       'Elevation (the breach starts when the reservoir reaches the trigger value) or Time (the trigger value in hours after the simulation starts).',
-      'For flow through the breach. Must be greater than zero. Defaults to 3.',
-      'The bottom of the fully formed breach. Must be below the top of dam.',
-      'The center of the pipe when the failure starts. Blank uses the bottom elevation plus 1. Must be at or above the bottom elevation and below the top of dam.',
+      'For flow through the breach.',
+      'The bottom of the fully formed breach, below the top of dam.',
+      'The center of the pipe when the failure starts, between the bottom elevation and the top of dam. Blank uses a default just above the bottom elevation.',
       'The elevation or time that starts the breach at each loading level.',
       'The time for the breach to form fully. Read-only under FEMA Defaults.',
       'The width of the breach bottom. Read-only under FEMA Defaults.',
@@ -229,19 +262,37 @@ are kept while FEMA Defaults is selected.
   ]}
 />
 
-The **Breach Geometry** plot draws the terrain along the dam, the dam crest, the breach location and each loading level's breach, and the initial
-pipe for a piping failure. Under User Defined, the calculator icon opens the **Breach Calculator**, which estimates the breach with the
-**MacDonald-Langridge-Monopolis** or the **Xu & Zhang / Von Thun** method. **Calculate** shows the **Calculator Results**, and **Apply Results**
-writes them to every loading level.
+Below the table, the **Breach Geometry** plot draws the terrain along the dam, the dam crest, the breach location and each loading level's breach,
+and the initial pipe for a piping failure. Under User Defined, the calculator icon opens the **Breach Calculator**. It estimates the breach with the
+**MacDonald-Langridge-Monopolis** or the **Xu & Zhang / Von Thun** method
+(<FigReference figKey="dst-users-guide-fig-inundation-analysis-breach-calculator" />). **Calculate** shows the **Calculator Results**, and
+**Apply Results** writes the breach width, bottom elevation, side slopes, development time and weir coefficient to every loading level.
+
+<Figure
+  figKey="dst-users-guide-fig-inundation-analysis-breach-calculator"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/inundation-analysis-breach-calculator.png"
+  alt="The Breach Calculator dialog with Calculator Method set to MacDonald-Langridge-Monopolis. Its fields are Failure Mode (Overtopping), Top of Dam Elevation, Breach Bottom Elevation (740.00), Pool Elevation at Failure, Pool Volume at Failure, Dam Crest Width, Earth Fill Type (Select...), Upstream Slope Z1 and Upstream Slope Z2, with a Calculate button at the bottom."
+  caption="The Breach Calculator with the MacDonald-Langridge-Monopolis method selected."
+  width="100%"
+/>
 
 ### Model Area, Rivers and Coastlines
 
-- **Model area.** **Normal Depth Slope** (default 0.001, greater than 0 and at most 1) allows water to leave the model area around its perimeter. The
-  table's **Initial water level** stays blank for every loading level; a run with a value refuses to start.
+- **Model area.** **Normal Depth Slope** lets water leave the model area around its perimeter
+  (<FigReference figKey="dst-users-guide-fig-inundation-analysis-model-area-bc" />). The table's **Initial water level** must stay blank (None)
+  for every loading level. A run with a value does not start.
 - **River.** **Upstream Boundary** is **None** or **Hydrograph**, an inflow series for the river. A river that crosses the dam takes its flow from
   the dam, and a river that starts inside the model area cannot take an inflow.
 - **Coastline.** **Boundary** is **None** or **Hydrograph**, a stage series applied along the model area edge between the ends of the coastline.
   Stages may be negative.
+
+<Figure
+  figKey="dst-users-guide-fig-inundation-analysis-model-area-bc"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/inundation-analysis-model-area-bc.png"
+  alt="The Model Area Boundary Conditions panel for Platte River below Thistlewood Dam in the Overtopping analysis. Normal Depth Slope reads 0.001. A table lists the levels 812.00, 814.00, 817.00 and 822.00 ft-NAVD88, each with an Initial water level of None."
+  caption="The boundary conditions of the model area."
+  width="100%"
+/>
 
 ## Hydrographs
 
@@ -264,18 +315,16 @@ Stage-Outflow curve and over the dam crest. The inflow hydrograph therefore sets
   volume together;
 - when, and whether, a breach with an **Elevation** trigger starts;
 - the length of the simulation: from time zero to the end of the longest hydrograph (or of the breach, if later), plus the **Run time after inflow
-  ends**. **Simulation details** reports the window, for example "Simulation window 01Dec2099 0000 to 02Dec2099 0200 (longest hydrograph or breach
-  20 h + travel time 6 h)".
+  ends**. The notes under **How the model was built** in **Simulation details** report the simulation window.
 
-Without an inflow hydrograph the reservoir can only fall from its Initial WSE, so a breach triggered above it never starts. The run then warns that
+Without an inflow hydrograph, the reservoir can only fall from its Initial WSE, so a breach triggered above it never starts. The run then warns that
 the reservoir "never rises that far and the dam does not breach in this simulation." With an inflow and a Stage-Outflow curve, DST estimates the
-highest pool before the run and gives the same warning when the estimate stays below the trigger. Either way the run goes ahead.
+highest pool before the run. It gives the same warning when the estimate stays below the trigger. In both cases, the run goes ahead.
 
 ### The Inflow Tab
 
-The **Inflow Hydrograph** check box turns the inflow on for every loading level of the analysis; cleared, the tab reads "No inflow hydrograph is
-defined for this boundary condition, click the checkbox to define one." **Hydrograph Type** chooses **Trapezoidal** (the default) or **Tabular**
-for all the analysis's loading levels at once. The chart plots one line per loading level and follows the values as they are entered.
+The **Inflow Hydrograph** check box turns the inflow on for every loading level of the analysis. **Hydrograph Type** chooses **Trapezoidal** or
+**Tabular** for all the analysis's loading levels at once. The chart plots one line per loading level and follows the values as you enter them.
 <FigReference figKey="dst-users-guide-fig-inundation-analysis-inflow-tabular" /> shows the tab with tabular hydrographs, and
 <TableReference tableKey="dst-users-guide-table-consequences-inflow-regions" /> describes each numbered region.
 
@@ -302,7 +351,7 @@ for all the analysis's loading levels at once. The chart plots one line per load
   ]}
 />
 
-Switching **Hydrograph Type** keeps the values of the other type, so switching back restores them; only the selected type is plotted and
+Switching **Hydrograph Type** keeps the values of the other type, so switching back restores them. Only the selected type is plotted and
 simulated. <VideoReference videoKey="dst-users-guide-video-inflow-hydrograph-type" /> shows a switch.
 
 <Video
@@ -331,9 +380,9 @@ flow. It takes four values for each loading level, in a table with one row per l
     [
       'The loading level the row applies to.',
       'The flow at the start and at the end of the hydrograph.',
-      'The total length of the hydrograph, from time zero to the end of the fall. Must be greater than zero.',
+      'The total length of the hydrograph, from time zero to the end of the fall.',
       'The highest flow, held across the flat top.',
-      'How long the peak is held. Must not be more than the Base Time.',
+      'How long the peak is held, no longer than the Base Time. A longer Peak Time is marked "Peak Time must be less than or equal to Base Time."',
     ],
   ]}
 />
@@ -367,14 +416,14 @@ breach is approximate.
 
 ### Tabular Hydrographs
 
-A tabular hydrograph is any shape entered point by point. The loading-level tabs choose the level, and each level has its own **Time (hr)** and
-**Value** columns. Times are hours from the start of the simulation and need not be evenly spaced. A hydrograph needs at least two rows, and
-neither its times nor its flows may be negative. A tabular hydrograph suits a flood hydrograph from another source, such as HEC-HMS output, an
-inflow design flood, a recorded flood or a storm hydrograph scaled to each loading level.
+A tabular hydrograph is any shape you enter point by point. The loading-level tabs choose the level, and each level has its own **Time (hr)** and
+**Value** columns. Times are hours from the start of the simulation. They must increase down the table but need not be evenly spaced. A tabular
+hydrograph suits a flood hydrograph from another source, such as HEC-HMS output, an inflow design flood, a recorded flood or a storm hydrograph
+scaled to each loading level.
 
 :::tip
 
-Time and flow pairs copied from a spreadsheet can be pasted into the table; the paste adds rows as needed (see
+Paste time and flow pairs copied from a spreadsheet into the table. The paste adds rows as needed (see
 [Tables](./040-working-in-dst.mdx#tables)).
 
 :::
@@ -382,32 +431,58 @@ Time and flow pairs copied from a spreadsheet can be pasted into the table; the 
 ### Shaping an Inflow Hydrograph
 
 - **Starting flow.** A hydrograph that begins at the **Release at start** on the Reservoir tab holds the pool steady until the flood arrives.
-- **Pool and loading level.** After a run, the user compares the **Max pool** in the dam results with the loading level, and scales the hydrograph
-  up or down and runs again if they differ.
-- **Breach trigger.** For a breach with an Elevation trigger, the pool must reach the trigger value. When DST warns that it will not, the user
-  enlarges the inflow or lowers the trigger.
-- **Length.** The run time grows with the hydrograph's length. A hydrograph can end once the pool has peaked and the flow has receded; the **Run
+- **Pool and loading level.** After a run, compare the **Max pool** in the dam results with the loading level, and scale the hydrograph up or
+  down and run again if they differ.
+- **Breach trigger.** For a breach with an Elevation trigger, the pool must reach the trigger value. When DST warns that it will not, enlarge the
+  inflow or lower the trigger.
+- **Length.** The run time grows with the hydrograph's length. A hydrograph can end once the pool has peaked and the flow has receded. The **Run
   time after inflow ends** carries the flood through the model area.
 - **One shape across the levels.** Scaling one shape to each loading level keeps the levels comparable.
 
 ## Running an Analysis
 
-The flood simulations run only when the user starts them (see [Automatic Calculation](./040-working-in-dst.mdx#automatic-calculation)). **Run the
-simulation** on an analysis tile (**Run the simulation again** once it has run) simulates every loading level of that analysis. While the run is in
-progress the button is a spinner; selecting it cancels the run. A failed or cancelled analysis is run again with the same button.
+The flood simulations run only when you start them (see [Automatic Calculation](./040-working-in-dst.mdx#automatic-calculation)). **Run the
+simulation** on an analysis tile simulates every loading level of that analysis
+(<VideoReference videoKey="dst-users-guide-video-inundation-analysis-run-start" />). Once the analysis has run, the button reads **Run the
+simulation again**. While the run is in progress, the button shows a spinner, and selecting it cancels the run
+(<VideoReference videoKey="dst-users-guide-video-inundation-analysis-run-cancel" />). A failed or cancelled analysis runs again with the same
+button.
 
-Before starting, DST checks the model and refuses to start when an input is missing, with the reason in an error message and in **Simulation
-details** (see [The run refuses to start](#problem-the-run-refuses-to-start)). Warnings that do not stop the run, such as a breach the reservoir
-never reaches, appear as the run starts.
+<Video
+  videoKey="dst-users-guide-video-inundation-analysis-run-start"
+  src="/videos/web-applications/dst/users-guide/v1.0/inundation-analysis-run-start.mp4"
+  caption="Starting a simulation and following its status."
+  width={MEDIA_WIDTH}
+/>
 
-The **[analysis] Simulation** band shows the run's status: **Waiting for a model server**, **Sending files**, **Queued**, **Building model**,
-**Running** (with a percentage), **Complete**, **Failed**, **Cancelled**, **Timed out** or **Lost**. Each loading level reads **Computed**, **Did
-not compute**, **Not run** or **Not verified**, and then "Preparing map" or "Preparing animation" while its depth results are made. The band's icons
-open the dam results, open **Simulation details**, and download the HEC-RAS project; until the project is saved, the download icon reads "The
-HEC-RAS project is being saved. It can be downloaded once it is."
+<Video
+  videoKey="dst-users-guide-video-inundation-analysis-run-cancel"
+  src="/videos/web-applications/dst/users-guide/v1.0/inundation-analysis-run-cancel.mp4"
+  caption="Cancelling a simulation that is running."
+  width={MEDIA_WIDTH}
+/>
+
+Before starting, DST checks the model. When an input is missing, the run does not start, and the reason appears in an error message and in
+**Simulation details** (see [The run refuses to start](#problem-the-run-refuses-to-start)). Warnings that do not stop the run, such as a breach the
+reservoir never reaches, appear as the run starts.
+
+The **[analysis] Simulation** band shows the run's status (<FigReference figKey="dst-users-guide-fig-inundation-analysis-page" />): **Waiting for
+a model server**, **Sending files**, **Queued**, **Building model**, **Running** (with a percentage), **Generating grids**, **Complete**,
+**Failed**, **Cancelled**, **Timed out** or **Lost**. Each loading level reads **Computed**, **Did not compute**, **Not run** or **Not verified**.
+While its depth results are made, a level also reads "Preparing map" or "Preparing animation". The band's icons open the dam results, open
+**Simulation details** and download the HEC-RAS project. Until the project is saved, the download icon reads "The HEC-RAS project is being saved.
+It can be downloaded once it is."
 
 When inputs change after a run, the band warns "Inputs have changed since this simulation ran. The depth grids show the earlier inputs; run the
-analysis again to update them." The results stay until the analysis runs again.
+analysis again to update them." The results stay until the analysis runs again
+(<VideoReference videoKey="dst-users-guide-video-inundation-analysis-run-again" />).
+
+<Video
+  videoKey="dst-users-guide-video-inundation-analysis-run-again"
+  src="/videos/web-applications/dst/users-guide/v1.0/inundation-analysis-run-again.mp4"
+  caption="Running an analysis again after its inputs changed."
+  width={MEDIA_WIDTH}
+/>
 
 <FigReference figKey="dst-users-guide-fig-inundation-analysis-simulation-details" /> shows the details of a completed simulation.
 
@@ -419,21 +494,50 @@ analysis again to update them." The results stay until the analysis runs again.
   width="100%"
 />
 
-**Simulation details** gives the run's status, timing and HEC-RAS version; any reasons it could not start, errors, warnings and values built
-differently from what was asked; a **Loading levels** table with each level's result, volume error, largest cell error, water that left the model
-area and compute time; and folded sections for how the model was built and the console output. **Download HEC-RAS project** saves the project,
-results and logs as a zip file.
+**Simulation details** gives:
+
+- the run's status, timing and HEC-RAS version;
+- any reasons the run could not start, its errors and warnings, and values built differently from what was asked;
+- a **Loading levels** table with each level's result, volume error, largest cell error, water that left the model area and compute time;
+- folded sections for how the model was built and the console output
+  (<VideoReference videoKey="dst-users-guide-video-inundation-analysis-run-details" />).
+
+<Video
+  videoKey="dst-users-guide-video-inundation-analysis-run-details"
+  src="/videos/web-applications/dst/users-guide/v1.0/inundation-analysis-run-details.mp4"
+  caption="Following the HEC-RAS console output of a run in progress in Simulation details."
+  width={MEDIA_WIDTH}
+/>
+
+**Download HEC-RAS project** saves the project, results and logs as a zip file.
 
 ## Results on the Map
 
 The legend's **Inundation Results** group lists, for each analysis and loading level, **Maximum depth**, **Depth over time** and **Water leaving the
-model**. When a run has map results, the simulation band points to them: "Turn on depth grids and depth over time under Inundation Results in the
-map legend."
+model** (<FigReference figKey="dst-users-guide-fig-inundation-analysis-results-legend" />). When a run has map results, the simulation band points
+to them (<VideoReference videoKey="dst-users-guide-video-inundation-analysis-run-results" />): "Turn on depth grids and depth over time under
+Inundation Results in the map legend."
+
+<Figure
+  figKey="dst-users-guide-fig-inundation-analysis-results-legend"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/inundation-analysis-results-legend.png"
+  alt="The map legend on the Inundation Analysis page. The Inundation Results group lists the analyses Non-Failure, Prior to Overtopping and Overtopping. Under Overtopping, Loading level 817 is expanded to show Water leaving the model and Depth over time, both hidden, and Maximum depth, shown, with a blue color ramp from 0 to 89.2 ft. The other loading levels are hidden, and the Inundation Geometry group follows."
+  caption="The Inundation Results group of the map legend."
+  width="40%"
+/>
+
+<Video
+  videoKey="dst-users-guide-video-inundation-analysis-run-results"
+  src="/videos/web-applications/dst/users-guide/v1.0/inundation-analysis-run-results.mp4"
+  caption="A run finishing, and its maximum depth turned on in the map legend."
+  width={MEDIA_WIDTH}
+/>
 
 ### Reading Values at the Pointer
 
-While **Identify features** is on, a card follows the pointer and reads the value of every visible result layer, each row named "[analysis] ›
-[loading level]" and the layer:
+While **Identify features** <FigureInline src="figures/web-applications/dst/users-guide/v1.0/figures/inline-images/identify-features.png" /> is
+on, a card follows the pointer and reads the value of every visible result layer
+(<FigReference figKey="dst-users-guide-fig-inundation-analysis-readout" />). Each row is named "[analysis] › [loading level]" and the layer:
 
 - **Maximum depth** gives the deepest water at that point.
 - **Depth over time** gives the depth at the player's current time.
@@ -442,19 +546,37 @@ While **Identify features** is on, a card follows the pointer and reads the valu
 A depth layer reads "Dry" where the ground stayed dry, and the terrain reads "No data" outside its coverage. Values read while zoomed far out are
 approximate and marked "≈". An amber dot marks a result that is out of date.
 
+<Figure
+  figKey="dst-users-guide-fig-inundation-analysis-readout"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/inundation-analysis-readout.png"
+  alt="A card on the map beside the flooded river valley reading Overtopping › Loading level 817, Maximum depth, approximately 20.8 ft."
+  caption="The maximum depth read at the pointer."
+  width="49%"
+/>
+
 ### The Depth Player
 
-Turning on a **Depth over time** layer shows the player, which plays every Depth over time layer that is on, in step. Its controls are:
+Turning on a **Depth over time** layer shows the player, which plays every Depth over time layer that is on, in step. Its controls are
+(<FigReference figKey="dst-users-guide-fig-inundation-analysis-depth-player" />):
 
 - **Previous output** and **Next output**, which pause and step one output time.
 - **Play** and **Pause**.
 - The **Simulation time** slider. Dragging it pauses the player.
-- The speed, in simulation hours per real second: 0.25, 0.5, 1, 2 (the default), 4 or 8 h/s.
+- The speed, in simulation hours per real second.
 - **Loop**, which starts again at the end.
-- **Blend between outputs**, which blends smoothly between output times. Off (the default), the map steps from one output to the next.
+- **Blend between outputs**, which blends smoothly between output times. When it is off, the map steps from one output to the next.
 
-A line under the controls reads "Output [N] of [M]". When an animation cannot be loaded, the player says so with **Retry**. **Maximum depth** is the
-deepest water over every computation step, while each frame shows one mapping output time, so a Maximum depth layer can be deeper than any frame.
+<Figure
+  figKey="dst-users-guide-fig-inundation-analysis-depth-player"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/inundation-analysis-depth-player.png"
+  alt="The depth player over the map. The Previous output, Play and Next output buttons precede the Simulation time slider, about a third of the way along, and the time T+10 h. Below them are Output 61 of 157, the speed list set to 2 h/s, the Loop and Blend between outputs buttons and an information button."
+  caption="The depth player."
+  width="70%"
+/>
+
+A line under the controls reads "Output [N] of [M]". When an animation cannot be loaded, the player says so and offers **Retry**. **Maximum depth**
+is the deepest water over every computation step, while each frame shows one mapping output time. A Maximum depth layer can therefore be deeper
+than any frame.
 
 <VideoReference videoKey="dst-users-guide-video-inundation-analysis-depth-player" /> shows the Depth over time layer of one loading level played at 4
 h/s, with the flood moving down the valley.
@@ -469,13 +591,15 @@ h/s, with the flood moving down the valley.
 
 ### Depth over Time at a Point
 
-**Depth over time at a point** in the map toolbar reports when the flood reaches a location and how deep the water becomes. After a point is selected
-on the map, the panel plots depth over time for each loading level of the chosen **Analysis**, and lists, for each level, when it **Reaches** the
-**Arrival depth** (0.5 ft by default, 0.15 m in a metric screening), its **Peak depth** and **Peak at** time, how long it stays that deep, and when it
-is **Back under** that depth. Another point can be selected without closing the panel.
+**Depth over time at a point** <FigureInline src="figures/web-applications/dst/users-guide/v1.0/figures/inline-images/depth-at-point.png" />,
+at the right end of the map toolbar, reports when the flood reaches a location and how deep the water becomes. After you select a point on the
+map, the panel plots depth over time for each loading level of the chosen **Analysis**. For each level, it lists when the water **Reaches** the
+**Arrival depth**, the **Peak depth** and its **Peak at** time, how long the water stays that deep, and when it is **Back under** that depth.
+You can select another point without closing the panel.
 
-- Each row's check box puts that level on the plot or takes it off; the heading check box does all levels. A row's own button plots only that level.
-- The copy button copies the plotted levels' depths for a spreadsheet, and **Download CSV** saves them; both take only the levels on the plot.
+- Each row's check box puts that level on the plot or takes it off, and the heading check box does all levels. A row's own button plots only that
+  level.
+- The copy button copies the plotted levels' depths for a spreadsheet, and **Download CSV** saves them. Both take only the levels on the plot.
 - Depths are read from the mapping outputs, as the note under the plot says: "One value every [interval], the analysis's mapping output interval."
 
 In place of the plot, the panel can read "This point is outside the model area.", "No loading level has a depth to plot here.", "Tick a loading
@@ -578,30 +702,25 @@ dam. Run the analysis again for its water levels."
               "The terrain is not ready yet. Wait for it to finish processing, then run the analysis." (or the same for the land cover).
             </li>
             <li>
-              "Part of the model area is outside the terrain, …": the user adds a terrain that covers the model area, or moves the model area inside
-              it.
+              "Part of the model area is outside the terrain, …": add a terrain that covers the model area, or move the model area inside it.
             </li>
             <li>
               "No inflow is defined. Give the dam a hydrograph or reservoir boundary condition, give a river an upstream hydrograph, or give a
               coastline a stage hydrograph."
             </li>
             <li>
-              "The dam has no top of dam elevation. …": the user enters the dam crest elevation on the Dam Data page, or a top of dam elevation for
-              the dam centerline.
+              "The dam has no top of dam elevation. …": enter the dam crest elevation on the Dam Data page, or a top of dam elevation for the dam
+              centerline.
             </li>
             <li>
               "The reservoir has no elevation-storage curve. Enter a stage-storage curve on the Operational Data page to run."
             </li>
             <li>
-              "[level]: breach settings are required when the breach is enabled." The user completes the Breach tab.
+              "[level]: breach settings are required when the breach is enabled." Complete the Breach tab.
             </li>
             <li>
               "[level]: the model area has an initial water surface elevation, but the simulation service cannot start a 2D area wet yet. Clear it to
               run."
-            </li>
-            <li>
-              A trapezoidal Peak Time longer than the Base Time, marked "Peak Time must be less than or equal to Base Time.", or a tabular hydrograph
-              with fewer than two points or with negative times or flows.
             </li>
             <li>
               A metric screening: "Simulations for this unit system are not available yet."
@@ -626,8 +745,8 @@ dam. Run the analysis again for its water levels."
       child: (
         <>
           <p>
-            The tile's dot turns red, with "The last simulation did not complete. See the simulation details." The user opens <strong>Simulation
-            details</strong> for the errors and the console output, corrects the inputs if they are the cause, and runs the analysis again. A loading
+            The tile's dot turns red, with "The last simulation did not complete. See the simulation details." Open <strong>Simulation
+            details</strong> for the errors and the console output, correct the inputs if they are the cause, and run the analysis again. A loading
             level that reads <strong>Did not compute</strong> failed in HEC-RAS; its errors are in the same dialog.
           </p>
         </>
@@ -638,8 +757,8 @@ dam. Run the analysis again for its water levels."
       child: (
         <>
           <p>
-            The run warns that the reservoir "never rises that far and the dam does not breach in this simulation." The user adds or enlarges the
-            inflow hydrograph, or lowers the breach trigger.
+            The run warns that the reservoir "never rises that far and the dam does not breach in this simulation." Add or enlarge the inflow
+            hydrograph, or lower the breach trigger.
           </p>
         </>
       ),

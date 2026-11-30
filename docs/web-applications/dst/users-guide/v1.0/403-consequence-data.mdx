@@ -3,6 +3,7 @@ title: 'Consequence Data'
 ---
 
 import CollectionList from '@site/src/components/CollectionList';
+import Figure from '@site/src/components/Figure';
 import FigReference from '@site/src/components/FigureReference';
 import Link from '@docusaurus/Link';
 import NavContainer from '@site/src/components/NavContainer';
@@ -15,8 +16,8 @@ import consequenceDataPageCallouts from '@site/static/figures/web-applications/d
 
 # Consequence Data
 
-The consequence simulations on the Consequence Analysis page require a structure inventory and a rated (or Unknown) Emergency Response. Both are
-defined on the Consequence Data page (**Consequences > Consequence Data**), which holds the structure inventory, the Emergency Response rating of
+The consequence simulations on the Consequence Analysis page require a structure inventory and a rated (or Unknown) Emergency Response. You
+define both on the Consequence Data page (**Consequences > Consequence Data**), which holds the structure inventory, the Emergency Response rating of
 the model area and an optional non-failure hazard zone.
 
 <FigReference figKey="dst-users-guide-fig-consequence-data-page" /> shows the page with the structure inventory selected, and
@@ -44,15 +45,24 @@ the model area and an optional non-failure hazard zone.
   ]}
 />
 
-The page is a map (see [The Map](./401-inundation-geometry.mdx#the-map)). An item marked incomplete in the list gives the reason, for example
-"Incomplete: Draw its outline on the map, or delete it."
+The page uses the same map tools as the Inundation Geometry page (see [The Map](./401-inundation-geometry.mdx#the-map)). An item marked incomplete
+in the list gives the reason, for example "Incomplete: Draw its outline on the map, or delete it."
 
 ## Structure Inventory
 
-**Structures** opens the **Add Structure Inventory** dialog, with two tabs:
+**Structures** opens the **Add Structure Inventory** dialog, which has two tabs
+(<FigReference figKey="dst-users-guide-fig-consequence-data-add-inventory" />):
 
 - **National Structure Inventory** downloads the USACE National Structure Inventory (NSI) structures inside the model area.
-- **Upload File** reads a GeoJSON FeatureCollection of points with NSI attribute names, up to 2 GB, chosen with **Select GeoJSON File**.
+- **Upload File** reads a GeoJSON FeatureCollection of points with NSI attribute names, chosen with **Select GeoJSON File**.
+
+<Figure
+  figKey="dst-users-guide-fig-consequence-data-add-inventory"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/consequence-data-add-inventory.png"
+  alt="The Replace Structure Inventory dialog on its National Structure Inventory tab. An amber notice reads 'Replaces “NSI, Platte River valley” (152 structures, with any map edits to them) once the download finishes. Until then, or if the download fails, “NSI, Platte River valley” stays in use.' Below are an optional Name box and a Source Area box saying the structures will be downloaded for the model area Platte River below Thistlewood Dam. Cancel and Replace are at the bottom."
+  caption="The National Structure Inventory tab of the structure inventory dialog, replacing an existing inventory."
+  width="63%"
+/>
 
 :::note[Requires]
 
@@ -60,30 +70,65 @@ A model area with a drawn outline, for the National Structure Inventory download
 
 :::
 
-**Name** is optional; a blank name is generated. DST reports "Structure inventory "[name]" is ready ([N] structures)." when it finishes.
+**Name** is optional. A blank name is generated from the file name or the model area names. DST reports "Structure inventory "[name]" is ready ([N]
+structures)." when the inventory is ready.
 
 :::caution
 
-Replacing an inventory deletes the old one, with any map edits to its structures, once the new one is read.
+Replacing an inventory deletes the old one, with any map edits to its structures. An uploaded inventory replaces the old one once its file has been
+read. A downloaded inventory replaces it once the download finishes, and the old one stays in use if the download fails.
 
 :::
 
-The inventory's properties panel shows its details (source, file, import date, number of structures and the structures edited since the import,
-listed by **View Edits**), and two cards:
+The inventory's properties panel shows its details (<FigReference figKey="dst-users-guide-fig-consequence-data-page" />): the source, the file or
+download, the import date, the number of structures and whether they were edited since the import. **View Edits** lists the edits
+(<FigReference figKey="dst-users-guide-fig-consequence-data-view-edits" />). Two cards follow:
 
 - **LifeSim checks** counts the structures with a problem, such as "Outside the Emergency Response area", "Missing population", "Missing occupancy
-  type", "Missing foundation height" or "More people than the occupancy holds". **Show** colors those structures by **LifeSim data checks** and zooms
-  to them (see [Structure Symbology](./401-inundation-geometry.mdx#structure-symbology)). These checks are warnings and do not stop a run, but
-  LifeSim leaves out structures outside the Emergency Response area.
-- **Summary** gives the day and night population, under 65 and 65 and over, the total value, and the structures counted by a characteristic chosen
-  in **Structures by** (damage category by default).
+  type", "Missing foundation height" or "More people than the occupancy holds". **Show** beside a problem colors those structures by **LifeSim
+  data checks** and zooms to them (see [Structure Symbology](./401-inundation-geometry.mdx#structure-symbology)). These checks are warnings and do
+  not stop a run. However, LifeSim leaves out the structures outside the Emergency Response area.
+- **Summary** gives the day and night population, under 65 and 65 and over, the total value, and the number of structures by the characteristic
+  chosen in **Structures by**, such as damage category.
+
+<Figure
+  figKey="dst-users-guide-fig-consequence-data-view-edits"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/consequence-data-view-edits.png"
+  alt="The Structure Edits: NSI, Platte River valley dialog. One row reads Nov 28, 2026, 8:35 AM, Jordan Hale; structure #43; Attributes changed, foundation height: 2 ft → 3 ft."
+  caption="The structure edits of an inventory."
+  width="83%"
+/>
 
 ## Editing Structures
 
-**Edit Structures**, or **Edit selected feature** in the map toolbar, corrects the inventory on the map: points can be moved, added with **Add
-points**, and given new attributes in the panel. **Undo** reverses the last change, and **Save** or **Cancel** ends the edit. A new point
-starts with the nearest structure's attributes. <TableReference tableKey="dst-users-guide-table-consequences-structure" /> lists a structure's
-fields.
+**Edit Structures** in the properties panel, or **Edit selected feature** in the map toolbar, starts an edit of the inventory's structures on the
+map. During the edit, the map toolbar adds a button for adding points, **Undo**, **Save edits** and **Cancel edits**
+(<FigReference figKey="dst-users-guide-fig-consequence-data-edit-toolbar" />), and the status strip lists the steps:
+
+- Selecting a point selects the structure, and its attributes open in the panel for editing
+  (<FigReference figKey="dst-users-guide-fig-consequence-data-structure-attributes" />).
+- Dragging a point moves it, and right-clicking a point deletes it.
+- The add button, then a click on the map, adds a point. A new point starts with the attributes of the nearest structure.
+- **Undo** or <kbd>Ctrl</kbd>+<kbd>Z</kbd> reverses the last change.
+
+The edit is kept only when you select **Save** in the panel or **Save edits** in the toolbar. **Cancel** or <kbd>Esc</kbd> discards it (see
+[Saving](./040-working-in-dst.mdx#saving)). <TableReference tableKey="dst-users-guide-table-consequences-structure" /> lists a structure's fields.
+
+<Figure
+  figKey="dst-users-guide-fig-consequence-data-edit-toolbar"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/consequence-data-edit-toolbar.png"
+  alt="The map toolbar during a structure edit. After the layers, map style, unavailable identify and measure buttons, the compass and the zoom buttons, a divider precedes a crosshair for adding points, an unavailable undo arrow, a green check for Save edits and an X for Cancel edits."
+  caption="The map toolbar while structures are edited."
+  width="57%"
+/>
+
+<Figure
+  figKey="dst-users-guide-fig-consequence-data-structure-attributes"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/consequence-data-structure-attributes.png"
+  alt="The Structure #43 panel during a structure edit, noting 'Changes here are saved with the structure edit.' Occupancy type reads RES1-1SWB — Single family dwelling, 1 story, with the damage category RES — Residential below it. Construction type W — Wood, Stories 1, Foundation type B — Basement and Foundation height (ft) 2 follow. Under Population: Day, under 65 is 1; Day, 65 and over 1; Night, under 65 2; Night, 65 and over 1. Under Values ($): Structure 604591, Contents 302295 and Vehicles 32670."
+  caption="A structure's attributes during a structure edit."
+  width="45%"
+/>
 
 <TableVertical
   tableKey="dst-users-guide-table-consequences-structure"
@@ -98,20 +143,29 @@ fields.
     [
       'The occupancy class, which also sets the damage category.',
       'Manufactured, Masonry, Steel or Wood.',
-      'A whole number from 1 to 200.',
+      'The number of stories, a whole number.',
       'Basement, Crawlspace, Fill, Pile, Pier, Slab or Solid wall, or Not given.',
-      'From 0 to 50.',
-      'Day, under 65; Day, 65 and over; Night, under 65; and Night, 65 and over. Whole numbers from 0 to 100,000.',
-      'Structure, Contents and Vehicles, each 0 or more.',
+      'The height of the first floor above the ground.',
+      'Day, under 65; Day, 65 and over; Night, under 65; and Night, 65 and over. Whole numbers.',
+      'Structure, Contents and Vehicles.',
     ],
   ]}
 />
 
 ## Emergency Response
 
-The Emergency Response rates how well the people in the model area would be warned and would evacuate. It always exists, and its area is the model
-area. <TableReference tableKey="dst-users-guide-table-consequences-emergency-response" /> lists its fields. The ratings save when chosen, and the
-notes when the user leaves the box.
+The Emergency Response rates how well the people in the model area would be warned and would evacuate
+(<FigReference figKey="dst-users-guide-fig-consequence-data-emergency-response" />). Every screening has one, and its area is the model area.
+<TableReference tableKey="dst-users-guide-table-consequences-emergency-response" /> lists its fields. The question-mark button beside each rating
+describes its choices.
+
+<Figure
+  figKey="dst-users-guide-fig-consequence-data-emergency-response"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/consequence-data-emergency-response.png"
+  alt="The Emergency Response Properties panel. The Unknown switch is off, with the hint 'Turn on if the community's warning and evacuation conditions can't be determined.' Evacuation planning reads Flood-specific plan, Flood risk awareness reads Moderate and Warning speed reads Moderate. Under How the ratings were chosen, a note begins 'The dam's Emergency Action Plan was revised in March 2024 and exercised in September 2023.'"
+  caption="The Emergency Response ratings."
+  width="45%"
+/>
 
 <TableVertical
   tableKey="dst-users-guide-table-consequences-emergency-response"
@@ -124,40 +178,59 @@ notes when the user leaves the box.
     ['—', '—', '—', '—', '—'],
     ['Optional', 'Conditional: unless Unknown', 'Conditional: unless Unknown', 'Conditional: unless Unknown', 'Optional'],
     [
-      'Turned on when the warning and evacuation conditions cannot be determined; LifeSim then uses its curves for unknown conditions, and the three ratings are unavailable.',
+      'Turned on when the warning and evacuation conditions cannot be determined. LifeSim then uses its curves for unknown conditions, and the three ratings are unavailable. Ratings chosen earlier are kept and apply again when Unknown is turned off.',
       'Flood-specific plan, All-hazards plan or No current plan.',
       'High, Moderate or Low.',
       'Fast, Moderate or Slow.',
-      'What the ratings are based on, up to 4000 characters.',
+      'What the ratings are based on, and anything a reviewer should know.',
     ],
   ]}
 />
 
 ## Non-Failure Hazard Zone
 
-The non-failure hazard zone is the part of the model area that floods even if the dam does not fail. On the Consequence Analysis page it receives its
-own hazard occurrence and advanced notice. A screening has at most one. **Non-Failure Zone** opens the **Add Non-Failure Hazard Zone** dialog, with
-three tabs:
+The non-failure hazard zone is the part of the model area that floods even if the dam does not fail. On the Consequence Analysis page, it receives
+its own hazard occurrence and advanced notice. A screening has at most one. **Non-Failure Zone** opens the **Add Non-Failure Hazard Zone** dialog,
+which has three tabs (<FigReference figKey="dst-users-guide-fig-consequence-data-nfz-draw-import" /> and
+<FigReference figKey="dst-users-guide-fig-consequence-data-nfz-result" />):
 
-- **Draw on Map**: **Start Drawing**, then a click at each corner; a double-click or <kbd>Enter</kbd> finishes.
-- **Import a File**: a GeoJSON file of Polygon or MultiPolygon features in longitude and latitude (WGS84), up to 50 MB and 200,000 points. All its
-  polygons become one zone, and overlapping polygons are merged. An outline with more than 5,000 points is simplified when it is saved.
-- **Inundation Result**: the wet cells of one **Loading level**'s maximum depth grid, widened by a **Buffer distance** (100 ft by default, from 0 to
-  5,000 ft; 30 m by default in a metric screening, up to 1,524 m) and cut to the model area.
+- **Draw on Map**: select **Start Drawing** and click each corner of the outline on the map. A double-click or <kbd>Enter</kbd> finishes
+  the outline, and <kbd>Esc</kbd> stops drawing.
+- **Import a File**: a GeoJSON file of Polygon or MultiPolygon features in longitude and latitude (WGS 84). All its polygons become one zone, and
+  overlapping polygons are merged.
+- **Inundation Result**: the wet cells of one **Loading level**'s maximum depth grid, widened by a **Buffer distance** and cut to the model area.
+
+<Figure
+  figKey="dst-users-guide-fig-consequence-data-nfz-draw-import"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/consequence-data-nfz-draw-import.png"
+  alt="Two views of the Replace Non-Failure Hazard Zone dialog, each with the introduction to the zone and an amber notice that it replaces the current zone of 2.87 square miles. On the Draw on Map tab, the dialog reads 'Click Start Drawing, then click on the map to place each corner of the outline. Double-click or press Enter to finish; press Escape to stop.' with Cancel and Start Drawing. On the Import a File tab, a GeoJSON file label precedes a Choose File button and a note that the file holds Polygon or MultiPolygon features in longitude and latitude (WGS 84, EPSG:4326), as a .geojson or .json file, with Cancel and an unavailable Replace Zone."
+  caption="The Draw on Map and Import a File tabs of the non-failure hazard zone dialog."
+  width="100%"
+/>
+
+<Figure
+  figKey="dst-users-guide-fig-consequence-data-nfz-result"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/consequence-data-nfz-result.png"
+  alt="The Replace Non-Failure Hazard Zone dialog on its Inundation Result tab. An introduction explains the zone. An amber notice says it replaces the current zone (2.87 square miles, the wet area of the maximum depth of Non-Failure, Loading level 822, widened by 100 ft), that its hazard occurrence and advanced notice on Consequence Analysis are kept, and that its consequence runs will need running again. The tabs Draw on Map, Import a File and Inundation Result follow, then a description of how the outline is made, a Loading level list reading Choose a loading level…, and Buffer distance (ft) 100.0. Cancel and an unavailable Replace Zone are at the bottom."
+  caption="The Inundation Result tab of the non-failure hazard zone dialog, replacing an existing zone."
+  width="63%"
+/>
 
 :::tip
 
-A zone that matches the area a non-failure flood reaches comes from running a non-failure analysis on the Inundation Analysis page first, then
-making the zone from one of its loading levels on the **Inundation Result** tab.
+To make a zone that matches the area a non-failure flood reaches, run a non-failure analysis on the Inundation Analysis page first. Then make the
+zone from one of its loading levels on the **Inundation Result** tab.
 
 :::
 
-After a zone is made from an inundation result, a message says what was done, for example "The part outside the model area was cut off.", "The
+After you make a zone from an inundation result, a message says what was done, for example "The part outside the model area was cut off.", "The
 outline was simplified from [N] to [M] points.", "[N] holes smaller than [area] were filled in." and "[N] separate pieces smaller than [area] were
 left out."
 
-The zone's properties panel shows its area and source. **Edit Geometry** reshapes an outline of one piece without holes; any other outline is changed
-by replacing the zone. Deleting the zone also removes its hazard occurrence and advanced notice.
+Replacing the zone keeps its hazard occurrence and advanced notice, and its consequence runs need to run again. The zone's properties panel shows
+its area and source. **Edit Geometry** reshapes an outline of one piece without holes, and ends with **Save** or **Cancel** like the structure
+edits. To change any other outline, replace the zone. Deleting the zone, after confirmation, also deletes its hazard occurrence and advanced
+notice.
 
 ## Common Problems
 
@@ -171,7 +244,7 @@ by replacing the zone. Deleting the zone also removes its hazard occurrence and 
         <>
           <p>
             The tab reads "No model areas with geometry found. Draw or upload at least one model area polygon before downloading structures from NSI."
-            The user draws the model area on the Inundation Geometry page first.
+            Draw the model area on the Inundation Geometry page first.
           </p>
         </>
       ),
@@ -181,10 +254,10 @@ by replacing the zone. Deleting the zone also removes its hazard occurrence and 
       child: (
         <>
           <p>
-            DST reports "The NSI download failed." or "The structure inventory upload failed.", with the reason. The user checks that an uploaded file
-            is a GeoJSON FeatureCollection of points with NSI attribute names, and tries again. When the National Structure Inventory service is down
+            DST reports "The NSI download failed." or "The structure inventory upload failed.", with the reason. Check that an uploaded file is a
+            GeoJSON FeatureCollection of points with NSI attribute names, and try again. When the National Structure Inventory service is down
             or degraded, the tab shows the outage's site alert (see <Link
-            to="/docs/web-applications/dst/users-guide/v1.0/working-in-dst#site-alerts">Site alerts</Link>); the download can still be started, but
+            to="/docs/web-applications/dst/users-guide/v1.0/working-in-dst#site-alerts">Site alerts</Link>). You can still start the download, but it
             may fail until the service recovers.
           </p>
         </>
@@ -195,9 +268,9 @@ by replacing the zone. Deleting the zone also removes its hazard occurrence and 
       child: (
         <>
           <p>
-            The <strong>Import a File</strong> tab gives the reason: "The file is [size], larger than the 50.0 MB that can be imported. Simplify its
-            outline and import it again.", "The file's polygons have [N] points, more than the 200,000 that can be imported. Simplify the file and
-            import it again." or "The file couldn't be read."
+            The <strong>Import a File</strong> tab gives the reason, such as "The file is [size], larger than the [limit] that can be imported.
+            Simplify its outline and import it again.", "The file's polygons have [N] points, more than the [limit] that can be imported. Simplify the
+            file and import it again." or "The file couldn't be read."
           </p>
         </>
       ),
@@ -218,7 +291,7 @@ by replacing the zone. Deleting the zone also removes its hazard occurrence and 
         <>
           <p>
             LifeSim leaves out structures outside the Emergency Response area. <strong>Show</strong> on the <strong>LifeSim checks</strong> card finds
-            them; the user then moves them or enlarges the model area.
+            them. Then move them or enlarge the model area.
           </p>
         </>
       ),

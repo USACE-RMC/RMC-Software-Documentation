@@ -18,11 +18,10 @@ import { MEDIA_WIDTH } from './_media-width.js';
 
 # Event Trees
 
-An event tree evaluates a failure mode as a sequence of nodes: the team chooses the reservoir stages, assigns each node a probability at each stage
-with a rationale, and DST reports the resulting system response. PFM-11, PFM-12, PFM-13, PFM-17, PFM-18, PFM-20, PFM-22 and PFM-23 use an event tree,
-as does PFM-21 when the dam has a concrete type but no Gravity or Roller-Compacted Concrete type (see [PFM-21: Concrete Dam
-Instability](./367-pfm-21.mdx)). DST multiplies the node probabilities along each pathway to breach. [Common Problems](#common-problems) at the end of
-this page explains why the curve does not appear or is not passed to the Risk Analysis module.
+An event tree evaluates a failure mode as a sequence of nodes. The team chooses the reservoir stages and assigns each node a probability at each
+stage, with a rationale. DST multiplies the node probabilities along each pathway to breach and reports the resulting system response. PFM-11,
+PFM-12, PFM-13, PFM-17, PFM-18, PFM-20, PFM-22 and PFM-23 use an event tree. PFM-21 also uses one when the dam has a concrete type but no Gravity or
+Roller-Compacted Concrete type (see [PFM-21: Concrete Dam Instability](./367-pfm-21.mdx)).
 
 An event-tree page has the sections **1 Stages to evaluate**, **2 Event tree evaluation** and **System Response**. Each failure mode's page in this
 guide lists its own stages, nodes, questions and branches. The SRP mode control reads **Event tree** and **User defined** (see
@@ -59,8 +58,8 @@ system response is fixed at 1.00E-16 and nodes take no probability.
     ['Required', 'Read-only or Required', 'Read-only or Optional', 'Read-only'],
     [
       'The stage at and below which the system response is fixed at 1.00E-16. Default: the lowest stage. Stages at or below it are grayed.',
-      'Default stages: taken from their source, or Source missing until the source is complete. Added stages: entered by the user.',
-      'The stage name. Added stages: a description of up to 200 characters; a blank description becomes Added stage.',
+      'Default stages: taken from their source, or Source missing until the source is complete. Added stages: the elevation you enter.',
+      'The stage name. Added stages: a description you enter. A blank description becomes Added stage.',
       'Where a default stage comes from, for example "Spillway crest, Dam Data", or "Added, every node" or "Added, Node 3 only" for an added stage.',
     ],
   ]}
@@ -85,7 +84,7 @@ Default stages come from the failure mode and cannot be edited or deleted. To ad
     },
     { title: <>Enter the elevation and, optionally, a description.</> },
     {
-      title: <>Press <kbd>Enter</kbd>, or leave the row, to add the stage. <kbd>Esc</kbd> or the × button cancels it.</>,
+      title: <>Press <kbd>Enter</kbd>, or leave the row, to add the stage. <kbd>Esc</kbd> cancels it.</>,
       result: <>DST adds the stage in elevation order.</>,
     },
   ]}
@@ -145,7 +144,7 @@ tagged **Mirrors** or **Partly mirrors** beneath its title (see [Mirrored Nodes]
 
 ## Nodes
 
-Each node's probability at each stage, and the rationale for its estimates, are entered in the node panel. The panel is headed with the node's number,
+You enter each node's probability at each stage, and the rationale for its estimates, in the node panel. The panel is headed with the node's number,
 title and question. It has one row per stage of the node: the default stages, the stages added for every node and the stages added for this node
 only. A node that does not depend on the stage has a single row, **All stages**, marked **Pool independent**.
 <TableReference tableKey="dst-users-guide-table-failure-mode-evaluation-node-inputs" /> describes its inputs.
@@ -161,25 +160,25 @@ only. A node that does not depend on the stage has a single row, **All stages**,
     ['—', '—', '—'],
     ['Required: every stage above the zero point', 'Optional', 'Required'],
     [
-      "The probability of the node's Yes outcome at the stage, from 0 to 1. Saves when the user leaves the box; a 0 is stored as 1.00E-16. Stages at or below the zero point show a dash and take no value.",
-      'Sets the probability by dragging, on a scale marked Virtually Impossible (0.001), Very Unlikely (0.01), Unlikely (0.1), Neutral (0.5), Likely (0.9), Very Likely (0.99) and Virtually Certain (0.999). A value set with it saves at once.',
-      "A rich-text case for the node's estimates across all of its stages. Saves shortly after the user pauses typing.",
+      "The probability of the node's Yes outcome at the stage, from 0 to 1. Saves automatically. Stages at or below the zero point show a dash and take no value.",
+      'Sets the probability by dragging, on a scale of descriptors from Virtually Impossible to Virtually Certain. Saves automatically.',
+      "A rich-text case for the node's estimates across all of its stages. Saves automatically.",
     ],
   ]}
 />
 
-The slider and the **Probability** box set the same value. The slider moves between its seven stops only; the box takes any value from 0 to 1, and
-a typed value between two stops places the slider's handle between them. An empty box leaves the slider without a handle. A node's probabilities
+The slider and the **Probability** box set the same value. The slider moves between its stops only. The box takes any value from 0 to 1, and a
+typed value between two stops places the slider's handle between them. An empty box leaves the slider without a handle. A node's probabilities
 should stay the same or increase from one stage to the next.
 
-**Add stage to this node** adds a stage that only this node uses; the user enters it in the same way as an added stage (see [Stages](#stages)), and
-it appears in the Stages table as **Added, Node N only**. Its trash icon deletes it with its value. Pool-independent nodes have no such button.
+**Add stage to this node** adds a stage that only this node uses. Enter it in the same way as an added stage (see [Stages](#stages)). It
+appears in the Stages table as **Added, Node N only**. Its trash icon deletes it with its value. Pool-independent nodes have no such button.
 
 **Previous node** and **Next node** step through the nodes, starting with those shared by every pathway and then following each pathway.
 
 :::tip
 
-<kbd>Tab</kbd> moves between the nodes of the diagram, and <kbd>Enter</kbd> or <kbd>Space</kbd> opens one, so a tree can be worked through from the
+<kbd>Tab</kbd> moves between the nodes of the diagram, and <kbd>Enter</kbd> or <kbd>Space</kbd> opens one, so you can work through a tree from the
 keyboard. **Next node** moves to the next node without returning to the diagram.
 
 :::
@@ -197,13 +196,23 @@ Neutral to Likely, and the total system response at that stage updating below.
 ## Mirrored Nodes
 
 In trees whose pathways repeat a node, the repeated node can mirror its source node, so the team enters the values once. Mirroring is off by
-default. The node panel of such a node has a check box, for example **Mirror Node 2a**:
+default. The node panel of such a node has a check box, for example **Mirror Node 2a**
+(<FigReference figKey="dst-users-guide-fig-event-trees-mirrored-node" />):
 
-- **Turning it on.** The node follows its source's values and rationale. Mirrored values show a link icon ("Mirrored from Node 2a"), and the
+- **Turning it on.** The node follows its source's values, except any value that already differs from the source, which stays as an override. It
+  also follows its source's rationale unless it already has its own. Mirrored values show a link icon ("Mirrored from Node 2a"), and a shared
   rationale shows "Shared with Node 2a until you edit it here."
 - **Overriding one stage.** Entering a value at a stage overrides it for that stage only, and the node becomes **Partly mirrors**. The re-link icon
   beside the overridden value discards it and follows the source again. **Re-link all** discards every override of the node.
 - **Editing the rationale** on the mirroring node replaces the shared rationale with its own.
+
+<Figure
+  figKey="dst-users-guide-fig-event-trees-mirrored-node"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/event-trees-mirrored-node.png"
+  alt="The event tree of a PFM-20 location, with every node checked and Node 4b, Breach, tagged 'Mirrors 4a' and selected. Its panel has Mirror Node 4a checked. The stage 812.00, Top of Dam, is grayed; at 822.00, Top of Dam + 10 ft, the probability 0.300 has a link icon beside it and its slider sits near 0.3. Under Estimate rationale, marked Required, the note reads 'Shared with Node 4a until you edit it here.', above the rationale 'Shear keys between monoliths and rock beneath the contact give additional resistance before a block moves downstream.'"
+  caption="A node that mirrors its source node."
+  width="100%"
+/>
 
 ## Event Tree System Response
 
@@ -232,19 +241,18 @@ probabilities directly.
 ### How the Total Is Calculated
 
 At each stage above the zero point, each branch is the product, along its pathway, of P for each step that takes a node's Yes outcome and 1 − P for
-each step that takes its No outcome, where P is the node's probability at the stage. The **Total SRP** is the sum of the branches. A branch or total
-below 1E-16 is raised to 1E-16.
+each step that takes its No outcome, where P is the node's probability at the stage. The **Total SRP** is the sum of the branches.
 
 For example, take a tree with two pathways through Nodes 1, 2 and 3, one taking Node 3's Yes outcome and the other its No outcome. With Node 1 at
 0.1, Node 2 at 0.5 and Node 3 at 0.2 at a stage, Branch a is 0.1 × 0.5 × 0.2 = 0.01, Branch b is 0.1 × 0.5 × 0.8 = 0.04, and the total is 0.05.
 
-At a stage added for another node only, DST interpolates a node's probability between its own stages, linearly in elevation and in the logarithm
-of the probability, starting from 1E-16 at the zero point, and holds it above the node's highest stage.
+At a stage added for another node only, DST interpolates a node's probability between its own stages. Above the node's highest stage, the
+probability stays at its value at that stage.
 
 ## Event Tree Messages
 
 The event-tree pages report the messages in <TableReference tableKey="dst-users-guide-table-failure-mode-evaluation-event-tree-messages" /> in
-the page messages; DST fills in the bracketed names, stages and values. Each failure mode's page in this guide lists the messages about its own
+the page messages. DST fills in the bracketed names, stages and values. Each failure mode's page in this guide lists the messages about its own
 default stage sources.
 
 <TableVertical
@@ -286,7 +294,7 @@ These problems apply to every event-tree page. For problems shared with the othe
           <p>
             The System Response section reads "No system response curve yet" and "The curve appears once every node has a probability at every stage
             above the zero point and the stages and probabilities have no errors." The diagram shows which nodes are not complete, and the page
-            messages list the errors. The user enters the missing probabilities, including at any added stage, and corrects the errors; the curve then
+            messages list the errors. Enter the missing probabilities, including at any added stage, and correct the errors. The curve then
             appears.
           </p>
         </>
@@ -299,7 +307,7 @@ These problems apply to every event-tree page. For problems shared with the othe
           <p>
             The message "The total system response decreases from [stage] to [stage], so it is not published to risk." means the results show on the
             page, but the location has no active SRP for the Risk Analysis module. A node's probability that drops between stages is the usual cause,
-            reported as "Node [n] – [title] decreases from [stage] to [stage]." The user raises the lower value, or lowers the higher one, so that
+            reported as "Node [n] – [title] decreases from [stage] to [stage]." Raise the lower value, or lower the higher one, so that
             each node stays the same or increases with stage.
           </p>
         </>
@@ -311,7 +319,7 @@ These problems apply to every event-tree page. For problems shared with the othe
         <>
           <p>
             The page the stage comes from does not yet provide it, for example the normal pool on the Stage Duration page or the spillway crest on the
-            Dam Data page. The <strong>Source</strong> column names the page; the user completes the value there.
+            Dam Data page. The <strong>Source</strong> column names the page; complete the value there.
           </p>
         </>
       ),
@@ -321,9 +329,9 @@ These problems apply to every event-tree page. For problems shared with the othe
       child: (
         <>
           <p>
-            Default stages come from other pages and cannot be edited or deleted on the event-tree page. The user changes the value on the page named
-            in the stage's <strong>Source</strong> column and then moves the stage from the notice (see <a
-            href="#problem-a-notice-says-a-stage-source-changed">A notice says a stage source changed</a>), or adds a stage at the needed
+            Default stages come from other pages and cannot be edited or deleted on the event-tree page. Change the value on the page named
+            in the stage's <strong>Source</strong> column and then move the stage from the notice (see <a
+            href="#problem-a-notice-says-a-stage-source-changed">A notice says a stage source changed</a>), or add a stage at the needed
             elevation (see <a href="#stages">Stages</a>).
           </p>
         </>
@@ -346,8 +354,8 @@ These problems apply to every event-tree page. For problems shared with the othe
       child: (
         <>
           <p>
-            Each stage needs its own elevation, and an added stage must lie between the lowest and highest stages. The user changes the added stage's
-            elevation or deletes it with its trash icon.
+            Each stage needs its own elevation, and an added stage must lie between the lowest and highest stages. Change the added stage's
+            elevation or delete it with its trash icon.
           </p>
         </>
       ),
@@ -360,7 +368,7 @@ These problems apply to every event-tree page. For problems shared with the othe
             On the event-tree pages that read a cross section, DST refuses a <strong>Cross Section</strong> that does not suit the failure mode:
             "Choose an earth embankment cross section for this failure mode.", "Choose a concrete cross section for this failure mode." or "Choose a
             gated concrete cross section for this failure mode." A section deleted in another session reads "The selected cross section no longer
-            exists. Reload the page and choose another." The user chooses a suitable section, adding one on the Dam Information page if needed (see <Link
+            exists. Reload the page and choose another." Choose a suitable section, adding one on the Dam Information page if needed (see <Link
             to="/docs/web-applications/dst/users-guide/v1.0/failure-mode-pages#problem-no-usable-cross-sections">No usable cross sections</Link>).
           </p>
         </>

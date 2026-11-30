@@ -3,6 +3,7 @@ title: 'Results Map'
 ---
 
 import CollectionList from '@site/src/components/CollectionList';
+import Figure from '@site/src/components/Figure';
 import FigReference from '@site/src/components/FigureReference';
 import NavContainer from '@site/src/components/NavContainer';
 import TableReference from '@site/src/components/TableReference';
@@ -18,7 +19,8 @@ import resultsMapPageCallouts from '@site/static/figures/web-applications/dst/us
 # Results Map
 
 The Results Map page (**Consequences > Results Map**) shows where the consequences of one loading level fall and which structures drive them. The
-page is view-only. Its choices are shared with the Results Data page and reset when the page is reloaded.
+page is view-only. The function, loading level and coloring you choose here also apply on the Results Data page. They return to their defaults when
+you reload the page.
 
 <FigReference figKey="dst-users-guide-fig-results-map-page" /> shows the page with a structure selected, and
 <TableReference tableKey="dst-users-guide-table-consequences-results-map-regions" /> describes each numbered region.
@@ -39,21 +41,35 @@ page is view-only. Its choices are shared with the Results Data page and reset w
     { n: 3, region: 'Colour structures by', text: 'The measure that colors the structures, and Wet structures only.' },
     { n: 4, region: 'Legend', text: 'The classes of the chosen measure and the number of structures in each.' },
     { n: 5, region: 'Structure panel', text: "The selected structure's results at the level and across the function's levels." },
-    { n: 6, region: 'Structures tray', text: 'The 20 wet structures ranked by the Order by measure, and the CSV download.' },
+    { n: 6, region: 'Structures tray', text: 'Up to 20 wet structures ranked by the Order by measure, and the CSV download.' },
   ]}
 />
 
+The page uses the same map tools as the Inundation Geometry page (see [The Map](./401-inundation-geometry.mdx#the-map)).
+
 ## Viewing a Loading Level
 
-To view the consequences of a loading level, the user selects a function card, then a level in the **Loading level** selector. The map draws that
-level's maximum depth grid and colors the structures.
+The page opens on the first failure function with a current result. To view another loading level, select a function card, then a level in
+the **Loading level** selector. The map draws that level's maximum depth grid and colors the structures.
 
 - **Colour structures by** colors the structures by **Mean life loss** (the default), **Arrival after the breach**, **Population at risk**,
   **Depth × velocity**, **Maximum depth**, **Mean damage** or **Collapse share**. **Wet structures only** (on by default) hides the structures that
   stay dry.
-- Selecting a structure opens its panel: its occupancy and construction; its life loss, population, fatality rate, collapse share, depth, depth ×
-  velocity, arrival time and damage at the level; and a table of its results across the function's levels.
-- Selecting the dam opens the dam panel, with the outflow plot, peak outflow and hazard occurrence.
+- Selecting a structure opens its panel (<FigReference figKey="dst-users-guide-fig-results-map-page" />). The panel gives the structure's occupancy
+  and construction, and its mean life loss, population, fatality rate, collapse share, maximum depth, depth × velocity, arrival time, time to 2 ft
+  deep and mean damage at the level. A table compares its life loss, depth and arrival time across the function's levels. **Open this structure in
+  Consequence Data** shows the structure in its inventory.
+- Selecting the dam opens the dam panel (<FigReference figKey="dst-users-guide-fig-results-map-dam-panel" />). It plots the outflow through the dam,
+  with the breach start, hazard occurrence and first structure wet marked, and gives the peak outflow and the hazard occurrence. **Open in Inundation
+  Analysis** opens the analysis there.
+
+<Figure
+  figKey="dst-users-guide-fig-results-map-dam-panel"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/results-map-dam-panel.png"
+  alt="The map zoomed to the dam centerline of Thistlewood Dam, with the 817 ft depth grid below it, and the Dam · 817 ft panel beside it. The panel reads 'Overtopping · inundation run of Nov 20, 2026' above an Outflow through the dam plot peaking above 400K, with a dashed line for First structure wet and a line for Breach starts · hazard occurs. Peak outflow reads 444,677 cfs at T+10 h 22 min. Hazard occurs reads 'Non-failure hazard zone: First structure wet; Rest of the model area: Breach start, T+9 h 46 min'. An Open in Inundation Analysis link is at the bottom."
+  caption="The dam panel of a loading level."
+  width="100%"
+/>
 
 <VideoReference videoKey="dst-users-guide-video-results-map-levels" /> shows the loading level changed, then **Colour structures by** switched between
 Maximum depth, Arrival after the breach and Mean life loss.
@@ -91,29 +107,47 @@ the number of structures in each (<TableReference tableKey="dst-users-guide-tabl
 />
 
 Each class runs from its lower bound up to the next class's, so a mean life loss of exactly 1 is in "1 or more lives". The legend adds a row for
-structures with nothing to class ("No arrival time" or "No value"), and, when **Wet structures only** is off, a "Stayed dry" row.
+structures with nothing to class ("No arrival time" or "No value"). When **Wet structures only** is off, it also adds a "Stayed dry" row.
 
 ## Arrival Times
 
 Arrival times count from the breach start of the loading level. At a level without a breach start, they count from when the first structure became
-wet, and the legend notes "Times after the first structure wet: this level has no breach start."
+wet. The legend then notes "Times after the first structure wet: this level has no breach start."
 
-A structure the water reached before the breach started, for example from the inflow or from overtopping, falls in the **Before the breach** class.
-The structure panel gives its time as, for example, "51 min before the breach", and the tray as a negative time such as "−51 min".
+A structure the water reached before the breach started, for example from the inflow or from overtopping, falls in the **Before the breach** class
+(<FigReference figKey="dst-users-guide-fig-results-map-arrival-legend" />). The structure panel gives its time as, for example, "51 min before the
+breach", and the Structures tray as a negative time such as "−51 min".
+
+<Figure
+  figKey="dst-users-guide-fig-results-map-arrival-legend"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/results-map-arrival-legend.png"
+  alt="The Colour structures by choices with Arrival after the breach selected, and Wet structures only checked, 34 of 152. The legend, 'Water arrives at 817 ft · structures', notes 'Times after the breach.' and counts 14 structures Before the breach, 11 Within 30 min, 5 from 30 min to 1 h, 4 from 1 to 2 h, and none from 2 to 4 h or After 4 h."
+  caption="The arrival time legend of a loading level."
+  width="44%"
+/>
 
 ## Structures Tray
 
-The **Structures** tray identifies the structures with the worst consequences. Headed with the function and loading level, for example
-"Structures · Overtopping, 817 ft", it lists the 20 wet structures ranked by **Order by**, which also changes **Colour structures by** to match. The
-line beside it says what the list holds, for example "The 20 of 34 wet structures with the highest mean life loss, as the map colours them." The
-columns are **Structure**, **Occupancy**, **Mean life loss**, **Fatality rate**, **Population**, **Maximum depth**, **Depth × velocity**, **Water
-arrives**, **Collapsed** and **Mean damage**.
+The **Structures** tray under the map lists the structures with the worst consequences
+(<FigReference figKey="dst-users-guide-fig-results-map-structures-tray" />). It is headed with the function and loading level, for example
+"Structures · Overtopping, 817 ft". It lists up to 20 wet structures, ranked by **Order by**. **Order by** and **Colour structures by** are the same
+choice, so changing one changes the other. A line says what the list holds, for example "The 20 of 34 wet structures with the highest
+mean life loss, as the map colours them."
 
-Selecting a row closes the tray and shows the structure on the map. **All structures (.csv)** downloads every wet structure.
+<Figure
+  figKey="dst-users-guide-fig-results-map-structures-tray"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/results-map-structures-tray.png"
+  alt="The open Structures tray, headed Structures · Overtopping, 817 ft, with Order by set to Arrival after the breach, the line 'The 20 of 34 wet structures where the water arrives soonest, as the map colours them. Pick one to show it on the map.' and an All structures (.csv) button. The table has the columns #, Structure, Occupancy, Mean life loss, Fatality rate, Population, Maximum depth, Depth × velocity, Water arrives, Collapsed and Mean damage. The first rows are structures #49, #38, #51 and #99, whose water arrives 4 h 56, 3 h 16, 3 h 06 and 2 h 06 before the breach, shown as negative times."
+  caption="The Structures tray, ordered by arrival time."
+  width="100%"
+/>
+
+Selecting a structure in the tray closes the tray and shows the structure on the map. **All structures (.csv)** downloads every wet structure of the
+level.
 
 ## Common Problems
 
-When a level's structures cannot be shown, the tray or legend says why:
+When a level's structures cannot be shown, the tray or the Consequence Results panel says why:
 
 <CollectionList
   anchorPrefix="problem"
@@ -124,20 +158,28 @@ When a level's structures cannot be shown, the tray or legend says why:
       child: (
         <>
           <p>
-            The function was entered by hand on the Results Data page, so it has no map results.
+            The function was entered by hand on the Results Data page, so it has no loading levels and draws nothing on the map. The panel links to
+            its rows on the Results Data page.
           </p>
         </>
       ),
     },
     {
       title: '"This analysis has no loading levels yet."',
+      child: (
+        <>
+          <p>
+            Add loading levels to the analysis on the Inundation Analysis page.
+          </p>
+        </>
+      ),
     },
     {
       title: '"This loading level has no result yet, so it has no structures to list."',
       child: (
         <>
           <p>
-            The user runs the level on the Consequence Analysis page.
+            Run the level on the Consequence Analysis page.
           </p>
         </>
       ),
@@ -146,11 +188,33 @@ When a level's structures cannot be shown, the tray or legend says why:
       title: '"No structure got wet at this level."',
     },
     {
-      title: 'When the structure inventory has changed since the level ran, the dry structures cannot be drawn, and the legend says so',
+      title: 'The depth grid of a level is not drawn',
       child: (
         <>
           <p>
-            Running the level again matches it to the current inventory.
+            The panel reads "The analysis has been run again since this level's consequence simulation, so its depth grid isn't drawn: it would show
+            the newer flood." Run the level again on the Consequence Analysis page to match it to the newer flood.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: 'The dry structures cannot be drawn',
+      child: (
+        <>
+          <p>
+            With <strong>Wet structures only</strong> off, the panel reads "The dry structures can't be drawn: the structure inventory has changed
+            since this level ran." Run the level again to match it to the current inventory.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: 'The loading levels cannot be simulated',
+      child: (
+        <>
+          <p>
+            The panel reads "Consequence simulations need a screening in US customary units, so this screening's loading levels can't be simulated."
           </p>
         </>
       ),
