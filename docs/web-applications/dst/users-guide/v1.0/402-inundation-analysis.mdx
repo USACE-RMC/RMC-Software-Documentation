@@ -31,7 +31,7 @@ analysis's boundary conditions and plan settings, and produces one flood map per
 <AnnotatedFigure
   figKey="dst-users-guide-fig-inundation-analysis-page"
   src="figures/web-applications/dst/users-guide/v1.0/figures/inundation-analysis-page.png"
-  alt="The Inundation Analysis page. The Analysis Configuration panel shows the analysis tiles Non-Failure, Prior to Overtopping and Overtopping (selected), each with a green status dot, and an Add analysis tile. Below them, the Overtopping boundary-condition list holds Thistlewood Dam (selected) and the model area, and the Overtopping Simulation band reads Complete, with the loading levels 812 (Top of dam), 814, 817 and 822 each Computed. The map shows the maximum depth grid of loading level 817. The Dam Centerline Boundary Conditions panel shows Boundary Condition Type 1D Reservoir and the Reservoir tab, with the line 'The reservoir releases water through the Stage-Outflow curve from Operational Data (16 points).' above a table of Level, Initial WSE and Release at start."
+  alt="The Inundation Analysis page. The Analysis Configuration panel, whose title bar reads Powered by HEC-RAS beside the HEC-RAS logo, shows the analysis tiles Non-Failure, Prior to Overtopping and Overtopping (selected), each with a green status dot, and an Add analysis tile. Below them, the Overtopping boundary-condition list holds Thistlewood Dam (selected) and the model area, and the Overtopping Simulation band reads Complete, with the loading levels 812 (Top of dam), 814, 817 and 822 each Computed with a download icon. The map shows the maximum depth grid of loading level 817. The Dam Centerline Boundary Conditions panel shows Boundary Condition Type 1D Reservoir and the Reservoir tab, with the line 'The reservoir releases water through the Stage-Outflow curve from Operational Data (16 points).' above a table of Level, Initial WSE and Release at start."
   caption="The Inundation Analysis page with the dam boundary conditions open."
   width="100%"
   tableKey="dst-users-guide-table-consequences-inundation-analysis-regions"
@@ -137,7 +137,7 @@ The **Edit Analysis** dialog holds the analysis name, its plan settings and its 
       'A descriptive name for the analysis.',
       'How long the model keeps running after the last inflow ends, so the flood can move through the model area. Blank estimates it from the terrain and land cover.',
       'Diffusion wave (faster), which suits most floods, or Full momentum, SWE-ELM (slower), which handles sudden, fast-changing flow better.',
-      'How far the model moves forward in time per step. Shorter steps are more stable but slower.',
+      'How far the model moves forward in time per step, from 5 seconds to 1 minute. Shorter steps are more stable but slower.',
       'How often the model saves a snapshot of the flood for the depth animation and the time series in the results.',
       'Lets HEC-RAS shorten and lengthen the step from the computation time step as the flow speeds up and slows down.',
       'The upper limit of the automatic time step.',
@@ -473,6 +473,10 @@ While its depth results are made, a level also reads "Preparing map" or "Prepari
 **Simulation details** and download the HEC-RAS project. Until the project is saved, the download icon reads "The HEC-RAS project is being saved.
 It can be downloaded once it is."
 
+The download icon on a computed loading level's row saves that level's maximum depth as a GeoTIFF at the terrain's resolution. DST builds the
+file the first time it is requested, which can take a few minutes on a large terrain. While it is built, the icon shows a spinner; when it is
+ready, a message says so and the row offers **Download GeoTIFF**.
+
 When inputs change after a run, the band warns "Inputs have changed since this simulation ran. The depth grids show the earlier inputs; run the
 analysis again to update them." The results stay until the analysis runs again
 (<VideoReference videoKey="dst-users-guide-video-inundation-analysis-run-again" />).
@@ -725,6 +729,10 @@ dam. Run the analysis again for its water levels."
             <li>
               A metric screening: "Simulations for this unit system are not available yet."
             </li>
+            <li>
+              "The computation time step '[step]' is not one the analysis offers. Choose one in Edit Analysis." The analysis was saved with a time
+              step DST no longer offers, which <strong>Edit Analysis</strong> shows as "(no longer offered)". Choose another step.
+            </li>
           </ul>
         </>
       ),
@@ -759,6 +767,29 @@ dam. Run the analysis again for its water levels."
           <p>
             The run warns that the reservoir "never rises that far and the dam does not breach in this simulation." Add or enlarge the inflow
             hydrograph, or lower the breach trigger.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: 'A Maximum depth layer shows nothing',
+      child: (
+        <>
+          <p>
+            A notice at the top of the map names the analysis and the reason, for example that the terrain the run was built on has been
+            replaced or deleted. Run the analysis again on the current terrain, or select <strong>Retry</strong> when the problem was passing.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: 'The maximum depth GeoTIFF cannot be downloaded',
+      child: (
+        <>
+          <p>
+            An error message gives the reason. "This run's files weren't kept, so its maximum depth grid can't be downloaded." and "The terrain
+            this run was built on has been replaced or deleted, so its maximum depth grid can't be built." both mean the analysis must run again
+            before the GeoTIFF can be downloaded. For other reasons, such as a time-out, request the file again.
           </p>
         </>
       ),
