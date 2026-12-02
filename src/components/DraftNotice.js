@@ -2,7 +2,7 @@ import { useLocation } from '@docusaurus/router';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import latestVersions from '@site/static/versions/latestVersions.json';
-import { draftDocs } from '../draftDocs';
+import { draftDocs, draftNotices } from '../draftDocs';
 
 /**
  * Draft status marking for documents flagged `draft: true` in docConfig.js.
@@ -26,6 +26,13 @@ export const PREVIEW_DRAFT_STATUS_TEXT = 'Draft for review. This document has no
 
 function useDraftStatusText() {
   const { siteConfig } = useDocusaurusContext();
+  const location = useLocation();
+  const docsBase = useBaseUrl('docs/');
+  const info = getDocInfo(location.pathname, docsBase);
+  const customNotice = info
+    ? Object.entries(draftNotices).find(([base]) => info.docBasePath === base || info.docBasePath.startsWith(base + '/'))
+    : undefined;
+  if (customNotice) return customNotice[1];
   return siteConfig.customFields?.isPreview ? PREVIEW_DRAFT_STATUS_TEXT : DRAFT_STATUS_TEXT;
 }
 

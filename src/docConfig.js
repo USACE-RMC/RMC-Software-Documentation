@@ -26,6 +26,10 @@
  * with watermark, fully searchable) or inactive+draft (unpublished, no
  * watermark visible because the doc isn't on the prod site).
  *
+ * Draft notice (optional): `draft_notice` replaces the standard draft status
+ * text in the status strip and the printed band, on the live site and on PR
+ * previews. Without it, a draft shows the standard text.
+ *
  * Unlisted flag (optional, controls discoverability of an active doc):
  *   unlisted: true → the doc is built and served at its direct address, but
  *                    nothing on the site links to it: its landing page shows a
@@ -312,6 +316,7 @@ const docs = [
     sidebar_label: "Dam Screening Tool User's Guide",
     active: true,
     draft: true,
+    draft_notice: 'This document is a draft and is subject to change.',
     unlisted: true,
   },
   {
@@ -498,6 +503,12 @@ function getDraftDocLocations() {
   return docs.filter((doc) => doc.draft === true && doc.doc_location).map((doc) => doc.doc_location);
 }
 
+function getDraftNotices() {
+  return Object.fromEntries(
+    docs.filter((doc) => doc.draft === true && doc.doc_location && doc.draft_notice).map((doc) => [doc.doc_location, doc.draft_notice]),
+  );
+}
+
 // Used by build scripts to decide whether a docs-relative path (e.g.
 // "web-applications/lst/users-guide" or any nested file under it) should be
 // excluded from the prod build. In dev (DOCS_MODE !== 'prod'), nothing is
@@ -515,5 +526,6 @@ module.exports = {
   getInactiveDocLocations,
   getUnlistedDocLocations,
   getDraftDocLocations,
+  getDraftNotices,
   shouldExcludeFromBuild,
 };
