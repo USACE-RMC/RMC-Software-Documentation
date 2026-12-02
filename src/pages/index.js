@@ -120,11 +120,11 @@ export default function Home() {
       doc_name: 'Web Applications and Services',
       contentCardData: [
         {
-          IconComponent: RRFTIcon,
-          title: 'Rainfall Runoff Frequency Tool',
-          description: 'Rapid risk framework',
-          href: addBaseUrl('web-applications/rrft'),
-          active: hasActiveDocs('web-applications', 'rrft'),
+          IconComponent: DSTIcon,
+          title: 'Dam Screening Tool',
+          description: 'Dam risk screening',
+          href: addBaseUrl('web-applications/dst'),
+          active: hasActiveDocs('web-applications', 'dst'),
         },
         {
           IconComponent: LSTIcon,
@@ -134,18 +134,18 @@ export default function Home() {
           active: hasActiveDocs('web-applications', 'lst'),
         },
         {
-          IconComponent: DSTIcon,
-          title: 'Dam Screening Tool',
-          description: 'Dam risk screening',
-          href: addBaseUrl('web-applications/dst'),
-          active: hasActiveDocs('web-applications', 'dst'),
-        },
-        {
           IconComponent: SystemResponseIcon,
           title: 'System Response Library',
           description: 'System response models for screening',
           href: addBaseUrl('web-applications/system-response'),
           active: hasActiveDocs('web-applications', 'system-response'),
+        },
+        {
+          IconComponent: RRFTIcon,
+          title: 'Rainfall Runoff Frequency Tool',
+          description: 'Rapid risk framework',
+          href: addBaseUrl('web-applications/rrft'),
+          active: hasActiveDocs('web-applications', 'rrft'),
         },
       ],
     },

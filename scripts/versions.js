@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { shouldExcludeFromBuild } = require('../src/docConfig');
+const { shouldExcludeFromBuild, getUnlistedDocLocations } = require('../src/docConfig');
 
 // Define the base path for your docs folder
 const docsFolderPath = path.join(__dirname, '..', 'docs');
@@ -138,8 +138,14 @@ function generateVersions() {
   // Make the landing page slug configurable (change if you ever rename)
   const PREFACE_SLUG = 'preface';
 
+  // Unlisted docs are served but never crawled, so search cannot surface them.
+  const unlistedLocations = getUnlistedDocLocations();
+  const crawledLatestVersions = Object.fromEntries(
+    Object.entries(updatedLatestVersions).filter(([key]) => !unlistedLocations.includes(key)),
+  );
+
   // Start URLs should point directly to the Preface page per doc/version
-  const startUrls = Object.entries(updatedLatestVersions).map(
+  const startUrls = Object.entries(crawledLatestVersions).map(
     ([key, version]) => `${baseUrl}${key}/${version}/${PREFACE_SLUG}`,
   );
 
@@ -157,7 +163,7 @@ function generateVersions() {
   }
 
   // Discovery patterns can remain the full subtree so the crawler explores everything
-  const discoveryPatterns = Object.entries(updatedLatestVersions).map(
+  const discoveryPatterns = Object.entries(crawledLatestVersions).map(
     ([key, version]) => `${baseUrl}${key}/${version}/**`,
   );
 
@@ -174,6 +180,7 @@ function generateVersions() {
 
   // Exclude dev pages from Algolia search indexing
   exclusionPatterns.push(`${baseUrl}dev/**`);
+  unlistedLocations.forEach((loc) => exclusionPatterns.push(`${baseUrl}${loc}/**`));
 
   const algoliaCrawlerData = {
     startUrls,

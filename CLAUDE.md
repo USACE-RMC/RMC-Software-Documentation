@@ -152,6 +152,78 @@ Key rules:
 
 The standardized prompt for the formal in-PR technical edit is at [.github/ai-review/technical-editor-prompt.md](.github/ai-review/technical-editor-prompt.md) — see Documentation Guide chapter 13 for how it's invoked.
 
+## Writing User's Guides
+
+A User's Guide tells a user where to look, what their options are, and what to do with them. Every sentence should
+help a reader complete a task, recover from a problem, or discover a feature. If a sentence does none of these, cut it.
+
+### What belongs
+
+- **Tasks.** Open a section with what the user can do there, then how. Numbered steps for procedures.
+- **Options.** Each input, setting or control the user acts on, by its exact on-screen name in **bold**, and what
+  choosing it does.
+- **Results the user acts on.** What a status, color, badge or message means and what to do about it. Keep a color
+  only when it carries meaning the user acts on.
+- **Troubleshooting.** Real failure points only: quote the message the user actually sees, then give the cause and
+  the fix.
+- **Tips.** Shortcuts and best practices a newcomer would not find on their own.
+- **Device notes** only when a feature behaves differently or is missing on a device.
+
+### What does not belong
+
+- **How the software works inside.** No save timing (pause intervals, "saves on blur", "again when the box closes"),
+  request or storage behavior, internal limits counted in characters or bytes, background jobs, caching. Say a field
+  "saves automatically" and link to the guide's Saving section. Mention a limit only where a user can hit it, as a
+  troubleshooting entry.
+- **Layout and design.** No widths, positions ("side by side", "to the right of"), phone arrangements, styling, or why
+  a page was designed the way it was. The figure shows the layout.
+- **Developer detail.** No component, endpoint, field, class or file names, PR or issue numbers, migrations, or
+  internal terms. Use only the words on the screen.
+- **Fine print.** Rare edge cases belong in troubleshooting or nowhere. Never document a known bug or temporary
+  breakage.
+- **Narrative.** The guide describes pages, not a story about a project. A worked example belongs in an Applications
+  Guide.
+
+Code is the source of truth for what the software does, but not for what the guide says. Read the code to get the
+behavior right, then write only the part a user sees or acts on.
+
+### Voice
+
+- Formal RMC register, matching the other RMC User's Guides and `.github/ai-review/technical-editor-prompt.md`.
+- Anything the reader does (instructions, tips, troubleshooting, workarounds, options) is imperative ("Select
+  **Upload**."). Numbered steps stay imperative.
+- Where a sentence states what the reader can or must do but is not a command, use "you" ("You can upload up to 100
+  files at a time.").
+- Descriptions of the software keep the software, page, dialog or control as subject ("The Documents page lists every
+  file uploaded to the screening.").
+- Name the role where permissions or responsibility matter ("Only the Facilitator can submit…"); never turn a role
+  into "you" when the reader may not hold it.
+- No "the user" or "the reader" for the reader, and no passives that hide the reader. "Users" stays only for other
+  people.
+- No contractions, no "we", no exclamation marks.
+- No casual phrasing ("operate", "along the way", "simply"), no "Use the X page to…" openings, no templated identical
+  page openings, no run-on lists.
+- Plain language. One idea per sentence.
+
+### Figures
+
+- Use visuals generously. Where the reader must recognize something on screen to follow the text (a page, a dialog, a
+  control, an icon or an indicator), show it: a figure for a page or dialog, an inline image for a small control. How
+  many figures a guide needs depends on the product; when in doubt, add one.
+- A figure must show what its caption and text say it shows. Recapture it when the software changes, and look at
+  every recaptured image before keeping it.
+- Alt text describes what is on the screen in the image, not the layout rationale.
+- Screenshots come from example data built for the documentation, never a real project, and the example data stays
+  consistent across figures, text and videos.
+- Video only for a gesture that a still image cannot show.
+
+### Process
+
+- Pages the owner has reviewed are locked. Change them only for what a software change makes wrong or missing, keep
+  the edit minimal, and list each one for the owner to check.
+- When the software changes, update the text and figures it makes wrong, and nothing beyond that.
+- Don't commit or push guide changes until the owner says so.
+
 ## Requirements
 
 - Node.js >= 18.0

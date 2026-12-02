@@ -1,0 +1,323 @@
+---
+title: 'Consequence Analysis'
+---
+
+import CollectionList from '@site/src/components/CollectionList';
+import Figure from '@site/src/components/Figure';
+import FigureInline from '@site/src/components/FigureInline';
+import FigReference from '@site/src/components/FigureReference';
+import NavContainer from '@site/src/components/NavContainer';
+import ProcessList from '@site/src/components/ProcessList';
+import TableReference from '@site/src/components/TableReference';
+import TableVertical from '@site/src/components/TableVertical';
+import AnnotatedFigure from '@site/src/components/AnnotatedFigure';
+import consequenceAnalysisPageCallouts from '@site/static/figures/web-applications/dst/users-guide/v1.0/figures/consequence-analysis-page.callouts.json';
+
+<NavContainer link="/web-applications/dst" linkTitle="Dam Screening Tool" document="web-applications/dst/users-guide" />
+
+# Consequence Analysis
+
+You set up and run the consequence simulations on the Consequence Analysis page (**Consequences > Consequence Analysis**). LifeSim simulates the life
+loss and damages of each loading level of each inundation analysis. The page sets when the hazard occurs and how much notice people have at each
+loading level.
+
+The page lists every analysis from the Inundation Analysis page. Without an analysis, the page reads "Nothing to run yet" and links to **Open
+Inundation Analysis**.
+
+<FigReference figKey="dst-users-guide-fig-consequence-analysis-page" /> shows the page with one analysis expanded, and
+<TableReference tableKey="dst-users-guide-table-consequences-consequence-analysis-regions" /> describes each numbered region.
+
+<AnnotatedFigure
+  figKey="dst-users-guide-fig-consequence-analysis-page"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/consequence-analysis-page.png"
+  alt="The Consequence Analysis page. Step 1, Confirm when the hazard occurs, lists the analyses Non-Failure (7 loading levels, First structure wet), Prior to Overtopping (6, Breach start, non-failure on) and Overtopping, expanded to its All levels row and the levels 812 (Top of dam), 814, 817 and 822, each with Breach start, the non-failure switch on and First structure wet, and the Plot boxes of 814 and 817 ticked. The Dam outflow plot shows the two levels' outflow, peaking at 399.5K and 444.7K cfs, with lines at their breach starts and non-failure first structure wet times. A map shows the non-failure hazard zone. Step 3, Run, reads 'Ready to run 17 loading levels · Every ready loading level has a current result.' with Run all unavailable, and a Mean life loss list for each analysis and loading level."
+  caption="The Consequence Analysis page."
+  width="100%"
+  tableKey="dst-users-guide-table-consequences-consequence-analysis-regions"
+  tableCaption="Consequence Analysis page regions"
+  tableAlt="Description of each numbered region of the Consequence Analysis page"
+  positions={consequenceAnalysisPageCallouts}
+  callouts={[
+    { n: 1, region: 'Hazard table', text: 'Step 1: the hazard occurrence of each analysis and loading level, and the non-failure settings.' },
+    { n: 2, region: 'Dam outflow plot', text: 'The dam outflow of the ticked loading levels, with their hazard occurrences.' },
+    { n: 3, region: 'Run list', text: 'Each analysis and loading level with its mean life loss or status, and its run and cancel controls.' },
+    { n: 4, region: 'Run all', text: 'Runs every ready loading level without a current result.' },
+  ]}
+/>
+
+When the screening has a non-failure hazard zone, a map shows the zone and the rest of the model area, with a link to **Open Consequence Data**.
+
+Settings, times and text save automatically (see [Saving](./040-working-in-dst.mdx#saving)).
+
+## Running the Consequence Simulations
+
+The page's three steps follow the order of the work:
+
+<ProcessList
+  variant="steps"
+  items={[
+    { title: <>In <strong>Confirm when the hazard occurs</strong>, check the hazard occurrence of each analysis and loading level.</> },
+    { title: <>In <strong>Set the advanced notice</strong>, choose the advanced notice of each analysis. No analysis runs without one.</> },
+    { title: <>In <strong>Run</strong>, select <strong>Run all</strong>, or run one analysis or loading level, and follow the status of each level.</> },
+  ]}
+/>
+
+## Confirm When the Hazard Occurs
+
+Each analysis is a card. Selecting the analysis name lists its loading levels. The **All levels** row sets every level at once
+(<FigReference figKey="dst-users-guide-fig-consequence-analysis-page" />). <TableReference tableKey="dst-users-guide-table-consequences-hazard" />
+lists the columns.
+
+<TableVertical
+  tableKey="dst-users-guide-table-consequences-hazard"
+  colWidths={['19ch', '8ch', '13ch', '49ch']}
+  alt="Columns of the hazard occurrence table on Consequence Analysis"
+  caption="Hazard occurrence inputs"
+  headers={[[{ value: 'Field' }, { value: 'Units' }, { value: 'Required' }, { value: 'Description' }]]}
+  columns={[
+    ['Hazard occurrence', 'Set by hand time', 'Non-failure', 'Non-failure hazard occurrence', 'Plot'],
+    ['—', 'h, min', '—', '—', '—'],
+    ['Required', 'Conditional: Set by hand', 'Conditional: a zone exists', 'Conditional: Non-failure on', 'Optional'],
+    [
+      'When the hazard occurs, which the advanced notice counts from: Breach start, Overtopping start, First structure wet or Set by hand. Starts on Breach start, or on First structure wet in an analysis with no breach.',
+      'The time after the inundation simulation starts, entered as T+ hours and minutes. Set by hand is chosen one loading level at a time.',
+      'Turns the non-failure hazard zone on at the loading levels where it exists.',
+      'When the hazard occurs in the zone. Starts on First structure wet.',
+      "Shows the level's dam outflow on the plot, up to eight levels. Not saved.",
+    ],
+  ]}
+/>
+
+The hazard occurrences are read from the inundation run of each loading level:
+
+- **Breach start** is when the dam starts to breach. A level with no breach, or whose dam did not breach, uses First structure wet.
+- **Overtopping start** is when water first goes over the dam crest. A level whose dam did not overtop uses its breach start, or First structure
+  wet without a breach.
+- **First structure wet** is when water first reaches a structure. The consequence simulation finds this time.
+
+A choice that cannot apply is unavailable. Resting the pointer on the list gives the reason (see
+[A hazard occurrence choice is unavailable](#problem-a-hazard-occurrence-choice-is-unavailable)).
+
+The **Dam outflow** plot draws the outflow of each ticked level. A solid line marks its hazard occurrence, and a dashed line its non-failure hazard
+occurrence.
+
+:::tip
+
+Drag a time set by hand along the **Dam outflow** plot instead of typing it.
+
+:::
+
+## Set the Advanced Notice
+
+The advanced notice is how long before the hazard occurs the threat is identified
+(<TableReference tableKey="dst-users-guide-table-consequence-analysis-advanced-notice" />). Each analysis needs one; it has no default.
+<FigReference figKey="dst-users-guide-fig-consequence-analysis-advanced-notice" /> shows the step with one analysis's loading levels listed.
+
+<TableVertical
+  tableKey="dst-users-guide-table-consequence-analysis-advanced-notice"
+  widthMode="auto"
+  alt="The advanced notice choices and the time before the hazard each represents"
+  caption="Advanced notice choices"
+  headers={[[{ value: 'Advanced notice' }, { value: 'Time before the hazard' }]]}
+  columns={[
+    ['Delayed', 'Very short', 'Short', 'Moderate', 'Long', 'Very long'],
+    ['−2 to 0 h', '0–2 h', '2–4 h', '4–8 h', '8–24 h', '24–48 h'],
+  ]}
+/>
+
+<Figure
+  figKey="dst-users-guide-fig-consequence-analysis-advanced-notice"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/consequence-analysis-advanced-notice.png"
+  alt="Step 2, Set the advanced notice, headed Set for 3 analyses. The Non-failure hazard zone row, marked Every analysis, has no choice and reads 'Not chosen: the zone takes each analysis's notice below until it is.' Non-Failure is set to Long, 8–24 h, reading 'Identified 8 to 24 hours before the first structure gets wet. Same for all 7 loading levels.' with a Set by loading level link and its basis below. Prior to Overtopping is set to Short, 2–4 h, with its basis and its loading levels listed: 790 (Normal pool) is set to Very short and reads 'Set for this level: identified up to 2 hours before the breach starts.' with a Use the analysis setting link, and 795, 800, 805, 810 and 812 (Top of dam) show Short marked lightly and read 'Same as the analysis'. Overtopping is set to Moderate, 4–8 h, with its basis."
+  caption="The advanced notice of each analysis, with one analysis's loading levels listed."
+  width="100%"
+/>
+
+Each choice has a sentence that says what the notice means, for example "Identified 4 to 8 hours before the breach starts." An analysis without a
+notice reads "Not chosen yet. This analysis can't run until it is."
+
+- **Set by loading level** lists the analysis's loading levels, so a level can take a different notice. A level set on its own reads "Set for this
+  level:", and **Use the analysis setting** returns it to the analysis's notice. The other levels read "Same as the analysis".
+- **Add the basis** opens a text box that records why the notice was chosen, for reviewers.
+
+When the screening has a non-failure hazard zone, the zone has its own row, marked **Every analysis**. Its notice is optional:
+
+- Until you choose one, the zone takes each analysis's notice: "Not chosen: the zone takes each analysis's notice below until it is."
+- Once you choose one, it applies in the zone for every analysis and loading level. Each analysis's notice then covers only the rest of the model
+  area. **Use each analysis's notice** clears the zone's choice.
+- When no loading level has the zone turned on, the row reads "Not in use: no loading level has the zone turned on."
+
+## Run
+
+The consequence simulations start only when you start them. The **Run** panel states how many loading levels are ready to run. When the
+structure inventory, the Emergency Response or the non-failure hazard zone is not ready, the panel reads "Cannot run yet" instead and says what is
+missing, with a link such as **Open Consequence Data** to the page that resolves it. None of the run controls asks for confirmation:
+
+- **Run all** (**Run all [N]** when some levels are ready) runs every ready loading level that has no current result.
+- **Run**, **Run 1 level** or **Run [N] levels**, beside each analysis, runs that analysis's ready levels that have no current result.
+- **Run** <FigureInline src="figures/web-applications/dst/users-guide/v1.0/figures/inline-images/run-level.png" /> beside a loading level runs that
+  level again, whatever its status.
+- **Cancel** or **Cancel [N]** cancels the runs in progress, at the top or beside an analysis. The stop button
+  <FigureInline src="figures/web-applications/dst/users-guide/v1.0/figures/inline-images/stop-level.png" alt="Stop button" /> beside a level
+  cancels that level.
+
+A message confirms each start, for example "3 simulations started.", and another reports each run that ends while the page is open.
+
+Each level shows its mean life loss, with warning and evacuation, or its status. In the order a run goes through them, the statuses are:
+
+- **Not run**, or **Waiting on inputs** while the panel reads "Cannot run yet". A level that cannot run yet reads **Blocked** or names the setting
+  it needs (see [A loading level cannot run](#problem-a-loading-level-cannot-run)).
+- **Starting**, **Waiting for a model server** and **Queued**, while the run waits its turn.
+- **Preparing** and **Simulating**, each with a percentage, and **Writing results**, while LifeSim runs.
+- **Cancelling**, after a cancel.
+- **Reading results**, then the mean life loss.
+- **Result not read**, **Failed**, **Cancelled** or **Could not start** when the run did not produce a result.
+
+A result marked **Out of date** was simulated with inputs that have since changed. It stays until the level runs again.
+
+### Run Details
+
+Selecting a level's status opens its details (<FigReference figKey="dst-users-guide-fig-consequence-analysis-run-details" />). The details give the
+run's status and timing, any errors and warnings, and the result over the run's iterations: the mean, median, 5th to 95th percentile and range of
+life loss, the mean population at risk and the mean damages. **Ran with** lists the hazard occurrence and notice of each area, the Emergency
+Response ratings, the structure inventory and the number of iterations.
+
+<Figure
+  figKey="dst-users-guide-fig-consequence-analysis-run-details"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/consequence-analysis-run-details.png"
+  alt="The Overtopping, 817: Consequence Simulation dialog. It reads Complete, and Ran Nov 20, 2:11 PM to Nov 20, 2:11 PM (<1 min). Under Result, over 1,000 iterations with warning and evacuation: mean life loss 0.90, median 0, 5th to 95th percentile 0 to 4.00, least to most 0 to 9.00, mean population at risk 48 and mean damages $11,625,152. Under Ran with: Non-failure hazard zone: First structure wet; Long, 8–24 h notice, and Rest of the model area: Breach start at T+9 h 46 min; Moderate, 4–8 h notice, then the Emergency Response ratings Flood-specific plan, moderate awareness, moderate warning, the structure inventory NSI, Platte River valley (152 structures) and 1,000 iterations. A Close button is at the bottom."
+  caption="The details of a loading level's consequence simulation."
+  width="83%"
+/>
+
+## Common Problems
+
+<CollectionList
+  anchorPrefix="problem"
+  defaultOpen="none"
+  items={[
+    {
+      title: 'The panel reads "Cannot run yet"',
+      child: (
+        <>
+          <p>
+            The panel lists each missing input, with a link to the page that resolves it
+            (<FigReference figKey="dst-users-guide-fig-consequence-analysis-cannot-run-yet" />):
+          </p>
+          <ul>
+            <li>
+              "No structure inventory yet.", "The structure inventory is still importing.", "The structure inventory didn't import, and needs
+              replacing." or "The structure inventory has no structures." Correct the inventory on the Consequence Data page.
+            </li>
+            <li>
+              "No Emergency Response yet." or "Its warning and evacuation ratings are not all chosen, or marked Unknown." Rate the Emergency
+              Response on the Consequence Data page.
+            </li>
+            <li>
+              "It has no area: its area is the model area, which has not been drawn." Draw the model area on the Inundation Geometry page.
+            </li>
+            <li>
+              "It has no outline yet." for the non-failure hazard zone. Draw or replace the zone on the Consequence Data page.
+            </li>
+          </ul>
+          <Figure
+            figKey="dst-users-guide-fig-consequence-analysis-cannot-run-yet"
+            src="figures/web-applications/dst/users-guide/v1.0/figures/consequence-analysis-cannot-run-yet.png"
+            alt="The Run panel reading Cannot run yet and 0 loading levels, with 'No structure inventory yet.' and the link Open Consequence Data, above the unavailable Run all button."
+            caption="The Run panel when an input is missing."
+            width="44%"
+          />
+        </>
+      ),
+    },
+    {
+      title: 'A loading level cannot run',
+      child: (
+        <>
+          <p>
+            A level whose inundation results cannot be used reads "Blocked:" in the hazard table, with the reason: "Inundation not run", "Inundation
+            running", "Inundation out of date", "Inundation failed" or "Inundation cancelled". Run the inundation analysis on the Inundation Analysis
+            page.
+          </p>
+          <p>
+            A level that needs a setting reads "Advanced notice not set", "Hazard time not set" or "Overtopping time not known" in the Run list.
+            Choose the notice, enter the time set by hand, or choose another hazard occurrence.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: 'A hazard occurrence choice is unavailable',
+      child: (
+        <>
+          <p>
+            Resting the pointer on the list gives the reason, for example "No loading level of this analysis has a breach turned on." or "The dam
+            did not overtop at any loading level of this analysis."
+            (<FigReference figKey="dst-users-guide-fig-consequence-analysis-unavailable-choice" />). A level's <strong>Plot</strong> box is
+            unavailable with "No dam outflow was kept with the inundation run of this loading level. Run it again to keep one.", or "Up to 8
+            loading levels can be plotted at once."
+          </p>
+          <Figure
+            figKey="dst-users-guide-fig-consequence-analysis-unavailable-choice"
+            src="figures/web-applications/dst/users-guide/v1.0/figures/consequence-analysis-unavailable-choice.png"
+            alt="The All levels row of the Non-Failure analysis, set to First structure wet, with the tooltip 'No loading level of this analysis has a breach turned on.' above the list."
+            caption="The reason a hazard occurrence choice is unavailable."
+            width="65%"
+          />
+        </>
+      ),
+    },
+    {
+      title: 'Run all is unavailable',
+      child: (
+        <>
+          <p>
+            Its tooltip reads "No loading level is ready to run." or "Every ready loading level is being simulated or has a current result. Use a
+            loading level's own Run to simulate it again." (<FigReference figKey="dst-users-guide-fig-consequence-analysis-run-all-unavailable" />).
+          </p>
+          <Figure
+            figKey="dst-users-guide-fig-consequence-analysis-run-all-unavailable"
+            src="figures/web-applications/dst/users-guide/v1.0/figures/consequence-analysis-run-all-unavailable.png"
+            alt="The unavailable Run all button in the Run panel, with the tooltip 'Every ready loading level is being simulated or has a current result. Use a loading level's own Run to simulate it again.'"
+            caption="The reason Run all is unavailable."
+            width="44%"
+          />
+        </>
+      ),
+    },
+    {
+      title: 'A run waits',
+      child: (
+        <>
+          <p>
+            <strong>Waiting for a model server</strong> and <strong>Queued</strong> mean the run is waiting its turn in the model queue. It starts
+            automatically.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: 'A run fails or could not start',
+      child: (
+        <>
+          <p>
+            The level's details give the reason. Then run the level again. Common reasons include "The inundation results for this
+            loading level are still being saved. Try again in a few minutes.", "This loading level's inundation result files are no longer kept.
+            Run the inundation analysis again." and "The simulation took longer than the simulation service allows."
+          </p>
+        </>
+      ),
+    },
+    {
+      title: 'A result reads Out of date',
+      child: (
+        <>
+          <p>
+            Its tooltip reads "Something this simulation ran with has changed since. Run the loading level again." Run it again with
+            its <strong>Run</strong> button or <strong>Run all</strong>.
+          </p>
+        </>
+      ),
+    },
+  ]}
+/>

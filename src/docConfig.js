@@ -26,6 +26,20 @@
  * with watermark, fully searchable) or inactive+draft (unpublished, no
  * watermark visible because the doc isn't on the prod site).
  *
+ * Draft notice (optional): `draft_notice` replaces the standard draft status
+ * text in the status strip and the printed band, on the live site and on PR
+ * previews. Without it, a draft shows the standard text.
+ *
+ * Unlisted flag (optional, controls discoverability of an active doc):
+ *   unlisted: true → the doc is built and served at its direct address, but
+ *                    nothing on the site links to it: its landing page shows a
+ *                    "Coming Soon" tile for it, and if every doc of that software is unlisted
+ *                    or inactive, the home page tile and header link read
+ *                    "Coming Soon". It is left out of sitemap.xml and the
+ *                    Algolia crawler config, and its pages carry a
+ *                    robots noindex tag. Hidden, not access-controlled: anyone
+ *                    with the address can read it.
+ *
  * Sidebar label (optional): `sidebar_label` sets the document's name in its sidebar
  * and breadcrumbs. Without it, the name is the title-cased folder name, which is
  * wrong for folders that abbreviate (e.g. "cle-freezing-screening" → "Cle …").
@@ -299,8 +313,11 @@ const docs = [
     software: 'dst',
     doc_location: 'web-applications/dst/users-guide',
     doc_name: "Dam Screening Tool User's Guide",
-    active: false,
+    sidebar_label: "Dam Screening Tool User's Guide",
+    active: true,
     draft: true,
+    draft_notice: 'This document is a draft and is subject to change.',
+    unlisted: true,
   },
   {
     category: 'web-applications',
@@ -463,19 +480,33 @@ const docs = [
 ];
 
 function filterByCategoryAndSoftware(category, software) {
-  return docs.filter((doc) => doc.category === category && doc.software === software);
+  return docs
+    .filter((doc) => doc.category === category && doc.software === software)
+    .map((doc) => (doc.unlisted === true ? { ...doc, active: false } : doc));
 }
 
 function hasActiveDocs(category, software) {
-  return docs.some((doc) => doc.category === category && doc.software === software && doc.active === true);
+  return docs.some(
+    (doc) => doc.category === category && doc.software === software && doc.active === true && doc.unlisted !== true,
+  );
 }
 
 function getInactiveDocLocations() {
   return docs.filter((doc) => doc.active === false && doc.doc_location).map((doc) => doc.doc_location);
 }
 
+function getUnlistedDocLocations() {
+  return docs.filter((doc) => doc.active === true && doc.unlisted === true && doc.doc_location).map((doc) => doc.doc_location);
+}
+
 function getDraftDocLocations() {
   return docs.filter((doc) => doc.draft === true && doc.doc_location).map((doc) => doc.doc_location);
+}
+
+function getDraftNotices() {
+  return Object.fromEntries(
+    docs.filter((doc) => doc.draft === true && doc.doc_location && doc.draft_notice).map((doc) => [doc.doc_location, doc.draft_notice]),
+  );
 }
 
 // Used by build scripts to decide whether a docs-relative path (e.g.
@@ -493,6 +524,8 @@ module.exports = {
   filterByCategoryAndSoftware,
   hasActiveDocs,
   getInactiveDocLocations,
+  getUnlistedDocLocations,
   getDraftDocLocations,
+  getDraftNotices,
   shouldExcludeFromBuild,
 };

@@ -1,0 +1,515 @@
+---
+title: 'Stage Duration'
+---
+
+import Link from '@docusaurus/Link';
+import AnnotatedFigure from '@site/src/components/AnnotatedFigure';
+import CollectionList from '@site/src/components/CollectionList';
+import Figure from '@site/src/components/Figure';
+import FigureInline from '@site/src/components/FigureInline';
+import FigReference from '@site/src/components/FigureReference';
+import NavContainer from '@site/src/components/NavContainer';
+import ProcessList from '@site/src/components/ProcessList';
+import TableReference from '@site/src/components/TableReference';
+import TableVertical from '@site/src/components/TableVertical';
+import Video from '@site/src/components/Video';
+import VideoReference from '@site/src/components/VideoReference';
+import stageDurationDstBasedCallouts from '@site/static/figures/web-applications/dst/users-guide/v1.0/figures/stage-duration-dst-based.callouts.json';
+import { MEDIA_WIDTH } from './_media-width.js';
+
+<NavContainer link="/web-applications/dst" linkTitle="Dam Screening Tool" document="web-applications/dst/users-guide" />
+
+# Stage Duration
+
+The stage–duration relationship gives the percent of time the reservoir is at or above each stage. The Stage Duration page, under **Hazards >
+Stage Duration**, holds the relationship and the normal pool elevation. DST derives the relationship from a reservoir record it retrieves
+(**DST Based**), or the team enters it (**User Defined**). DST assumes that the normal pool is the stage exceeded 50% of the time, unless a single normal
+pool elevation is entered instead (see [Normal Pool Elevation](#normal-pool-elevation)). Several failure modes take the normal pool from this
+page.
+
+<FigReference figKey="dst-users-guide-fig-stage-duration-dst-based" /> shows the page with a DST-based curve, and
+<TableReference tableKey="dst-users-guide-table-hazards-stage-duration-regions" /> describes each numbered region.
+
+<AnnotatedFigure
+  figKey="dst-users-guide-fig-stage-duration-dst-based"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/stage-duration-dst-based.png"
+  alt="The Stage Duration page of the Blue Marsh Dam User's Guide Example screening with DST Based selected. The status line reads 'Last fetched: Nov 19, 2026' and 'Datum matches: NAVD88', with a Re-fetch button. The Stage time series chart plots daily stage from 2013 to 2026, mostly between 284 and 292 ft-NAVD88. The Stage–duration curve chart plots stage against Exceedance %, holding near 290 ft to about 45% and then dropping to about 285 ft. Trimmed periods reads 'No trimmed periods.' with an Add range button, and the line under the curve reads 'Not extrapolated: no Flood Hazard curve has been entered.' The summary tray, Stage duration summary, reads No justification needed."
+  caption="The Stage Duration page with a DST-based curve from CWMS."
+  width="100%"
+  tableKey="dst-users-guide-table-hazards-stage-duration-regions"
+  tableCaption="Stage Duration page regions"
+  tableAlt="Description of each numbered region of the Stage Duration page"
+  positions={stageDurationDstBasedCallouts}
+  callouts={[
+    { n: 1, region: 'Source', text: 'DST Based or User Defined.' },
+    { n: 2, region: 'Fetch status', text: 'The date of the last fetch, the data source details and the datum status.' },
+    { n: 3, region: 'Re-fetch', text: 'Fetches the reservoir record again.' },
+    { n: 4, region: 'Stage time series', text: 'The reservoir stage over the period of record, with any trimmed periods shaded.' },
+    { n: 5, region: 'Stage–duration curve', text: 'The relationship DST derives from the record.' },
+    { n: 6, region: 'Trimmed periods', text: 'The date ranges left out of the record.' },
+    { n: 7, region: 'Summary tray', text: 'The justifications and supporting documents of the page.' },
+  ]}
+/>
+
+:::note[Availability]
+The Facilitator, Team Members and administrators can edit the page while the screening's inputs are open for editing; everyone else sees it
+read-only.
+:::
+
+## Choosing the Source
+
+**DST Based** and **User Defined** at the top of the page choose where the relationship comes from (see
+[Data Sources](./040-working-in-dst.mdx#data-sources)).
+
+**DST Based** is available only for a dam linked to the NID that has a USACE Corps Water Management System (CWMS) or U.S. Bureau of Reclamation
+Information Sharing Environment (RISE) reservoir record in DST. For such a dam, the page starts in DST Based mode. For any other dam, the page
+starts in User Defined mode, and **DST Based** is unavailable. Resting the pointer on it shows the reason (<FigReference figKey="dst-users-guide-fig-stage-duration-source-unavailable" />).
+
+<Figure
+  figKey="dst-users-guide-fig-stage-duration-source-unavailable"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/stage-duration-source-unavailable.png"
+  alt="The Stage Duration source control of Thistlewood Dam Screening, with DST Based unavailable and User Defined selected. The tooltip on DST Based reads 'This option is only available for Corps of Engineers and Bureau of Reclamation facilities. Please enter data using the User Defined Stage Duration method.'"
+  caption="The DST Based option unavailable, with its tooltip."
+  width="60%"
+/>
+
+## Reservoir Data (DST Based)
+
+For a dam with a CWMS or RISE record, DST starts fetching the reservoir stage record when the screening is created. DST then derives the
+stage–duration curve from the record. A long record can take a few minutes. While the fetch runs, the page reads "Fetching reservoir data…" and
+shows its progress. If the page reads "No reservoir data fetched yet", select **Fetch reservoir data**.
+
+When the record is in place, complete the page:
+
+<ProcessList
+  variant="steps"
+  items={[
+    {
+      title: (
+        <>
+          Resolve the vertical datum if the page asks (see <a href="#resolving-the-vertical-datum">Resolving the Vertical Datum</a>).
+        </>
+      ),
+    },
+    {
+      title: (
+        <>
+          Trim any periods that do not represent normal operations (see{' '}
+          <a href="#trimming-periods-from-the-record">Trimming Periods from the Record</a>).
+        </>
+      ),
+    },
+    {
+      title: (
+        <>
+          Justify each trimmed period in the summary tray (see <a href="#stage-duration-summary">Stage Duration Summary</a>).
+        </>
+      ),
+    },
+    { title: <>Verify the page.</> },
+  ]}
+/>
+
+:::note[Availability]
+You cannot verify the page or edit its justifications while a fetch runs.
+:::
+
+If the page shows another state instead of the charts, see [Common Problems](#common-problems).
+
+The status line reads **Last fetched:** and the date. The question-mark button beside the date opens **CWMS data source** (or **RISE data
+source**). The panel lists the source's office, location, series, sampling interval, period of record and datum. Its map shows the dam and the
+source location (<FigReference figKey="dst-users-guide-fig-stage-duration-source-info" />).
+
+<Figure
+  figKey="dst-users-guide-fig-stage-duration-source-info"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/stage-duration-source-info.png"
+  alt="The CWMS data source panel open beside 'Last fetched: Nov 19, 2026' on the Stage Duration page of the Blue Marsh Dam User's Guide Example screening. It lists Office NAP, Location Blue Marsh Dam, Series BlueMarsh.Elev.Inst.30Minutes.0.Rev-DCP, Sampling interval 'Irregular (sub-daily, median ~30Minute)', Normalized to 1Day with a note that the record was aggregated to daily mean, Period of record 2011-08-04 to 2026-11-19, and Datum 'NAVD88 — matches source'. Below, a satellite map headed 'Source vs. dam location' marks the dam in blue and the data source in orange."
+  caption="The data source details of a DST-based record."
+  width="80%"
+/>
+
+**Re-fetch** retrieves the record again. The **Re-fetch from CWMS?** dialog asks for confirmation; **Continue and re-fetch** starts the fetch.
+The new record replaces the current one, and DST derives the curve again when the fetch finishes. Trimmed periods are kept.
+
+## Resolving the Vertical Datum
+
+DST compares the vertical datum of the fetched record with the screening's datum. When they match, the status line says so, for example "Datum
+matches: NAVD88". When they do not, a card above the charts asks you to resolve the datum. Until then, the normal pool is not taken from the
+curve.
+
+- **Specify the source datum** appears when the source published no datum. Choose **NAVD88**, **NGVD29** or **Other** (with a name such as "USGS
+  1912") and select **Apply**.
+- **Convert to the screening datum** appears when the datums differ. Choose **ADD** or **SUBTRACT**, enter the offset as a positive number in the
+  screening's units, and select **Apply**.
+- **Re-resolve the datum** appears when the screening's datum or units changed after the record was resolved. Resolve it again for the new datum.
+
+When something is missing, **Apply** names it: "Select the datum these elevations are referenced to.", "Choose whether to add or subtract the
+offset." or "Enter the offset as a positive number of feet." (or meters). A converted record shows the conversion on the status line, for example
+"NGVD29 → NAVD88 (−0.8 ft)". **Edit** beside it changes the conversion.
+
+## Reading the Charts
+
+The **Stage time series** chart plots the record's stage against **Date**. The **Stage–duration curve** chart plots stage against **Exceedance
+%**. Each chart has a button that downloads its data as a CSV file. When Dam Data holds a normal pool elevation, the curve chart draws it as a line
+labeled "Dam Data normal pool".
+
+DST builds the curve from the daily mean stage and leaves out the values inside trimmed periods. DST takes the stage at 50% exceedance as the normal pool.
+
+When the Flood Hazard curve reaches above the highest observed stage, DST extends the curve with a dashed line to the Flood Hazard curve's highest
+stage. The extension follows changes to the Flood Hazard curve. The line under the curve chart says which case applies, for example "Extrapolated
+above 1,250.00 ft-NAVD88 to 1,262.40 ft-NAVD88 using the Flood Hazard curve (dashed).", "Not extrapolated: the observed curve already reaches the top
+of the Flood Hazard curve." or "Not extrapolated: no Flood Hazard curve has been entered."
+
+Both charts zoom and pan (see [Charts](./040-working-in-dst.mdx#charts)). <VideoReference videoKey="dst-users-guide-video-stage-duration-zoom" />
+shows the time series zoomed into a few years, panned and reset, with the pointer reading a day's stage.
+
+<Video
+  videoKey="dst-users-guide-video-stage-duration-zoom"
+  src="/videos/web-applications/dst/users-guide/v1.0/stage-duration-zoom.mp4"
+  caption="Zooming and panning the stage time series."
+  width={MEDIA_WIDTH}
+/>
+
+## Trimming Periods from the Record
+
+A trimmed period is a date range left out of the record, such as a construction period or a gage outage. DST derives the curve without it. You can
+add a period in two ways:
+
+- **On the chart:** select **Draw trim range on chart** <FigureInline src="figures/web-applications/dst/users-guide/v1.0/figures/inline-images/draw-trim-range.png" />
+  on the Stage time series chart and drag across the period (see [Drawing Trimmed Periods on the Chart](#drawing-trimmed-periods-on-the-chart)).
+- **In the list:** select **Add range** under **Trimmed periods** and enter the start and end dates.
+
+You can edit or delete each period in the list. Resting the pointer on a period highlights it on the chart. A period that removes records needs a
+justification; enter it in the list (**Add justification**) or in the summary tray.
+
+When periods are trimmed, the **Untrimmed** check box on the curve chart overlays the curve without trimming as a dashed line, for comparison
+(<FigReference figKey="dst-users-guide-fig-stage-duration-trimmed-period" />).
+
+<Figure
+  figKey="dst-users-guide-fig-stage-duration-trimmed-period"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/stage-duration-trimmed-period.png"
+  alt="The Stage time series and Stage–duration curve charts of the Blue Marsh Dam screening. A shaded band numbered 1 covers mid-2014 to mid-2015 on the time series. The curve chart has a checked Untrimmed check box with a dashed-line key. Below the time series, Trimmed periods lists period 1, 2014-07-01 – 2015-06-30, with an Add justification button and edit and delete buttons, beside an Add range button. The note under the curve reads 'Not extrapolated: no Flood Hazard curve has been entered.'"
+  caption="A trimmed period and the Untrimmed check box."
+  width="100%"
+/>
+
+### Drawing Trimmed Periods on the Chart
+
+**Draw trim range on chart** turns draw mode on. Selecting it again (**Exit draw mode**) turns it off. While draw mode is on, the chart does not pan
+or zoom. What a drag does depends on where it starts:
+
+- **On an open part of the plot,** the drag draws a new period.
+- **On the edge of a shaded band** (a two-headed arrow pointer), the drag resizes the period.
+- **Inside a shaded band** (a four-headed arrow pointer), the drag moves the whole period and keeps its length.
+
+Periods snap to whole days and stay within the dates of the record. Each band carries a number that matches its row in **Trimmed periods**. Each drawn
+period saves automatically. <kbd>Esc</kbd> cancels a drag in progress; a second <kbd>Esc</kbd> exits draw mode. Delete periods from
+the list, not on the chart.
+
+:::tip
+To trim a short period on a long record, zoom into it first and then turn on draw mode. Enter exact dates in the list.
+:::
+
+<VideoReference videoKey="dst-users-guide-video-stage-duration-trim" /> shows a period drawn on the time series, widened by dragging its edge and
+moved by dragging from inside, with the list and the curve following each change.
+
+<Video
+  videoKey="dst-users-guide-video-stage-duration-trim"
+  src="/videos/web-applications/dst/users-guide/v1.0/stage-duration-trim.mp4"
+  caption="Drawing, resizing and moving a trimmed period."
+  width={MEDIA_WIDTH}
+/>
+
+## User Defined
+
+In User Defined mode, choose one of three methods (<FigReference figKey="dst-users-guide-fig-stage-duration-user-curve" />):
+
+- **Normal pool elevation** ("Single elevation"): one elevation stands for the whole relationship and is the normal pool.
+- **Stage time series** ("Paste a stage time series; the DST derives the curve."): you paste a stage record, and DST derives the curve from it.
+- **Stage–duration relationship** ("Enter the stage / exceedance-% rows directly."): you enter the curve in a table.
+
+Each method keeps its own data. Changing the method clears the page's verification.
+
+<Figure
+  figKey="dst-users-guide-fig-stage-duration-user-curve"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/stage-duration-user-curve.png"
+  alt="The User Defined mode of the Stage Duration page of Thistlewood Dam Screening. Three method cards read Normal pool elevation (Single elevation), Stage time series (Paste a stage time series; the DST derives the curve.) and Stage–duration relationship (Enter the stage / exceedance-% rows directly.), with the last selected. A table with the columns Stage (ft-NAVD88) and Exceedance % lists nine rows from 803.00 at 0.10 to 786.00 at 100.00. The chart plots the curve against Exceedance %, with a dotted line labeled Dam Data normal pool at 790 ft and a dashed extension rising along the left edge to about 822 ft. Below the chart: 'Extrapolated above 803.00 ft-NAVD88 to 822.00 ft-NAVD88 using the Flood Hazard curve (dashed).'"
+  caption="A user-defined stage–duration relationship."
+  width="100%"
+/>
+
+<TableReference tableKey="dst-users-guide-table-hazards-stage-duration-inputs" /> lists the inputs of the three methods.
+
+<TableVertical
+  tableKey="dst-users-guide-table-hazards-stage-duration-inputs"
+  colWidths={['20ch', '8ch', '15ch', '46ch']}
+  alt="Inputs of the User Defined stage duration methods with their units, whether each is required, and a description"
+  caption="User Defined stage duration inputs"
+  headers={[[{ value: 'Field' }, { value: 'Units' }, { value: 'Required' }, { value: 'Description' }]]}
+  columns={[
+    ['Normal pool elevation', 'Override justification', 'Pasted data', 'Stage', 'Exceedance %'],
+    ['ft or m', '—', 'date, ft or m', 'ft or m', '%'],
+    [
+      'Conditional: Normal pool elevation',
+      'Conditional: when an elevation is entered here',
+      'Conditional: Stage time series',
+      'Conditional: Stage–duration relationship',
+      'Conditional: Stage–duration relationship',
+    ],
+    [
+      'Follows the Dam Data normal pool unless another value is entered here. The Auto badge marks the Dam Data value. The Manual badge marks a value entered here; its reset button returns the elevation to Dam Data.',
+      'Required whenever an elevation is entered here: "Explain why the normal pool differs from Dam Data ([elevation] ft-[datum])."',
+      'A date and a stage on each line, pasted in the Paste stage time series dialog.',
+      'The stage, decreasing down the table. At least two complete rows.',
+      'The percent of time the stage is equaled or exceeded, between 0 and 100 and increasing down the table.',
+    ],
+  ]}
+/>
+
+### Normal Pool Elevation
+
+The elevation starts at the Dam Data normal pool, marked **Auto** (<FigReference figKey="dst-users-guide-fig-stage-duration-single-elevation" />). A
+value you type in the box replaces it and is marked **Manual**
+(<FigReference figKey="dst-users-guide-fig-stage-duration-single-elevation-manual" />). A manual value needs an override justification; enter it
+below the box. The reset button beside **Manual** returns the elevation to Dam Data.
+
+<Figure
+  figKey="dst-users-guide-fig-stage-duration-single-elevation"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/stage-duration-single-elevation.png"
+  alt="The Normal pool elevation field of the Stage Duration page, tagged Required, with a question-mark button. The box holds 790.00, followed by ft-NAVD88 and an Auto badge."
+  caption="A normal pool elevation that follows Dam Data."
+  width="69%"
+/>
+
+<Figure
+  figKey="dst-users-guide-fig-stage-duration-single-elevation-manual"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/stage-duration-single-elevation-manual.png"
+  alt="The Normal pool elevation field of the Stage Duration page holding 792.50, followed by ft-NAVD88, a Manual badge and a reset button. Below it, the Override justification field is outlined in amber, with the note 'Justification required' and the prompt 'Explain why the normal pool differs from Dam Data (790.00 ft-NAVD88).'"
+  caption="A normal pool elevation entered in place of the Dam Data value, waiting for its justification."
+  width="81%"
+/>
+
+### Pasting a Stage Time Series
+
+With no record, the panel reads "No stage time-series data yet" with a **Paste data** button.
+
+<ProcessList
+  variant="steps"
+  items={[
+    {
+      title: (
+        <>
+          Select <strong>Paste data</strong> and paste two columns, date and stage, into <strong>Pasted data</strong>, separated by a comma or tab.
+          ISO (YYYY-MM-DD) and US (M/D/YYYY) dates are accepted, with an optional time of day. A header row is skipped, and lines starting with # are
+          ignored.
+        </>
+      ),
+    },
+    {
+      title: (
+        <>
+          Check the <strong>Summary</strong> (<FigReference figKey="dst-users-guide-fig-stage-duration-paste" />
+          ): the number of ordinates, the time range and what happens on import. Days with several readings are averaged to one value per day
+          ("Aggregated to daily mean").
+        </>
+      ),
+    },
+    {
+      title: (
+        <>
+          Select <strong>Import</strong>.
+        </>
+      ),
+      result: <>DST saves the record and derives the curve.</>,
+    },
+  ]}
+/>
+
+<Figure
+  figKey="dst-users-guide-fig-stage-duration-paste"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/stage-duration-paste.png"
+  alt="The Paste stage time series dialog. The Pasted data box holds a 'Date Stage (ft)' header and ten readings from 2025-01-01 06:00 at 789.42 to 2025-01-05 18:00 at 790.30, two per day. The Summary lists Ordinates 10, Time Range 2025-01-01 → 2025-01-05, On import 'Aggregated to daily mean → 5 days' and Units ft. An amber note reads 'Multiple readings per day — will be averaged on import'. Accepted formats are listed above the Cancel and Import buttons."
+  caption="The Paste stage time series dialog."
+  width="50%"
+/>
+
+Once a record is in place, the panel shows **Data uploaded on:** and the date. **Replace data** opens the paste dialog again. **Clear data**
+removes the pasted record and its trimmed periods after confirmation. The charts, the extrapolation and the trimmed periods work as in DST Based
+mode.
+
+:::tip
+Copy a record directly from the date and stage columns of a spreadsheet; it pastes as tab-separated text and requires no reformatting.
+:::
+
+### Entering a Stage–Duration Table
+
+Enter **Stage** and **Exceedance %** rows in the table, from the highest stage to the lowest. You can paste a block of rows from a spreadsheet
+(see [Tables](./040-working-in-dst.mdx#tables)).
+
+## Stage Duration Summary
+
+The summary tray, **Stage duration summary**, holds the justification for the source and method in use:
+
+- **Basis of the DST based stage duration** (optional) in DST Based mode. Before any reservoir data is fetched, the tray reads "No justification is
+  needed until reservoir data has been fetched."
+- **User time series**, **User duration curve** or **Single normal pool elevation** (required) for the User Defined method in use.
+- **Trimmed periods**: one required justification for each trimmed period that removes records.
+
+The tray status reads, for example, "1 trimmed period needs justification", "No justification yet", "Justification on file" or "No justification
+needed". A missing required justification leaves the page Incomplete on the Submission Readiness page, with an item such as "Stage Duration: write a
+justification for the user time series (on the Stage Duration page)." (see [Submission Readiness](./040-working-in-dst.mdx#submission-readiness)).
+
+## Stage Duration Messages
+
+The page messages button lists the problems of the stage–duration table, and the table highlights the cell at fault for each error (see
+[Page Messages](./040-working-in-dst.mdx#page-messages)). <TableReference tableKey="dst-users-guide-table-hazards-stage-duration-messages" /> lists
+them.
+
+<TableVertical
+  tableKey="dst-users-guide-table-hazards-stage-duration-messages"
+  colFormat={['severity', 'message']}
+  colWidths={['16ch', '73ch']}
+  alt="Page messages of the stage–duration relationship table and the severity of each"
+  caption="Stage–duration relationship messages"
+  headers={[[{ value: 'Severity' }, { value: 'Message' }]]}
+  columns={[
+    ['Required input', 'Required input', 'Error', 'Error', 'Error'],
+    [
+      'At least two complete rows (Stage and Exceedance %) are required.',
+      'Each row must include both a Stage and an Exceedance % value.',
+      'Invalid Exceedance %: [value]. Value must be between 0 and 100.',
+      'Stage must be in decreasing order. Stage at row [n] ([value]) is not less than the previous row ([value]).',
+      'Exceedance % must be in increasing order. Exceedance % at row [n] ([value]) is not greater than the previous row ([value]).',
+    ],
+  ]}
+/>
+
+## Common Problems
+
+<CollectionList
+  anchorPrefix="problem"
+  defaultOpen="none"
+  items={[
+    {
+      title: '"The normal pool can\'t be taken from the stage-duration curve ([reason]), so the Dam Data normal pool ([elevation]) is used instead."',
+      child: (
+        <>
+          <p>The pages that use the normal pool show this warning. The reason identifies the fix:</p>
+          <ul>
+            <li>"its vertical datum is unresolved": resolve the datum card on this page.</li>
+            <li>"it has no usable data yet": fetch, paste or enter the relationship.</li>
+            <li>"it doesn't reach 50% exceedance": extend the stage–duration table so that it spans 50%.</li>
+          </ul>
+        </>
+      ),
+    },
+    {
+      title: 'DST Based cannot be selected',
+      child: (
+        <>
+          <p>
+            The dam is not linked to the NID, or DST holds no CWMS or RISE record for it. The tooltip reads "This option is only available for Corps
+            of Engineers and Bureau of Reclamation facilities. Please enter data using the User Defined Stage Duration method." Enter the data with{' '}
+            <strong>User Defined</strong>.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: '"CWMS fetch failed" (or "RISE fetch failed")',
+      child: (
+        <>
+          <p>
+            "The last fetch did not complete. Re-fetch to try again or switch to User Defined to load data." Select <strong>Re-fetch</strong>. If the
+            fetch cannot start, DST shows "Failed to start reservoir-data re-fetch."
+          </p>
+        </>
+      ),
+    },
+    {
+      title: '"No reservoir data available"',
+      child: (
+        <>
+          <p>
+            The source has no stage record for the dam. The message suggests asking the dam owner for stage data.{' '}
+            <strong>User Defined Stage Duration</strong> in the message switches the page to User Defined mode.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: '"No DST Based data available" or "Reservoir data source under administrator review"',
+      child: (
+        <>
+          <p>The dam has no reservoir data source, or its source is unavailable. You can switch to User Defined to continue.</p>
+        </>
+      ),
+    },
+    {
+      title: '"The retained period of record is [n] years — shorter than the 15-year minimum recommended for screening-level analysis."',
+      child: (
+        <>
+          <p>
+            The record, after trimming, covers less than 15 years. The message suggests whom to contact about more data. A pasted record shows a
+            similar warning that begins "The pasted period of record"; the curve is still derived.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: 'Verification refused',
+      child: (
+        <>
+          <p>
+            "Wait for the reservoir-data fetch to finish before verifying Stage Duration." means a fetch is still running. "Finish or remove the
+            incomplete trim range before verifying Stage Duration." means a period in <strong>Trimmed periods</strong> lacks a date ("Pick both dates
+            to apply this period.") or ends before it starts ("End date must be on or after the start date.").
+          </p>
+        </>
+      ),
+    },
+    {
+      title: '"A trimmed period justification can\'t be saved while reservoir data is being fetched. Try again when the fetch finishes."',
+      child: (
+        <>
+          <p>Wait for the fetch to finish.</p>
+        </>
+      ),
+    },
+    {
+      title: 'Import unavailable in the paste dialog',
+      child: (
+        <>
+          <p>
+            The dialog lists each line it cannot read, such as "Line 3: "13/45/2001" is not a recognized date.", a stage that "is not a number" or a
+            line that "expected a date and a value". Correct or remove those lines. "Dataset too large to import" means the paste has more values than
+            the maximum the notice names. Shorten it, or process it outside DST and enter the finished curve with
+            <strong> Stage–duration relationship</strong>.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: 'A missing justification for the normal pool elevation on Submission Readiness',
+      child: (
+        <>
+          <p>
+            An elevation entered on this page needs its override justification: "Stage Duration: write a justification for the manual normal pool
+            elevation (on the Stage Duration page)." Write it below the elevation, or select the reset button to return the elevation to Dam Data.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: '"Stage Duration was modified by another session. The latest data has been loaded — review your changes and try again."',
+      child: (
+        <>
+          <p>
+            Another user saved the page first. DST shows the latest data. Make the change again if you still want it (see{' '}
+            <Link to="/docs/web-applications/dst/users-guide/v1.0/working-in-dst#editing-conflicts">Editing Conflicts</Link>).
+          </p>
+        </>
+      ),
+    },
+  ]}
+/>

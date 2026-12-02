@@ -1,0 +1,356 @@
+---
+title: 'Operational Data'
+---
+
+import Link from '@docusaurus/Link';
+import AnnotatedFigure from '@site/src/components/AnnotatedFigure';
+import CollectionList from '@site/src/components/CollectionList';
+import Figure from '@site/src/components/Figure';
+import FigReference from '@site/src/components/FigureReference';
+import NavContainer from '@site/src/components/NavContainer';
+import TableReference from '@site/src/components/TableReference';
+import TableVertical from '@site/src/components/TableVertical';
+import Video from '@site/src/components/Video';
+import VideoReference from '@site/src/components/VideoReference';
+import operationalDataStageStorageCallouts from '@site/static/figures/web-applications/dst/users-guide/v1.0/figures/operational-data-stage-storage.callouts.json';
+import { MEDIA_WIDTH } from './_media-width.js';
+
+<NavContainer link="/web-applications/dst" linkTitle="Dam Screening Tool" document="web-applications/dst/users-guide" />
+
+# Operational Data
+
+The Operational Data page holds the reservoir's stage-storage, stage-outflow and tailwater relationships. The page is under
+**Screening Information > Operational Data**. No relationship is required for submission. The Consequences module uses the stage-storage and
+stage-outflow curves for 1D reservoir routing. A tailwater relationship is required to evaluate sliding stability of a concrete gravity or RCC dam.
+
+<FigReference figKey="dst-users-guide-fig-operational-data-stage-storage" /> shows the page, and
+<TableReference tableKey="dst-users-guide-table-screening-information-operational-data-regions" /> describes each numbered region.
+
+<AnnotatedFigure
+  figKey="dst-users-guide-fig-operational-data-stage-storage"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/operational-data-stage-storage.png"
+  alt="The Operational Data page of Thistlewood Dam Screening with the Stage-Storage card selected among the Stage-Storage, Stage-Outflow and Tailwater cards. A table headed Stage (ft-NAVD88) and Storage (ac-ft) lists the curve from 726.90 ft and 0.0 ac-ft upward, with its toolbar and the tip 'drag to select; paste grows table if needed'. The chart plots stage against storage, with reference lines labeled Top of dam, Normal pool and Spillway crest and diamond markers for the Dam Data storage values; the curve rises to about 44,000 ac-ft at El. 822. The collapsed Operational data summary reads '3 notes'."
+  caption="The Operational Data page, Stage-Storage relationship."
+  width="100%"
+  tableKey="dst-users-guide-table-screening-information-operational-data-regions"
+  tableCaption="Operational Data page regions"
+  tableAlt="Description of each numbered region of the Operational Data page"
+  positions={operationalDataStageStorageCallouts}
+  callouts={[
+    { n: 1, region: 'Relationship cards', text: 'Choose which relationship the page shows.' },
+    { n: 2, region: 'Definition', text: 'Explains the relationship, what uses it and when it is required.' },
+    {
+      n: 3,
+      region: 'Table toolbar',
+      text: (
+        <>
+          Row and selection commands (see <Link to="/docs/web-applications/dst/users-guide/v1.0/working-in-dst#tables">Tables</Link>).
+        </>
+      ),
+    },
+    { n: 4, region: 'Curve table', text: 'The entered points of the selected relationship, lowest stage first.' },
+    {
+      n: 5,
+      region: 'Reference line',
+      text: 'A key elevation from the Dam Data page: normal pool, spillway crest (when the dam has a spillway) or top of dam.',
+    },
+    {
+      n: 6,
+      region: 'Dam Data marker',
+      text: 'Stage-Storage only: a Dam Data elevation that has a storage value, plotted at that storage. Resting the pointer on it names the level followed by "(Dam Data)".',
+    },
+  ]}
+/>
+
+## Entering a Curve
+
+To enter a relationship, select its card and type or paste the points into its table (see [Tables](./040-working-in-dst.mdx#tables)). The
+chart plots the points as you enter them.
+
+Table entries save automatically (see [Saving](./040-working-in-dst.mdx#saving)). Any change on the page, including a note or a change of tailwater
+method, clears the page's verification (see [Human Verification](./040-working-in-dst.mdx#human-verification)). A change to the Stage-Outflow curve or
+to the tailwater relationship can also clear the verification of pages or failure mode locations that use the curves (see
+[Verifying a Location](./342-failure-mode-pages.mdx#verifying-a-location)).
+
+:::note[Availability]
+The Facilitator, Team Members and administrators can edit the page while the screening's inputs are open for editing; everyone else sees it
+read-only.
+:::
+
+## Stage-Storage
+
+The **Stage-Storage** card holds the reservoir storage volume as a function of stage
+(<TableReference tableKey="dst-users-guide-table-screening-information-operational-data-storage" />). The chart marks the Dam Data elevations that
+have a storage value, for comparison with the curve.
+
+<TableVertical
+  tableKey="dst-users-guide-table-screening-information-operational-data-storage"
+  colWidths={['9ch', '14ch', '11ch', '55ch']}
+  alt="Columns of the Stage-Storage table on the Operational Data page"
+  caption="Stage-Storage columns"
+  headers={[[{ value: 'Field' }, { value: 'Units' }, { value: 'Required' }, { value: 'Description' }]]}
+  columns={[
+    ['Stage', 'Storage'],
+    ['ft or m, on the screening datum', 'ac-ft or m³'],
+    ['Optional', 'Optional'],
+    [
+      'Reservoir stage. Each row must be higher than the row above it.',
+      'Reservoir storage at that stage. Cannot be negative. Used by 1D reservoir routing in the Consequences module.',
+    ],
+  ]}
+/>
+
+### Checking the Curve against Dam Data
+
+Resting the pointer on a Dam Data marker compares the Dam Data value with the curve. The tooltip gives the level's stage and storage from Dam Data.
+Below them, a **Stage-Storage Curve** block gives the curve's storage at the same stage. When the stage is outside the curve, the block reads
+"Storage: below the curve's lowest stage" or "Storage: above the curve's highest stage". A large difference between a marker and the curve points
+to a value to check on one page or the other.
+
+<VideoReference videoKey="dst-users-guide-video-operational-data-markers" /> shows the pointer resting on each Dam Data marker in turn, with the
+tooltip comparing the Dam Data value with the curve.
+
+<Video
+  videoKey="dst-users-guide-video-operational-data-markers"
+  src="/videos/web-applications/dst/users-guide/v1.0/operational-data-markers.mp4"
+  caption="Comparing the Dam Data markers with the Stage-Storage curve."
+  width={MEDIA_WIDTH}
+/>
+
+## Stage-Outflow
+
+The **Stage-Outflow** card holds the total project outflow as a function of stage
+(<TableReference tableKey="dst-users-guide-table-screening-information-operational-data-outflow" />). The total outflow is the combined discharge
+from all project outlets, such as spillways and outlet works. It excludes overtopping flow over the dam crest. The curve starts at the lowest
+outlet's invert with zero outflow and continues up to the top of dam, as the note on the card states
+(<FigReference figKey="dst-users-guide-fig-operational-data-stage-outflow" />).
+
+:::warning[Why are Overtopping Flows Excluded?]
+The total project outflow relationship is used to represent discharge through the project's outlet works and spillways during 1D reservoir simulations
+in HEC-RAS. Because HEC-RAS independently calculates flow overtopping the dam embankment, overtopping discharge is excluded from the specified outflow
+relationship to avoid double-counting.
+:::
+
+<Figure
+  figKey="dst-users-guide-fig-operational-data-stage-outflow"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/operational-data-stage-outflow.png"
+  alt="The Stage-Outflow card of the Operational Data page of Thistlewood Dam Screening. The note above the table reads 'Enter the combined discharge from all project outlets. Do not include overtopping flows over the dam crest. Start at the lowest outlet's invert with zero outflow, and carry the curve up to the top of dam.' The table headed Stage (ft-NAVD88) and Outflow (cfs) lists the curve from 727.00 ft and 0.0 cfs, through 790.00 ft and 2,470.0 cfs, to 812.00 ft and 94,790.0 cfs. The chart plots stage against outflow, with reference lines labeled Top of dam, Normal pool and Spillway crest; the curve rises steeply to the normal pool, then flattens to about 133,000 cfs at El. 822."
+  caption="The Stage-Outflow relationship."
+  width="100%"
+/>
+
+<TableVertical
+  tableKey="dst-users-guide-table-screening-information-operational-data-outflow"
+  colWidths={['9ch', '14ch', '11ch', '55ch']}
+  alt="Columns of the Stage-Outflow table on the Operational Data page"
+  caption="Stage-Outflow columns"
+  headers={[[{ value: 'Field' }, { value: 'Units' }, { value: 'Required' }, { value: 'Description' }]]}
+  columns={[
+    ['Stage', 'Outflow'],
+    ['ft or m, on the screening datum', 'cfs or m³/s'],
+    ['Optional', 'Optional'],
+    [
+      'Reservoir stage. Each row must be higher than the row above it.',
+      'Total project outflow at that stage. Cannot be negative. Used by 1D reservoir routing in the Consequences module and by the Rating Curve tailwater method.',
+    ],
+  ]}
+/>
+
+## Tailwater
+
+The **Tailwater** card defines the tailwater relationship by one of two methods. The **Rating Curve** and **Direct HW/TW** buttons above the table
+select the method (<FigReference figKey="dst-users-guide-fig-operational-data-tailwater" />). Only one method is active at a time. DST keeps the
+entries of the other method, and they return when you switch back. If the selected method has no entries, no tailwater is assumed.
+
+<Figure
+  figKey="dst-users-guide-fig-operational-data-tailwater"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/operational-data-tailwater.png"
+  alt="The Tailwater card of the Operational Data page of Thistlewood Dam Screening with the Rating Curve method selected. The table headed Discharge (cfs) and Tailwater (ft-NAVD88) lists the rating curve from 0.0 cfs at 725.00 ft to 135,000.0 cfs at 750.00 ft. The chart shows the Derived HW/TW view, plotting a solid Headwater line and a dashed Tailwater curve against headwater elevation. The tailwater stays between about 729 and 733 ft up to a headwater of about 790 ft, then rises to about 750 ft at a headwater of 822 ft."
+  caption="The Tailwater relationship by the Rating Curve method, with the derived headwater-tailwater curve."
+  width="100%"
+/>
+
+- **Rating Curve** (the default) — tailwater elevation as a function of total project discharge. DST combines it with the Stage-Outflow curve to find
+  the tailwater for each headwater. The method therefore needs at least two valid points in the Stage-Outflow curve. Beyond the last point of the
+  rating curve, tailwater stays at the last entered value. The chart's view control shows either **Rating Curve**, the entered curve, or
+  **Derived HW/TW**, the headwater and tailwater curves DST derives from the two relationships.
+- **Direct HW/TW** — tailwater elevation entered directly as a function of headwater elevation. The chart plots a **Headwater** line, one to one with
+  the horizontal axis, and the **Tailwater** curve.
+
+<TableReference tableKey="dst-users-guide-table-screening-information-operational-data-tailwater" /> describes the columns of both tables.
+
+<TableVertical
+  tableKey="dst-users-guide-table-screening-information-operational-data-tailwater"
+  colWidths={['17ch', '14ch', '11ch', '47ch']}
+  alt="Columns of the tailwater tables on the Operational Data page"
+  caption="Tailwater columns"
+  headers={[[{ value: 'Field' }, { value: 'Units' }, { value: 'Required' }, { value: 'Description' }]]}
+  columns={[
+    ['Discharge (Rating Curve)', 'Tailwater (Rating Curve)', 'Headwater (Direct HW/TW)', 'Tailwater (Direct HW/TW)'],
+    ['cfs or m³/s', 'ft or m, on the screening datum', 'ft or m, on the screening datum', 'ft or m, on the screening datum'],
+    ['Optional', 'Optional', 'Optional', 'Optional'],
+    [
+      'Total project discharge. Zero or greater. No value may appear twice.',
+      'Tailwater elevation at that discharge. Must not decrease as discharge increases.',
+      'Headwater elevation. Each row must be higher than the row above it.',
+      'Tailwater elevation at that headwater.',
+    ],
+  ]}
+/>
+
+<VideoReference videoKey="dst-users-guide-video-operational-data-tailwater" /> shows the chart switched between **Derived HW/TW** and **Rating
+Curve**.
+
+<Video
+  videoKey="dst-users-guide-video-operational-data-tailwater"
+  src="/videos/web-applications/dst/users-guide/v1.0/operational-data-tailwater.mp4"
+  caption="Switching the Tailwater chart between its two views."
+  width={MEDIA_WIDTH}
+/>
+
+## How the Inundation Analysis Uses the Curves
+
+Every dam boundary condition of type **1D Reservoir**, on every loading level, uses the Stage-Storage and Stage-Outflow curves. The Reservoir tab of
+that boundary condition shows them under **Storage & outflow curves**, with a link to this page (see [Dam](./402-inundation-analysis.mdx#dam)). A
+change to a curve here applies to every 1D reservoir in the screening's analyses the next time they run.
+
+- **Stage-Storage** — used when the curve has at least two complete rows. Incomplete rows are skipped. Without the curve, each reservoir uses the
+  elevation-storage table saved when the reservoir was set up. A run stops if the storage is negative or decreases as the stage rises.
+- **Stage-Outflow** — used when the curve has at least two complete rows. The reservoir then releases water through the curve as well as over the dam
+  crest. Without the curve, the reservoir releases water only over the crest. A run stops if the first row has an outflow above zero. When the curve
+  stops below the top of dam, the run warns that the release is held at the last entered outflow above that stage.
+
+## Operational Data Summary
+
+The **Operational data summary** tray at the bottom of the page records the source of each relationship and holds the page's supporting documents
+(see [Summary Tray](./040-working-in-dst.mdx#summary-tray)). Its status counts the notes written, for example "1 note", or reads "No notes yet".
+
+- **Stage-Storage**, **Stage-Outflow** and **Tailwater** sections, each **Optional**, hold notes on the source of the relationship and anything a
+  reviewer should know. The Tailwater notes belong to the selected method, Rating Curve or Direct HW/TW. Notes save automatically (see
+  [Saving](./040-working-in-dst.mdx#saving)).
+- **Supporting documents** links files from the screening's Documents to this page (see
+  [Supporting Documents](./150-documents.mdx#supporting-documents)).
+
+## Operational Data Messages
+
+The page messages button reports the problems DST finds in the curves (see [Page Messages](./040-working-in-dst.mdx#page-messages)). The cell that
+causes an error is marked red. Most errors name the curve and the row. The first two examples in the table show patterns shared by the curves,
+with "Stage-Storage", "Stage-Outflow" or "Headwater/Tailwater" as the curve name.
+
+The required input appears while the Stage-Outflow card is selected and the Stage-Outflow curve has fewer than two valid points or has an error.
+When the Rating Curve method has entries but the Stage-Outflow curve cannot support it, the warning appears instead, whichever card is selected.
+
+<TableReference tableKey="dst-users-guide-table-screening-information-operational-data-messages" /> lists the messages.
+
+<TableVertical
+  tableKey="dst-users-guide-table-screening-information-operational-data-messages"
+  colFormat={['severity', 'message']}
+  colWidths={['16ch', '73ch']}
+  alt="Errors, warnings and required inputs reported on the Operational Data page"
+  caption="Operational Data page messages"
+  headers={[[{ value: 'Severity' }, { value: 'Message' }]]}
+  columns={[
+    ['Error', 'Error', 'Error', 'Error', 'Error', 'Required input', 'Warning'],
+    [
+      'Stage-Storage: Stage must be in increasing order. Stage at row 3 (1201.00) is not greater than the previous row (1205.00).',
+      'Stage-Outflow: invalid Outflow -10. Value cannot be negative.',
+      'Tailwater rating curve: discharge must be finite and non-negative.',
+      'Duplicate discharge value 500.00 cfs in the tailwater rating curve.',
+      'Tailwater elevation must not decrease as discharge increases (row 4).',
+      'Enter at least two valid points in the Stage-Outflow curve.',
+      'Enter at least two valid points in the Stage-Outflow curve to use the tailwater rating curve.',
+    ],
+  ]}
+/>
+
+No relationship is required for submission. The Operational Data page is Ready on the Submission Readiness page once it is verified.
+
+## Common Problems
+
+<CollectionList
+  anchorPrefix="problem"
+  defaultOpen="none"
+  items={[
+    {
+      title:
+        'An inundation analysis run stops with "The stage-storage curve on the Operational Data page lists the stage 1205 more than once. Each stage must appear once for the reservoir to use the curve."',
+      child: (
+        <>
+          <p>
+            The named stage is repeated in the Stage-Storage table. Correct the row on this page and run the analysis again. A repeated stage in the
+            Stage-Outflow curve stops the run the same way, with a message naming the Stage-Outflow curve.
+          </p>
+        </>
+      ),
+    },
+    {
+      title:
+        'An inundation analysis run stops with "The stage-storage curve on the Operational Data page has storage that is negative or decreases as stage rises. Correct it there to run."',
+      child: (
+        <>
+          <p>
+            A storage value in the Stage-Storage table is negative or lower than the storage at a lower stage. Correct the storage and run the analysis
+            again.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: 'An inundation analysis run stops because the Stage-Outflow curve "starts at stage … with an outflow of …"',
+      child: (
+        <>
+          <p>
+            The first row of the Stage-Outflow curve has an outflow above zero. Add a first row at the lowest outlet's invert with zero outflow and
+            run the analysis again.
+          </p>
+        </>
+      ),
+    },
+    {
+      title:
+        'An inundation analysis run stops with "The reservoir has no elevation-storage curve. Enter a stage-storage curve on the Operational Data page to run."',
+      child: (
+        <>
+          <p>
+            The Stage-Storage curve has fewer than two complete rows, and the reservoir has no elevation-storage table of its own. Enter the Stage-Storage
+            curve on this page.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: 'The derived tailwater chart reads "Complete the Stage-Outflow and tailwater rating curves to see the derived HW/TW curve."',
+      child: (
+        <>
+          <p>
+            The derived curve needs at least two valid points in both the Stage-Outflow curve and the rating curve. An error in either curve can also
+            prevent it. Complete or correct the curves.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: '"Operational Data was modified by another session. The latest data has been loaded — review your changes and try again."',
+      child: (
+        <>
+          <p>
+            The page was saved first in another session, by another user or in another browser tab. DST loads the latest curves. Check them and enter
+            the change again if you still want it (see{' '}
+            <Link to="/docs/web-applications/dst/users-guide/v1.0/working-in-dst#editing-conflicts">Editing Conflicts</Link>).
+          </p>
+        </>
+      ),
+    },
+    {
+      title: 'Verifying fails with "This record was modified by another user. Reload the page and try again."',
+      child: (
+        <>
+          <p>
+            The data changed after you opened the page. DST loads the latest data and leaves the page unverified. Check the curves and verify
+            again.
+          </p>
+        </>
+      ),
+    },
+  ]}
+/>

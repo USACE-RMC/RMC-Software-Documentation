@@ -1,0 +1,625 @@
+---
+title: 'Dam Information'
+---
+
+import CollectionList from '@site/src/components/CollectionList';
+import Figure from '@site/src/components/Figure';
+import FigReference from '@site/src/components/FigureReference';
+import NavContainer from '@site/src/components/NavContainer';
+import ProcessList from '@site/src/components/ProcessList';
+import TableReference from '@site/src/components/TableReference';
+import TableVertical from '@site/src/components/TableVertical';
+import Video from '@site/src/components/Video';
+import VideoReference from '@site/src/components/VideoReference';
+import { MEDIA_WIDTH } from './_media-width.js';
+
+<NavContainer link="/web-applications/dst" linkTitle="Dam Screening Tool" document="web-applications/dst/users-guide" />
+
+# Dam Information
+
+The Dam Information page records the features of the embankment, the materials of construction, the cross sections and the slopes of the
+abutments. The page is under **Response > Dam Information**. Failure Mode Screening uses the embankment features. Each failure mode page uses the
+materials, cross sections and abutment slopes that apply to it. The cross sections are drawn in the
+[Cross-Section Editors](./311-cross-section-editors.mdx).
+
+Inputs on this page save automatically (see [Saving](./040-working-in-dst.mdx#saving)). A cross-section drawing saves only when you select
+**Save** in its editor. The page is verified as
+a whole. Every change clears its verification, except a change to a reference image (see
+[Human Verification](./040-working-in-dst.mdx#human-verification)). When a change makes failure mode results out of date, DST clears those results
+and says so (see [Automatic Calculation](./040-working-in-dst.mdx#automatic-calculation)).
+
+:::note[Availability]
+The Facilitator, Team Members and administrators can edit the page while the screening's inputs are open for editing; everyone else sees it
+read-only.
+:::
+
+## Sections Shown for Each Dam Type
+
+The sections the page shows depend on the dam types selected on the [Dam Data](./102-dam-data.mdx) page, as
+
+<TableReference tableKey="dst-users-guide-table-dam-information-sections-by-dam-type" /> shows. A dam with several dam types shows the sections of
+each. The NID dam types Concrete and Other add no sections.
+
+<TableVertical
+  tableKey="dst-users-guide-table-dam-information-sections-by-dam-type"
+  widthMode="auto"
+  alt="The Dam Information sections shown for each group of dam types"
+  caption="Dam Information sections by dam type"
+  headers={[[{ value: 'Dam types on Dam Data' }, { value: 'Sections shown' }]]}
+  columns={[
+    ['Earth, Rockfill', 'Gravity, RCC', 'Arch, Buttress, Timber Crib, Masonry, Multi-Arch, Stone'],
+    [
+      'Embankment Features; Materials, with the embankment materials table; Cross Sections, with Embankment sections; Abutment Slopes.',
+      'Materials, with the concrete unit weight; Cross Sections, with Concrete sections.',
+      'Cross Sections, with Named sections.',
+    ],
+  ]}
+/>
+
+## Embankment Features
+
+**Embankment Features** identifies the features present in the embankment. Selecting a card marks the feature as present and shows its fields
+(<FigReference figKey="dst-users-guide-fig-dam-information-features" />). Selecting it again removes the feature. The information icon on most
+cards defines the feature. <TableReference tableKey="dst-users-guide-table-dam-information-feature-inputs" /> lists the cards and their fields.
+
+<Figure
+  figKey="dst-users-guide-fig-dam-information-features"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/dam-information-features.png"
+  alt="The five Embankment Features cards. Upstream Facing Element and Cutoff or Seepage Barrier Wall are not selected and show only their drawings. Core Trench is selected. Conduit through Embankment is selected, with Diaphragm Filter Around Conduit set to Yes and Base Elevation (ft-NAVD88) 732.00. Downstream Slope Protection is selected, with Cover set to Good Grass Cover."
+  caption="Embankment features, with a core trench, a conduit and downstream slope protection selected."
+  width="100%"
+/>
+
+<TableVertical
+  tableKey="dst-users-guide-table-dam-information-feature-inputs"
+  colWidths={['32ch', '10ch', '34ch', '1fr']}
+  alt="Embankment feature cards and their fields with units, whether each is required, and a description"
+  caption="Embankment feature inputs"
+  headers={[[{ value: 'Field' }, { value: 'Units' }, { value: 'Required' }, { value: 'Description' }]]}
+  columns={[
+    [
+      'Upstream Facing Element',
+      'Core Trench',
+      'Cutoff or Seepage Barrier Wall',
+      'Wall Type',
+      'Top Elevation, At crest',
+      'Conduit through Embankment',
+      'Base Elevation',
+      'Diaphragm Filter Around Conduit',
+      'Downstream Slope Protection',
+      'Cover',
+      'Riprap D<sub>50</sub>',
+    ],
+    ['—', '—', '—', '—', 'ft or m', '—', 'ft or m', '—', '—', '—', 'in'],
+    [
+      'Optional',
+      'Optional',
+      'Optional',
+      'Conditional: wall selected',
+      'Conditional: wall selected',
+      'Optional',
+      'Conditional: conduit selected',
+      'Conditional: conduit selected',
+      'Optional',
+      'Conditional: slope protection selected',
+      'Conditional: Cover is Riprap',
+    ],
+    [
+      'A membrane or layer on the upstream face, such as concrete facing, geomembrane or asphalt lining, that serves as the primary water barrier.',
+      'A core trench in the foundation.',
+      'A wall extending into the foundation to reduce underseepage.',
+      'Sheet Pile Wall, Modern Cutoff Wall, Non-Cementitious Walls, Soil-Cement-Bentonite (SCB) Wall, or Column Wall (Jet Grouting or Soil Mixing).',
+      'The top of the wall. At crest marks a wall that reaches the crest; the elevation box is then unavailable.',
+      'A pipe, culvert or other conduit through the embankment.',
+      'The base of the conduit.',
+      'No or Yes. Yes adds a Conduit Filter row to the Materials table. Removing the conduit sets it back to No.',
+      'Cover on the downstream face. Leave the card unselected when the face is unprotected.',
+      'Good Grass Cover, Average Grass Cover, Poor Grass Cover or Riprap. The information icon defines the grass cover classes.',
+      'The median riprap stone size. Greater than zero.',
+    ],
+  ]}
+/>
+
+## Materials
+
+**Materials** defines the materials of which the cross sections are built: the embankment materials table for an embankment dam, the concrete
+unit weight for a concrete dam, or both.
+
+### Embankment Materials
+
+The embankment materials table lists every material the embankment is built from, in two groups of rows
+(<FigReference figKey="dst-users-guide-fig-dam-information-materials" />). **Embankment** holds the main materials, **Material 01**,
+**Material 02** and so on. **Drains & filters** holds the drain and filter materials, **Drain/Filter 01** and so on, and the **Conduit Filter**
+row that DST adds when the conduit has a diaphragm filter. Each material's color swatch matches the color of the zones drawn in it in the cross
+sections. <TableReference tableKey="dst-users-guide-table-dam-information-material-inputs" /> lists the columns.
+
+<Figure
+  figKey="dst-users-guide-fig-dam-information-materials"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/dam-information-materials.png"
+  alt="The embankment materials table with the columns Group, Material, Description, Material Type, Gradation and Dispersive. Under Embankment, Material 01 Clay core is Lean Clay (CL), Material 02 Upstream shell is Clayey Gravel (GC), Material 03 Downstream shell is Clayey Sand (SC) and Material 04 Seepage berm fill is Silty Sand (SM), each with Gradation Yes and Dispersive No. Under Drains & filters, Conduit Filter (Conduit diaphragm filter) and Drain/Filter 01 (Chimney filter and blanket drain) are Sand (SP, SW) with Gradation Yes and Dispersive n/a. Each row has a gradation button beside Gradation, and every row except Conduit Filter has a trash button. Add material and Add drain or filter are below the table."
+  caption="The embankment materials table."
+  width="100%"
+/>
+
+<TableVertical
+  tableKey="dst-users-guide-table-dam-information-material-inputs"
+  colWidths={['18ch', '10ch', '32ch', '1fr']}
+  alt="Columns of the embankment materials table with units, whether each is required, and a description"
+  caption="Embankment material inputs"
+  headers={[[{ value: 'Field' }, { value: 'Units' }, { value: 'Required' }, { value: 'Description' }]]}
+  columns={[
+    ['Description', 'Material type', 'Gradation', 'Dispersive'],
+    ['—', '—', '—', '—'],
+    ['Optional', 'Required', 'Optional', 'Conditional: embankment materials'],
+    [
+      'A name for the material, such as "Zone I - Impervious". Shown with the label in messages and drop-downs.',
+      'For embankment materials: Silty Sand (SM), Silty Gravel (GM), Low Plasticity Silt (ML), Clayey Sand (SC), Clayey Gravel (GC), Silt and Clay (CL-ML), Lean Clay (CL), High Plasticity Silt (MH) or Fat Clay (CH). For drains and filters: Sand (SP, SW), Gravelly Sand (SP, SW), Sandy Gravel (GP, GW) or Gravel (GP, GW).',
+      'Yes or No: whether gradation test results are available. Available once a material type is chosen. Yes shows the Enter gradation button.',
+      'Yes or No: whether the material contains dispersive soils. The information icon explains how dispersivity is identified. Shows n/a for drains and filters.',
+    ],
+  ]}
+/>
+
+**Add material** and **Add drain or filter** add a row. A screening holds up to 20 materials. The trash button on a row deletes the material after
+a confirmation, and the deletion cannot be undone. The table always keeps at least one embankment material, and the Conduit Filter row cannot be
+deleted. A badge beside a row's label counts its errors.
+
+:::caution
+Deleting a material leaves every zone and seepage berm drawn in it without a material. Those zones read **Unassigned** in the editor until you
+assign another material and save (see [Zones read Unassigned after a material is
+deleted](#problem-zones-read-unassigned-after-a-material-is-deleted)).
+:::
+
+### Gradation
+
+To enter a gradation, set **Gradation** to **Yes** and select **Enter gradation**. The dialog, headed for example "Gradation — Material
+01 — Zone I - Impervious", holds two tables, **Coarse Band** and **Fine Band**, and a chart of both curves
+(<FigReference figKey="dst-users-guide-fig-dam-information-gradation" />). On a narrow screen, **Tables** and **Plot** switch between the tables
+and the chart. Each table has the columns:
+
+- **Sieve Size**: a standard sieve chosen from the list, or **Custom** or **Hydrometer** for a size entered by hand.
+- **D (mm)**: the particle size. DST fills it for a standard sieve; you enter it for Custom and Hydrometer.
+- **Coarse (%)** or **Fine (%)**: the percent passing, between 0 and 100.
+
+The tables work like the other tables in DST, including pasting rows from a spreadsheet (see [Tables](./040-working-in-dst.mdx#tables)). They save
+automatically. Each band holds up to 500 rows. The issue chip in the dialog's title lists the gradation's messages (see
+[Dam Information Messages](#dam-information-messages)).
+
+<Figure
+  figKey="dst-users-guide-fig-dam-information-gradation"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/dam-information-gradation.png"
+  alt="The gradation dialog titled 'Gradation — Material 01 — Clay core'. The Coarse Band and Fine Band tables, with the columns Sieve Size, D (mm) and Coarse (%) or Fine (%), list the sieves 1-in (25 mm) through No. 200 (0.075 mm) with D (mm) filled automatically, then three Hydrometer rows at 0.02, 0.005 and 0.002 mm entered by hand. The coarse band runs from 100 to 14 percent and the fine band from 100 to 28 percent. The chart plots Percent Finer by weight against Particle Size (mm) on a log scale, with one curve for each band."
+  caption="The gradation dialog."
+  width="100%"
+/>
+
+### Concrete Unit Weight
+
+The **Concrete unit weight (pcf)** card holds the unit weight of the concrete
+(<FigReference figKey="dst-users-guide-fig-dam-information-unit-weight" />). The default is a deterministic 145 pcf. **Distribution** chooses
+**Deterministic**, **Triangular**, **PERT**, **Uniform** or **Normal**, and the card shows the inputs of that distribution. A chart of the
+distribution appears once its parameters are valid.
+
+<Figure
+  figKey="dst-users-guide-fig-dam-information-unit-weight"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/dam-information-unit-weight.png"
+  alt="The Concrete Unit Weight (pcf) card with Distribution set to Triangular, Minimum 142, Most likely 147 and Maximum 152. Beside the inputs, a chart of the triangular distribution peaks at 147 between 142 and 152, with the note 'Hover to enlarge'."
+  caption="A triangular concrete unit weight."
+  width="60%"
+/>
+
+## Cross Sections
+
+**Cross Sections** lists the dam's cross sections as cards. The cards are grouped under **Embankment**, **Concrete** and **Named**, for the groups
+the dam types allow (<FigReference figKey="dst-users-guide-fig-dam-information-cross-sections" />). At least one cross section is required for failure
+mode evaluations.
+
+<Figure
+  figKey="dst-users-guide-fig-dam-information-cross-sections"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/dam-information-section-cards.png"
+  alt="The Cross Sections section. Under Embankment, the card Maximum Section, Sta 6+50, with the type ZONED and a menu button, shows a thumbnail of a zoned embankment with a 25 ft crest at El 812, an 85 ft height, a 492.5 ft base and a 125 ft seepage berm, followed by the Add Earth Section card. Under Concrete, the card Spillway Section, type CONCRETE OVERFLOW (GATED), with a menu button, shows a gated spillway section between El 777 and El 712, followed by the Add Concrete Section card."
+  caption="Cross section cards."
+  width="100%"
+/>
+
+### Adding a Cross Section
+
+Each group ends with an add card: **Add Earth Section**, **Add Concrete Section** or **Add Named Section**. Selecting it adds a section. A new
+embankment or concrete section opens in its editor (see [Opening an Editor](./311-cross-section-editors.mdx#opening-an-editor)). When the
+screening has more than one dam type that uses named sections, **Add Named Section** first asks "Which dam type does this section represent?".
+Select the dam type.
+
+### Section Cards
+
+Each card shows:
+
+- **Name.** The name or station range, or "Unnamed cross section". Selecting the name makes it editable, and <kbd>Esc</kbd> restores the previous
+  name. Every section needs a name.
+- **Issue badge.** A count of the section's errors (red) or warnings (amber). Selecting it lists them.
+- **Crest justification chip.** Appears when the section's drawn crest differs from the dam crest elevation on Dam Data. For a concrete overflow
+  section, the comparison is with the spillway crest. Selecting the chip shows the difference, for example "This crest (1250.80 ft-NAVD88) is 0.80 ft
+  above the Dam Data dam crest (1250.00).", and a box for the justification. The drawn crest elevation in the cross section will be the representative
+  crest elevation for all failure mode SRP calculations. While the screening's inputs are open for editing, a missing crest justification leaves Dam
+  Information Incomplete on the Submission Readiness page (see [Submission Readiness](./040-working-in-dst.mdx#submission-readiness)).
+- **Type.** For an embankment section, **Zoned** or **Homogeneous Earthfill** once every zone has a material, and **Earth Embankment** before then.
+  For a concrete section, **Concrete Overflow (Gated)**, **Concrete Overflow (Ungated)** or **Concrete Non-Overflow**. **Named** for a named
+  section.
+- **Drawing.** A thumbnail of the section. Selecting it opens the section's editor.
+
+A named section has no drawing. Its card shows the dam type it represents and a box, "Describe this section (optional)". A named section needs its
+dam type.
+
+### Copying and Deleting
+
+The menu on a card offers:
+
+- **Copy** adds a copy named after the section with " (Copy)" added, placed last in its group. It carries the section's drawing, description, crest
+  justification and reference image with its calibration.
+- **Copy at new base elevation**, for an embankment section with zones, copies the section cut off at a higher base (see
+  [Copying at a New Base Elevation](#copying-at-a-new-base-elevation)).
+- **Delete** deletes the section after a confirmation. The deletion cannot be undone. Failure mode locations that used the section lose their
+  results and need another cross section.
+
+:::tip
+To build several similar sections, draw one, copy it with **Copy** and edit each copy. A copy keeps the reference image and its calibration, so
+you can continue tracing without calibrating again.
+:::
+
+### Copying at a New Base Elevation
+
+**Copy at new base elevation** makes a shorter copy of an embankment section, with its base raised, for a station where the foundation stands
+higher. DST cuts every zone at the new base and keeps what lies above it. A drain or filter along the old base is raised with the base. The source
+section does not change, and the copy is placed immediately after it. The copy does not carry the source's reference image.
+
+<VideoReference videoKey="dst-users-guide-video-dam-information-copy-new-base" /> shows Maximum Section, Sta 6+50 copied at El. 745: the preview, the
+new height and base width, the notice about the seepage berm, and the copy's card after **Create**.
+
+<Video
+  videoKey="dst-users-guide-video-dam-information-copy-new-base"
+  src="/videos/web-applications/dst/users-guide/v1.0/dam-information-copy-new-base.mp4"
+  caption="Copying a section at a new base elevation."
+  width={MEDIA_WIDTH}
+/>
+
+<ProcessList
+  variant="steps"
+  items={[
+    {
+      title: (
+        <>
+          Select <strong>Copy at new base elevation</strong> from the card's menu and enter the <strong>New base elevation</strong>. The hint gives
+          the allowed range, for example "Above [x] and below [y] ft".
+        </>
+      ),
+      result: (
+        <>
+          DST builds the preview when you leave the box. The preview draws the copy over the original, with the new <strong>Height</strong> and{' '}
+          <strong>Base width</strong> and their former values.
+        </>
+      ),
+    },
+    {
+      title: (
+        <>
+          Check <strong>Review before creating</strong>, which lists each change DST made to the drawing, and edit the <strong>Name</strong> if
+          needed. It defaults to the section name followed by "@ El." and the elevation.
+        </>
+      ),
+    },
+    {
+      title: (
+        <>
+          Select <strong>Create</strong>, or <strong>Create and edit</strong> to open the copy's editor.
+        </>
+      ),
+    },
+  ]}
+/>
+
+**Review before creating** may list:
+
+- "The seepage berm was not carried over. Draw it again if it applies at this location."
+- ""[zone]" is entirely below the new base and was removed."
+- "Only a sliver of "[zone]" was left above the new base, so it was merged into the zone next to it."
+- "Only a sliver of "[zone]" is left above the new base. Check whether to keep it." The sliver is kept.
+- ""[zone]" was cut into [n] separate pieces." Each piece becomes its own zone, "[zone] (1)", "[zone] (2)" and so on, with the zone's material.
+- "A small piece of "[zone]" was cut off from the rest of the section by the new base and was removed."
+- "Part of [drain] along the base was trimmed where it meets the outside of the new section (about [n]% of it). Check its ends."
+- "[drain] could not be moved up with the new base, so it was cut off there instead. Check its lower part."
+- "[drain] sits on an uneven or broken stretch of the base, so it was cut off at the new base instead of moved up. Check its lower part."
+
+The notices do not prevent creating the copy, and you can correct the copy in its editor afterward. The preview zooms and pans like the
+embankment generator's preview (see [Generating a Simple Embankment](./311-cross-section-editors.mdx#generating-a-simple-embankment)).
+
+### Reference Images
+
+An embankment or concrete section can hold a reference image: a drawing or screenshot of the section placed under the editor's canvas for tracing.
+The image saves automatically when it is added, changed or removed, without waiting for the editor's **Save**. These changes do not clear the page's
+verification. Add and calibrate images in the editors (see [Reference Images](./311-cross-section-editors.mdx#reference-images)).
+
+## Abutment Slopes
+
+**Abutment Slopes** records the slopes of the left and right abutments, looking downstream
+(<FigReference figKey="dst-users-guide-fig-dam-information-abutment-slopes" />). The diagram "Profile view of the dam, looking downstream" labels
+each input and draws each bench entered. It illustrates the inputs only and is not drawn to the dam's shape or scale. Errors and warnings about the
+slopes also appear in a note at the top of the section.
+
+<Figure
+  figKey="dst-users-guide-fig-dam-information-abutment-slopes"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/dam-information-abutment-slopes.png"
+  alt="The Abutment Slopes section. Under Left abutment, Top slope θLT (deg) is 33.7 on a slider from 5° to 90°, and one bench has 'Slope below Bench 1, θL1 (deg)' of 21.8, with Add bench and a delete button. The diagram 'Profile view of the dam, looking downstream' labels θLT, θRT, bench 1 and θL1. Under Right abutment, Top slope θRT (deg) is 26.6, and Benches reads No benches."
+  caption="The Abutment Slopes section."
+  width="100%"
+/>
+
+<TableReference tableKey="dst-users-guide-table-dam-information-abutment-inputs" /> lists the inputs of each side.
+
+<TableVertical
+  tableKey="dst-users-guide-table-dam-information-abutment-inputs"
+  colWidths={['22ch', '7ch', '13ch', '47ch']}
+  alt="Abutment slope inputs with units, whether each is required, and a description"
+  caption="Abutment slope inputs"
+  headers={[[{ value: 'Field' }, { value: 'Units' }, { value: 'Required' }, { value: 'Description' }]]}
+  columns={[
+    ['Top slope, θ<sub>LT</sub> and θ<sub>RT</sub>', 'Benches', 'Slope below Bench n, θ<sub>L1</sub> and so on'],
+    ['deg', '—', 'deg'],
+    ['Required', 'Optional', 'Conditional: for each bench'],
+    [
+      'The slope of the abutment immediately below the crest, or above the highest bench, in degrees from horizontal. Greater than 0 and no more than 90. Set it with the slider or type it in the box.',
+      'Up to five per side, numbered from the top down. Add bench adds a bench, and the trash button deletes one.',
+      'The slope from that bench down to the next bench or the valley floor. Greater than 0 and no more than 90.',
+    ],
+  ]}
+/>
+
+The information icons on the fields describe how PFM-02 uses the slopes.
+
+### PFM-02 Locations
+
+The abutment slopes also decide where PFM-02 is evaluated. When the slopes or benches change, DST updates the PFM-02 locations to match (see
+[Locations](./352-pfm-02.mdx#locations)):
+
+- **Abutments.** An abutment whose top slope is between 15° and 65° is a location, **Left Abutment** or **Right Abutment**.
+- **Benches.** Every bench is a location, for example **Left Abutment Bench 1**, whatever the top slope.
+- **Cutoff walls.** When the cutoff or seepage barrier wall is marked **At crest** and Failure Mode Screening question 7a says it ties into an
+  abutment, DST hides that abutment's locations. They return, with their inputs, if question 7a is revised and the wall does not tie into the abutment.
+
+DST adds new locations only while PFM-02 is selected for evaluation. When no abutment or bench yields a location, PFM-02 keeps a single location,
+**Location 1**, that the team describes itself.
+
+:::caution
+Moving a top slope outside 15° to 65° deletes that abutment's PFM-02 location with its inputs and results. Deleting a bench deletes the location of
+that side's last bench. The benches below move up a number and take over the locations and inputs of their new numbers.
+:::
+
+## Dam Information Messages
+
+The page messages button lists the page's required inputs, errors and warnings (see [Page Messages](./040-working-in-dst.mdx#page-messages)). A
+message about a cross section starts with the section's name, and the section's card and editor list it too. The messages about the drawings are
+listed under [Embankment Editor Messages](./311-cross-section-editors.mdx#embankment-editor-messages) and
+[Concrete Editor Messages](./311-cross-section-editors.mdx#concrete-editor-messages).
+
+<TableReference tableKey="dst-users-guide-table-dam-information-messages" /> lists the other messages by page section, with required inputs first,
+then errors, then warnings.
+
+<TableVertical
+  tableKey="dst-users-guide-table-dam-information-messages"
+  colFormat={[null, 'severity', 'message']}
+  colWidths={['16ch', '16ch', '62ch']}
+  alt="Required inputs, errors and warnings reported on the Dam Information page, grouped by page section"
+  caption="Dam Information page messages"
+  headers={[[{ value: 'Section' }, { value: 'Severity' }, { value: 'Message' }]]}
+  columns={[
+    [
+      { value: 'Embankment Features', rowSpan: 7 },
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      { value: 'Embankment Materials', rowSpan: 3 },
+      '',
+      '',
+      { value: 'Gradation', rowSpan: 5 },
+      '',
+      '',
+      '',
+      '',
+      { value: 'Concrete Unit Weight', rowSpan: 7 },
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      { value: 'Cross Sections', rowSpan: 4 },
+      '',
+      '',
+      '',
+      { value: 'Abutment Slopes', rowSpan: 4 },
+      '',
+      '',
+      '',
+    ],
+    [
+      'Required input',
+      'Required input',
+      'Required input',
+      'Required input',
+      'Required input',
+      'Error',
+      'Error',
+      'Required input',
+      'Required input',
+      'Required input',
+      'Error',
+      'Error',
+      'Warning',
+      'Warning',
+      'Warning',
+      'Required input',
+      'Required input',
+      'Required input',
+      'Required input',
+      'Error',
+      'Error',
+      'Error',
+      'Required input',
+      'Required input',
+      'Required input',
+      'Warning',
+      'Required input',
+      'Required input',
+      'Error',
+      'Error',
+    ],
+    [
+      'Provide the top elevation of the cutoff or seepage barrier wall, or mark it At crest.',
+      'Select the type of the cutoff or seepage barrier wall.',
+      'Provide the base elevation of the conduit through the embankment.',
+      'Select the downstream slope protection cover.',
+      'Provide the riprap D50 for downstream slope protection.',
+      'Select a listed downstream slope protection cover.',
+      'Downstream slope protection: riprap D50 must be greater than zero.',
+      'Add at least one embankment material.',
+      'Select the material type for [material].',
+      'Indicate whether [material] contains dispersive soils.',
+      '[material] ([coarse or fine] gradation): particle size at row [n] must be greater than zero.',
+      '[material] ([coarse or fine] gradation): percent passing at row [n] must be between 0 and 100.',
+      '[material]: gradation is marked available but no gradation rows have been entered.',
+      '[material] ([coarse or fine] gradation): particle sizes are not in decreasing order — check the curve.',
+      '[material] ([coarse or fine] gradation): percent passing increases as particle size decreases — check the curve.',
+      'Enter the concrete unit weight.',
+      'Enter the minimum, most likely, and maximum concrete unit weight.',
+      'Enter the minimum and maximum concrete unit weight.',
+      'Enter the mean and standard deviation of the concrete unit weight.',
+      'Concrete unit weight: the most likely value must fall between the minimum and maximum.',
+      'Concrete unit weight: the minimum must be less than the maximum.',
+      'Concrete unit weight: the standard deviation must be greater than zero.',
+      'Add at least one cross section.',
+      'Provide a name or station range for the cross section.',
+      'Select the dam type this section represents.',
+      'More than one cross section is named "[name]" — rename one so failure modes can tell them apart.',
+      'Provide the [left or right] abutment top slope.',
+      'Provide the slope below Bench [n] on the [left or right] abutment.',
+      'The [left or right] abutment top slope must be greater than 0 and no more than 90 degrees.',
+      'The slope below Bench [n] on the [left or right] abutment must be greater than 0 and no more than 90 degrees.',
+    ],
+  ]}
+/>
+
+The Dam Information page is Ready on the Submission Readiness page when it has no required inputs or errors, every crest justification is written
+and the page is verified. Warnings do not block submission.
+
+## Common Problems
+
+<CollectionList
+  anchorPrefix="problem"
+  defaultOpen="none"
+  items={[
+    {
+      title: 'The page shows only "No dam type selected"',
+      child: (
+        <>
+          <p>No dam type that adds sections is selected on Dam Data. Select the dam type there, for example Earth or Gravity.</p>
+        </>
+      ),
+    },
+    {
+      title: '"Some dam information is hidden"',
+      child: (
+        <>
+          <p>Data exists for a dam type that is no longer selected on Dam Data. The data is kept. Select that dam type again to show it.</p>
+        </>
+      ),
+    },
+    {
+      title: 'Add material is unavailable',
+      child: (
+        <>
+          <p>
+            The screening already has 20 materials, the most it can hold, and the button's tooltip reads "Material limit reached. Delete a material to
+            add another." Delete a material first.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: 'Zones read Unassigned after a material is deleted',
+      child: (
+        <>
+          <p>
+            The section reports "Assign a material to this zone." or "Assign a material to the seepage berm.", and its type reads{' '}
+            <strong>Earth Embankment</strong>. Open the editor, assign another material to each zone and select <strong>Save</strong>.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: '"More than one cross section is named "[name]" — rename one so failure modes can tell them apart."',
+      child: (
+        <>
+          <p>Two sections share a name. Rename one.</p>
+        </>
+      ),
+    },
+    {
+      title: '"[n] crests need justification"',
+      child: (
+        <>
+          <p>
+            A section's drawn crest differs from the Dam Data crest. Either correct the drawing or select the crest justification chip on each card
+            and write the reason.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: '"A screening can hold at most 100 cross sections."',
+      child: (
+        <>
+          <p>A new section or copy is refused at the limit. Delete a section first.</p>
+        </>
+      ),
+    },
+    {
+      title: 'Copy at new base elevation is refused',
+      child: (
+        <>
+          <p>
+            The reason appears under <strong>New base elevation</strong>:
+          </p>
+          <ul>
+            <li>"Draw this cross section before copying it at a new base elevation." The section has no zones.</li>
+            <li>"Assign a material to every zone before copying this cross section at a new base elevation."</li>
+            <li>"Fix this cross section so its zones form one closed shape before copying it at a new base elevation."</li>
+            <li>"Enter a base elevation above [x] and below [y]." The elevation is outside the allowed range.</li>
+            <li>"This cross section can't be copied at El. [x]: "[zone]" would surround another zone." Try another elevation.</li>
+            <li>"This cross section could not be cut cleanly at El. [x]. Copy it and edit the copy instead."</li>
+            <li>"The copy would need more than 200 points or 20 zones. Copy the section and edit it instead."</li>
+          </ul>
+        </>
+      ),
+    },
+    {
+      title: '"A gradation table can hold at most 500 rows."',
+      child: (
+        <>
+          <p>A gradation band with more rows is not saved. Shorten the table.</p>
+        </>
+      ),
+    },
+    {
+      title: 'A PFM-02 location disappeared',
+      child: (
+        <>
+          <p>
+            The abutment's top slope is outside 15° to 65°, a bench was deleted, or a cutoff wall at the crest ties into that abutment. Review the
+            slopes and benches, and Failure Mode Screening question 7a.
+          </p>
+        </>
+      ),
+    },
+  ]}
+/>

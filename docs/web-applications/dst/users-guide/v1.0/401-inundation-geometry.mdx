@@ -1,0 +1,652 @@
+---
+title: 'Inundation Geometry'
+---
+
+import CollectionList from '@site/src/components/CollectionList';
+import Figure from '@site/src/components/Figure';
+import FigReference from '@site/src/components/FigureReference';
+import Link from '@docusaurus/Link';
+import NavContainer from '@site/src/components/NavContainer';
+import ProcessList from '@site/src/components/ProcessList';
+import TableReference from '@site/src/components/TableReference';
+import TableVertical from '@site/src/components/TableVertical';
+import Video from '@site/src/components/Video';
+import VideoReference from '@site/src/components/VideoReference';
+import { MEDIA_WIDTH } from './_media-width.js';
+import AnnotatedFigure from '@site/src/components/AnnotatedFigure';
+import inundationGeometryPageCallouts from '@site/static/figures/web-applications/dst/users-guide/v1.0/figures/inundation-geometry-page.callouts.json';
+
+<NavContainer link="/web-applications/dst" linkTitle="Dam Screening Tool" document="web-applications/dst/users-guide" />
+
+# Inundation Geometry
+
+The flood simulations of the Inundation Analysis page run on the hydraulic model defined on the Inundation Geometry page (**Consequences >
+Inundation Geometry**). The model consists of the area it covers, the dam, the rivers and other lines that shape the mesh, the terrain and land
+cover, and the computational mesh built from them.
+
+<FigReference figKey="dst-users-guide-fig-inundation-geometry-page" /> shows the page with the dam centerline selected, and
+<TableReference tableKey="dst-users-guide-table-consequences-inundation-geometry-regions" /> describes each numbered region.
+
+<AnnotatedFigure
+  figKey="dst-users-guide-fig-inundation-geometry-page"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/inundation-geometry-page.png"
+  alt="The Inundation Geometry page with the dam centerline Thistlewood Dam selected. The Model Geometry tree reads 10,367 cells and lists the dam, the model area, one river centerline, one terrain and one land cover. The map shows the computational mesh at the dam. The Dam Centerline Properties panel shows Top of Dam Elevation 812.0 tagged Manual with its justification, and the Mesh near the dam summary reports 98% rectangular cells and the square cell rows Built."
+  caption="The Inundation Geometry page with the dam centerline selected."
+  width="100%"
+  tableKey="dst-users-guide-table-consequences-inundation-geometry-regions"
+  tableCaption="Inundation Geometry page regions"
+  tableAlt="Description of each numbered region of the Inundation Geometry page"
+  positions={inundationGeometryPageCallouts}
+  callouts={[
+    {
+      n: 1,
+      region: 'Add buttons',
+      text: 'Add a feature of each type, or replace the model area, dam centerline, terrain or land cover. Mesh computes the mesh.',
+    },
+    { n: 2, region: 'Search', text: 'Filters the tree by feature name.' },
+    { n: 3, region: 'Tree', text: 'The mesh status and cell count, then the features by type. Selecting a feature selects it on the map.' },
+    { n: 4, region: 'Map toolbar', text: 'The map tools (see The map).' },
+    { n: 5, region: 'Properties panel', text: "The selected feature's fields and summaries." },
+    { n: 6, region: 'Status strip', text: 'The pointer position and a hint for the current tool or selection.' },
+  ]}
+/>
+
+:::note[Availability]
+
+The add buttons and the mesh button appear only to users who can edit the screening's inputs (see [Consequences](./400-consequences.mdx)).
+Everyone else can view the model, select its features and download them, but cannot change them.
+
+:::
+
+## The Model Configuration Panel
+
+The **Model Configuration** panel holds the add buttons, a **Search features…** box and a tree of the model's features. The panel opens
+collapsed, showing only the add buttons as icons (<FigReference figKey="dst-users-guide-fig-inundation-geometry-config-collapsed" />). Selecting
+**Model Configuration** expands it.
+
+<Figure
+  figKey="dst-users-guide-fig-inundation-geometry-config-collapsed"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/inundation-geometry-config-collapsed.png"
+  alt="The collapsed Model Configuration panel: a header with an expand arrow and the title Model Configuration, above a row of nine icon buttons for the dam, model area, river, coastline, breakline, refinement region, terrain, land cover and mesh."
+  caption="The Model Configuration panel, collapsed."
+  width="36%"
+/>
+
+Resting the pointer on an add button describes the feature it adds. A screening has one model area, one dam centerline, one terrain and one land
+cover. Once one exists, its button replaces it, and its description reads, for example, "Replace the terrain". A warning icon in the tree marks a
+feature whose settings are incomplete or invalid. Resting the pointer on the icon gives the reason. Selecting a feature opens its properties panel,
+such as **Model Area Properties**.
+
+## Building the Model
+
+The steps below build a model that is ready to simulate:
+
+<ProcessList
+  variant="steps"
+  items={[
+    { title: <>Add the <strong>Model Area</strong>, the polygon the mesh covers (see <a href="#model-area">Model Area</a>).</> },
+    { title: <>Add the <strong>Dam</strong> centerline along the dam crest (see <a href="#dam-centerline">Dam Centerline</a>).</> },
+    {
+      title: (
+        <>
+          Optionally, add <strong>River</strong> centerlines, <strong>Coastline</strong>s, <strong>Breakline</strong>s and{' '}
+          <strong>Refinement</strong> regions to shape the mesh.
+        </>
+      ),
+    },
+    { title: <>Add the <strong>Terrain</strong> and the <strong>Land Cover</strong>, and wait for each to finish processing.</> },
+    { title: <>Select <strong>Mesh</strong> and review any mesh warnings (see <a href="#computational-mesh">Computational Mesh</a>).</> },
+  ]}
+/>
+
+The Inundation Analysis page does not run a simulation until the model has a drawn model area, a computed mesh, a terrain that covers the model area
+and a land cover (see [Common Problems](#common-problems)).
+
+## The Map
+
+The Inundation Geometry, Inundation Analysis, Consequence Data and Results Map pages share the same map and map toolbar
+(<FigReference figKey="dst-users-guide-fig-inundation-geometry-map-toolbar" />). The toolbar buttons are:
+
+- **Layers**, which opens the legend.
+- **Map style**, which changes the base map and the elevation scale of the terrain.
+- **Identify features** and **Measure distance**.
+- **Reset bearing to north**, **Zoom in**, **Zoom out** and **Zoom to all layers**.
+
+<Figure
+  figKey="dst-users-guide-fig-inundation-geometry-map-toolbar"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/inundation-geometry-map-toolbar.png"
+  alt="The map toolbar: a layers button, a map style button, a magnifying glass for Identify features and a ruler for Measure distance, then a divider, a red compass needle for Reset bearing to north, plus and minus for zooming, and a frame for Zoom to all layers."
+  caption="The map toolbar."
+  width="38%"
+/>
+
+When an editable feature is selected, the toolbar adds **Edit selected feature**. During an edit, it shows **Save edits** and **Cancel edits**
+instead (see [Editing, Saving and Downloading Geometry](#editing-saving-and-downloading-geometry)). The status strip gives
+the pointer's longitude, latitude and zoom, and a hint for the current tool or selection, such as "Click a feature to select".
+
+The legend turns the layers on and off in the groups **Inundation Geometry**, **Consequence Data**, **Inundation Results** and **Reference
+Layers** (<FigReference figKey="dst-users-guide-fig-inundation-geometry-legend" />). The reference layers are the USGS rivers and lakes and the
+levees of the National Levee Database. Each page remembers which layers are on until you reload the browser page. Below zoom 13, the map shows
+only a sample of the structures. Zooming in shows every structure.
+
+<Figure
+  figKey="dst-users-guide-fig-inundation-geometry-legend"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/inundation-geometry-legend.png"
+  alt="The legend open below the selected Layers button. The Inundation Geometry group lists the model area Platte River below Thistlewood Dam, the dam Thistlewood Dam, the Computational Mesh and the terrain USGS 10 m, Platte River valley with an elevation color ramp from 612 to 1079 ft, each with an eye icon. The land cover NLCD, Platte River valley is hidden. Below are the Rivers subgroup and the Reference Layers, Consequence Data and Inundation Results groups, the last two hidden."
+  caption="The map legend on the Inundation Geometry page."
+  width="41%"
+/>
+
+### Identifying Features
+
+With **Identify features** on, selecting a point on the map lists every feature under it, grouped by type
+(<FigReference figKey="dst-users-guide-fig-inundation-geometry-identify" />). Selecting a structure's row opens its attributes. Selecting any other
+row selects that feature. Resting the pointer on a row highlights its feature on the map, which tells overlapping features apart. Below zoom 13,
+the list holds only the sampled structures and says so. While **Identify features** is on, a card beside the pointer also reads the ground
+elevation when the terrain layer is on, and the values of any inundation results that are shown (see
+[Reading Values at the Pointer](./402-inundation-analysis.mdx#reading-values-at-the-pointer)).
+
+<Figure
+  figKey="dst-users-guide-fig-inundation-geometry-identify"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/inundation-geometry-identify.png"
+  alt="An identify list on the map with two groups: River Centerline (1) with the row Platte River, and Model Area (1) with the row Platte River below Thistlewood Dam. Beside the pointer, a reading shows the terrain USGS 10 m, Platte River valley and its ground elevation, about 680.1 ft."
+  caption="The features under a point on the map, with the ground elevation."
+  width="51%"
+/>
+
+### Structure Symbology
+
+The structure layer's style editor sets how the structures are drawn on every map page of the module. **Edit style** on the structure
+inventory's row in the legend opens it (<FigReference figKey="dst-users-guide-fig-inundation-geometry-structure-style" />). **Color by** chooses
+what colors them: **Damage category**, **Occupancy class**, **Building type**, **Foundation type**, **Foundation height**, **Stories**, **Structure
+value**, **Total value**, **Day population**, **Night population**, **LifeSim data checks** or **Single color**. The legend lists the classes with
+the number of structures in each.
+
+- From zoom 13, **Damage category** draws each category as its own shape: a house for Residential, a square for Commercial, a triangle for
+  Industrial and a diamond for Public.
+- **LifeSim data checks** colors each structure by its most serious problem: **Outside the Emergency Response area**, **Missing population**,
+  **Missing building data**, **Missing values** or **Unusual population**, or **No problems found** (see
+  [Structure Inventory](./403-consequence-data.mdx#structure-inventory)).
+
+The style editor also sets the opacity, outline and symbol size. The choices apply on every map page of the module until you reload the browser
+page.
+
+<Figure
+  figKey="dst-users-guide-fig-inundation-geometry-structure-style"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/inundation-geometry-structure-style.png"
+  alt="The map legend on the Consequence Data page with the style editor open below the structure inventory NSI, Platte River valley, whose Edit style button is selected. The editor shows Color by set to Damage category, Opacity 90%, a Stroke color swatch, Str. Width 1px, Size 5px and a Reset button. Below it the legend lists Residential 60 (a green house), Commercial 86 (a purple square) and Public 6 (a green diamond)."
+  caption="The style editor of the structure layer."
+  width="37%"
+/>
+
+## Adding a Line or Area
+
+You add the model area, dam centerline, river centerlines, coastlines, breaklines and refinement regions through a dialog titled with the
+feature's name (<FigReference figKey="dst-users-guide-fig-inundation-geometry-add-breakline" />):
+
+<ProcessList
+  variant="steps"
+  items={[
+    { title: <>Select the feature's add button and enter its fields (listed in the sections below).</> },
+    {
+      title: (
+        <>
+          Optionally, select <strong>Import Geometry from File</strong> to read the outline from a GeoJSON (.geojson, .json) or KML (.kml)
+          file. You can instead select a river with <strong>Pick a River on the Map</strong>, and a breakline with{' '}
+          <strong>Pick a Levee on the Map</strong> or <strong>Pick a Road on the Map</strong>.
+        </>
+      ),
+    },
+    {
+      title: (
+        <>
+          Select <strong>Create</strong> (or <strong>Replace</strong>).
+        </>
+      ),
+      result: <>When no geometry was given, DST creates the feature and starts drawing it on the map.</>,
+    },
+  ]}
+/>
+
+<Figure
+  figKey="dst-users-guide-fig-inundation-geometry-add-breakline"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/inundation-geometry-add-breakline.png"
+  alt="The Breakline dialog with a required Name box and a Cell Size near Breakline (ft) box reading No refinement, then the buttons Import Geometry from File, Pick a Levee on the Map and Pick a Road on the Map. Notes below say a file must be GeoJSON or KML with LineString geometry, that a picked levee comes from the USACE National Levee Database and that a picked road comes from OpenStreetMap. Cancel and Create are at the bottom."
+  caption="The dialog for adding a breakline."
+  width="63%"
+/>
+
+<VideoReference videoKey="dst-users-guide-video-inundation-geometry-import-river" /> shows a river centerline imported from a GeoJSON file.
+
+<Video
+  videoKey="dst-users-guide-video-inundation-geometry-import-river"
+  src="/videos/web-applications/dst/users-guide/v1.0/inundation-geometry-import-river.mp4"
+  caption="Importing a river centerline from a GeoJSON file."
+  width={MEDIA_WIDTH}
+/>
+
+:::note[Requires]
+
+A model area, before you can pick a line from the map.
+
+:::
+
+A river picked from the map comes from USGS NHDPlus V2, a levee from the USACE National Levee Database and a road from OpenStreetMap. Only the
+stretch inside the model area is kept. Before the line is added, a preview shows its length and any notes, such as "It was trimmed at the dam: only
+the stretch downstream of the dam is kept." The preview offers **Pick Again** and **Use This River**, **Use This Levee** or **Use This Road**. With
+the reference layers on, selecting a river or levee on the map also offers **Import as River Centerline** or **Import as Breakline**.
+<VideoReference videoKey="dst-users-guide-video-inundation-geometry-pick-river" /> shows a river picked from the map, and
+<VideoReference videoKey="dst-users-guide-video-inundation-geometry-pick-road" /> shows a road picked as a breakline.
+
+<Video
+  videoKey="dst-users-guide-video-inundation-geometry-pick-river"
+  src="/videos/web-applications/dst/users-guide/v1.0/inundation-geometry-pick-river.mp4"
+  caption="Picking a river on the map as a river centerline."
+  width={MEDIA_WIDTH}
+/>
+
+<Video
+  videoKey="dst-users-guide-video-inundation-geometry-pick-road"
+  src="/videos/web-applications/dst/users-guide/v1.0/inundation-geometry-pick-road.mp4"
+  caption="Picking a road on the map as a breakline."
+  width={MEDIA_WIDTH}
+/>
+
+## Model Area
+
+The model area is the polygon the mesh covers (<FigReference figKey="dst-users-guide-fig-inundation-geometry-model-area-panel" />).
+<TableReference tableKey="dst-users-guide-table-consequences-model-area" /> lists its fields.
+<VideoReference videoKey="dst-users-guide-video-inundation-geometry-model-area" /> shows a model area added and drawn on the map.
+
+<Figure
+  figKey="dst-users-guide-fig-inundation-geometry-model-area-panel"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/inundation-geometry-model-area-panel.png"
+  alt="The Model Area Properties panel with download and delete buttons in its header. Name reads Platte River below Thistlewood Dam and Cell Size (ft) reads 300.0. The Area Summary lists Area 7.27 square miles, Est. Cells 4,506 and Rec. Cell Size 380 ft. An Edit Geometry button is at the bottom."
+  caption="The properties of the model area."
+  width="45%"
+/>
+
+<Video
+  videoKey="dst-users-guide-video-inundation-geometry-model-area"
+  src="/videos/web-applications/dst/users-guide/v1.0/inundation-geometry-model-area.mp4"
+  caption="Adding the model area and drawing its outline."
+  width={MEDIA_WIDTH}
+/>
+
+<TableVertical
+  tableKey="dst-users-guide-table-consequences-model-area"
+  colWidths={['14ch', '8ch', '11ch', '56ch']}
+  alt="Model area fields"
+  caption="Model area fields"
+  headers={[[{ value: 'Field' }, { value: 'Units' }, { value: 'Required' }, { value: 'Description' }]]}
+  columns={[
+    ['Name', 'Cell Size', 'Area summary'],
+    ['—', 'ft or m', '—'],
+    ['Required', 'Required', 'Read-only'],
+    [
+      'A descriptive name for the model area.',
+      'The cell size of the computational mesh. Smaller cells are more accurate but take longer to compute.',
+      'The Area, the estimated number of cells (Est. Cells) and a recommended cell size (Rec. Cell Size) scaled from the area.',
+    ],
+  ]}
+/>
+
+## Dam Centerline
+
+The dam centerline is the line along the crest of the dam where the breach or dam hydrograph enters the mesh. The page figure shows its properties
+(<FigReference figKey="dst-users-guide-fig-inundation-geometry-page" />), and
+<TableReference tableKey="dst-users-guide-table-consequences-dam-centerline" /> lists its fields.
+<VideoReference videoKey="dst-users-guide-video-inundation-geometry-dam-centerline" /> shows a dam centerline drawn along the crest.
+
+<Video
+  videoKey="dst-users-guide-video-inundation-geometry-dam-centerline"
+  src="/videos/web-applications/dst/users-guide/v1.0/inundation-geometry-dam-centerline.mp4"
+  caption="Adding the dam centerline and drawing it along the dam crest."
+  width={MEDIA_WIDTH}
+/>
+
+<TableVertical
+  tableKey="dst-users-guide-table-consequences-dam-centerline"
+  colWidths={['21ch', '11ch', '15ch', '42ch']}
+  alt="Dam centerline fields"
+  caption="Dam centerline fields"
+  headers={[[{ value: 'Field' }, { value: 'Units' }, { value: 'Required' }, { value: 'Description' }]]}
+  columns={[
+    [
+      'Name',
+      'Top of Dam Elevation',
+      'Top of dam justification',
+      'Cell Size near Dam',
+      'Cells Away from Dam',
+      'Centerline summary',
+      'Mesh near the dam',
+    ],
+    ['—', 'ft or m, screening datum', '—', 'ft or m', '—', '—', '—'],
+    ['Required', 'Required', 'Conditional: when the top of dam is entered here', 'Optional', 'Optional', 'Read-only', 'Read-only'],
+    [
+      'A descriptive name for the dam centerline.',
+      'Follows the dam crest elevation on the Dam Data page (tagged Auto) until a different value is entered (tagged Manual). The reset button returns it to Dam Data.',
+      'Explains why the top of dam differs from the Dam Data dam crest. A Manual value without it leaves the page Incomplete on Submission Readiness.',
+      'The side of the square cells built along the dam. Blank applies no refinement near the dam, and the square cells take the model area cell size.',
+      'How many rows of square cells the mesh builds out from the dam. The breach flow enters the model through these cells.',
+      'Length, estimated square cells and vertices.',
+      'After a mesh is computed: the share of rectangular cells, the smallest cell, the 95th percentile face angle and whether the square cell rows were built.',
+    ],
+  ]}
+/>
+
+## River Centerlines
+
+A river centerline is meshed as one row of rectangular cells along the river. A river that enters the model area from outside can take an inflow on
+the Inundation Analysis page. <FigReference figKey="dst-users-guide-fig-inundation-geometry-editing" /> shows a river centerline's properties, and
+<TableReference tableKey="dst-users-guide-table-consequences-river" /> lists its fields.
+
+<TableVertical
+  tableKey="dst-users-guide-table-consequences-river"
+  colWidths={['19ch', '7ch', '11ch', '52ch']}
+  alt="River centerline fields"
+  caption="River centerline fields"
+  headers={[[{ value: 'Field' }, { value: 'Units' }, { value: 'Required' }, { value: 'Description' }]]}
+  columns={[
+    ['Name', 'Bankfull Width', "Manning's n", 'River Cell Size', 'Centerline summary'],
+    ['—', 'ft or m', '—', 'ft or m', '—'],
+    ['Required', 'Required', 'Required', 'Optional', 'Read-only'],
+    [
+      'A descriptive name for the river centerline.',
+      'The width of the river at its bankfull stage.',
+      'The roughness of the river channel.',
+      'The cell length along the river. Blank uses three times the bankfull width.',
+      'Length, estimated cells and vertices.',
+    ],
+  ]}
+/>
+
+## Coastlines, Breaklines and Refinement Regions
+
+A coastline is a line along the model area's edge where you can apply a stage boundary on the Inundation Analysis page. A breakline aligns the mesh
+with a sharp change in elevation, such as a levee, embankment or road. A refinement region is a polygon meshed at a smaller cell size. The add
+dialog shows the fields of a breakline (<FigReference figKey="dst-users-guide-fig-inundation-geometry-add-breakline" />), and
+<TableReference tableKey="dst-users-guide-table-consequences-refinement" /> lists the fields of all three.
+<VideoReference videoKey="dst-users-guide-video-inundation-geometry-draw-breakline" /> shows a breakline drawn across the valley, and
+<VideoReference videoKey="dst-users-guide-video-inundation-geometry-refinement-region" /> shows a refinement region drawn around a town.
+
+<Video
+  videoKey="dst-users-guide-video-inundation-geometry-draw-breakline"
+  src="/videos/web-applications/dst/users-guide/v1.0/inundation-geometry-draw-breakline.mp4"
+  caption="Adding a breakline and drawing it on the map."
+  width={MEDIA_WIDTH}
+/>
+
+<Video
+  videoKey="dst-users-guide-video-inundation-geometry-refinement-region"
+  src="/videos/web-applications/dst/users-guide/v1.0/inundation-geometry-refinement-region.mp4"
+  caption="Adding a refinement region and drawing its outline."
+  width={MEDIA_WIDTH}
+/>
+
+<TableVertical
+  tableKey="dst-users-guide-table-consequences-refinement"
+  colWidths={['29ch', '7ch', '11ch', '42ch']}
+  alt="Coastline, breakline and refinement region fields"
+  caption="Coastline, breakline and refinement region fields"
+  headers={[[{ value: 'Field' }, { value: 'Units' }, { value: 'Required' }, { value: 'Description' }]]}
+  columns={[
+    ['Name', 'Cell Size near Coastline, Cell Size near Breakline', 'Cell Size (refinement region)', 'Summary'],
+    ['—', 'ft or m', 'ft or m', '—'],
+    ['Required', 'Optional', 'Optional', 'Read-only'],
+    [
+      'A descriptive name for the feature.',
+      'The mesh cell size next to the line. Blank applies no refinement.',
+      'The mesh cell size inside the region. Blank uses the model area cell size.',
+      'Length or area, estimated cells and vertices.',
+    ],
+  ]}
+/>
+
+## Terrain
+
+The terrain supplies the ground elevations of the mesh. **Terrain** opens the **Add Terrain** dialog, which has two tabs
+(<FigReference figKey="dst-users-guide-fig-inundation-geometry-terrain-dialog" />):
+
+- **OpenTopography** downloads a terrain that covers the model geometry with a buffer around it. The **Dataset** is a Copernicus, SRTM or USGS
+  3DEP elevation model; the USGS datasets cover the United States only. The dialog opens on **USGS 10m (3DEP)**; for a site outside the United
+  States, choose a Copernicus or SRTM dataset. The **Download Area** preview shows the area to be requested.
+  **Download** starts the download, which continues after the dialog closes.
+- **Upload File** reads a GeoTIFF (.tif, .tiff) digital elevation model, chosen with **Select GeoTIFF File**. **Elevation Units** (Meters or
+  Feet) is required.
+
+<Figure
+  figKey="dst-users-guide-fig-inundation-geometry-terrain-dialog"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/inundation-geometry-terrain-dialog.png"
+  alt="The Replace Terrain dialog on its OpenTopography tab. An amber notice reads 'Replaces “USGS 10 m, Platte River valley”, which will be deleted when the download starts. If the download fails, there is no terrain until another is added.' Below are an optional Name box, the Dataset list set to USGS 10m (3DEP) — US Only, and a Download Area preview of the model outline inside a dashed rectangle with 1 rectangle, 1 OpenTopography request and a download area of 21.04 square miles. Cancel and Replace are at the bottom."
+  caption="The OpenTopography tab of the terrain dialog, replacing an existing terrain."
+  width="63%"
+/>
+
+**Name** is optional. A blank name is generated from the file name or the dataset. While the terrain processes, its row in the tree shows a
+spinner, and DST reports "Terrain "[name]" is ready!" when it finishes. Its properties panel shows its source, resolution, units, dataset and
+bounding box (<FigReference figKey="dst-users-guide-fig-inundation-geometry-terrain-properties" />). The panel warns when the model geometry
+extends past the terrain (<FigReference figKey="dst-users-guide-fig-inundation-geometry-terrain-extent-warning" />).
+<VideoReference videoKey="dst-users-guide-video-inundation-geometry-terrain" /> shows a terrain downloaded from OpenTopography.
+
+<Figure
+  figKey="dst-users-guide-fig-inundation-geometry-terrain-properties"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/inundation-geometry-terrain-properties.png"
+  alt="The Terrain Properties panel with download and delete buttons. Name reads USGS 10 m, Platte River valley. Details: Source OpenTopography, Resolution 32.8 ft, Dataset USGS10m, Imported Nov 19, 2026, 09:51 PM. Bounding Box: North 42.8151° N, South 42.6911° N, East 90.5943° W, West 90.6650° W."
+  caption="The properties panel of a terrain."
+  width="45%"
+/>
+
+<Figure
+  figKey="dst-users-guide-fig-inundation-geometry-terrain-extent-warning"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/inundation-geometry-terrain-extent-warning.png"
+  alt="The Terrain Properties panel for USGS 10 m, Platte River valley with an amber warning: 'The model geometry extends past this terrain, so part of the model has no ground elevations. Download the terrain again to cover it.'"
+  caption="The warning when the model geometry extends past the terrain."
+  width="45%"
+/>
+
+<Video
+  videoKey="dst-users-guide-video-inundation-geometry-terrain"
+  src="/videos/web-applications/dst/users-guide/v1.0/inundation-geometry-terrain.mp4"
+  caption="Downloading a terrain from OpenTopography."
+  width={MEDIA_WIDTH}
+/>
+
+:::caution
+
+Replacing a terrain or land cover deletes the old one when the download starts or the file finishes uploading. If a download fails, the model has
+no terrain or land cover until you add another.
+
+:::
+
+## Land Cover
+
+The land cover sets the roughness (Manning's n) of the floodplain. **Land Cover** opens the **Add Land Cover** dialog, which has two tabs
+(<FigReference figKey="dst-users-guide-fig-inundation-geometry-land-cover-dialog" />):
+
+- **NLCD** downloads the National Land Cover Database over the model geometry
+  (<VideoReference videoKey="dst-users-guide-video-inundation-geometry-land-cover" />). **NLCD Year** is **Latest available** or an earlier
+  release.
+- **Upload File** reads a GeoTIFF of whole-number land cover classes. NLCD codes keep their NLCD names and Manning's n. Any other code becomes
+  "Class N" with a placeholder Manning's n until you set it.
+
+<Figure
+  figKey="dst-users-guide-fig-inundation-geometry-land-cover-dialog"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/inundation-geometry-land-cover-dialog.png"
+  alt="The Replace Land Cover dialog on its NLCD tab. An amber notice reads 'Replaces “NLCD, Platte River valley”, which will be deleted when the download starts. If the download fails, there is no land cover until another is added.' Below are an optional Name box, the NLCD Year list set to Latest available, and a Bounding Box of North 42.8070° N, South 42.6994° N, East 90.6018° W and West 90.6574° W with an estimated area of 21.04 square miles. Cancel and Replace are at the bottom."
+  caption="The NLCD tab of the land cover dialog, replacing an existing land cover."
+  width="63%"
+/>
+
+<Video
+  videoKey="dst-users-guide-video-inundation-geometry-land-cover"
+  src="/videos/web-applications/dst/users-guide/v1.0/inundation-geometry-land-cover.mp4"
+  caption="Downloading the NLCD land cover."
+  width={MEDIA_WIDTH}
+/>
+
+The properties panel shows the land cover's source, year, resolution and bounding box. **Edit Manning's n…** opens the **Manning's n by Land Cover
+Class** dialog (<FigReference figKey="dst-users-guide-fig-inundation-geometry-mannings-n" />). It lists each class's **Code**, **Land Cover
+Class**, **Default n** and **Manning's n**. **Reset to defaults** restores the defaults, and the changes are kept only when you select
+**Save** (see [Saving](./040-working-in-dst.mdx#saving)). Changing a value marks existing simulation results as out of date. Where the model extends
+past the land cover, the mesh uses a default Manning's n of 0.06, and the properties panel warns about it.
+
+<Figure
+  figKey="dst-users-guide-fig-inundation-geometry-mannings-n"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/inundation-geometry-mannings-n.png"
+  alt="The Manning's n by Land Cover Class dialog for NLCD, Platte River valley. A note says changing a value marks existing simulation results as out of date. The table lists Code, Land Cover Class, Default n and an editable Manning's n column, from 11 Open Water at 0.035 to 71 Grassland-Herbaceous at 0.040. Reset to defaults, Cancel and Save are at the bottom."
+  caption="The Manning's n by Land Cover Class dialog."
+  width="63%"
+/>
+
+## Computational Mesh
+
+**Mesh** computes the computational mesh from the model geometry. Selecting it again while the mesh computes cancels the computation. The status
+under **Model Geometry** in the tree reads "Queued…", a percentage, "[N] cells", "[N] cells · [K] warnings", "Failed", "Cancelled" or "Not
+computed". The page figure shows a computed mesh on the map (<FigReference figKey="dst-users-guide-fig-inundation-geometry-page" />).
+
+:::note[Requires]
+
+A model area with a drawn boundary, before you can compute the mesh.
+
+:::
+
+When the mesh fails, the **Mesh failed** card opens over the map. Selecting "Failed" or "[K] warnings" in the tree opens the **Mesh failed** or
+**Mesh warnings** card. The card lists each failure or warning. **Show on Map** outlines and zooms to a problem that has a location
+(<FigReference figKey="dst-users-guide-fig-inundation-geometry-mesh-warnings" />).
+<VideoReference videoKey="dst-users-guide-video-inundation-geometry-mesh" /> shows a mesh computed with a warning, shown on the map.
+
+<Figure
+  figKey="dst-users-guide-fig-inundation-geometry-mesh-warnings"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/inundation-geometry-mesh-warnings.png"
+  alt="The Inundation Geometry page with the tree reading 11,741 cells · 1 warning under Model Geometry. The Mesh warnings card over the map lists one warning: River 'Platte River': cells shortened from 100 to 60 units along 450 units beside Breakline 'Valley road embankment' (20-unit cells, reaching its bank), so the triangles between them stay within HEC-RAS 7's 12 faces at a mesh point, with a Show on Map button. The map is zoomed to the breakline crossing the Platte River, with the shortened stretch of the river dashed."
+  caption="The Mesh warnings card, with a warning shown on the map."
+  width="100%"
+/>
+
+<Video
+  videoKey="dst-users-guide-video-inundation-geometry-mesh"
+  src="/videos/web-applications/dst/users-guide/v1.0/inundation-geometry-mesh.mp4"
+  caption="Computing the mesh and showing a mesh warning on the map."
+  width={MEDIA_WIDTH}
+/>
+
+:::note
+
+DST does not recompute the mesh when the geometry changes. Select **Mesh** again after changing the geometry or the dam's mesh settings.
+
+:::
+
+## Editing, Saving and Downloading Geometry
+
+The fields in a properties panel save automatically
+(<VideoReference videoKey="dst-users-guide-video-inundation-geometry-rename-feature" />). A feature's outline or line changes only through an explicit edit that ends
+with **Save** or **Cancel** (see [Saving](./040-working-in-dst.mdx#saving)):
+
+- **Edit Geometry** in the properties panel, or **Edit selected feature** in the map toolbar, starts an edit. The vertices of the line or outline
+  appear on the map (<FigReference figKey="dst-users-guide-fig-inundation-geometry-editing" />), and the status strip lists how to move, add and
+  delete them (<VideoReference videoKey="dst-users-guide-video-inundation-geometry-edit-vertices" />).
+- **Save** keeps the edit, and **Cancel** or <kbd>Esc</kbd> discards it.
+- Selecting another feature with unsaved edits asks "Discard Unsaved Changes?", with **Keep Editing** and **Discard Changes**.
+- The trash icon in the properties panel deletes the feature after confirmation
+  (<VideoReference videoKey="dst-users-guide-video-inundation-geometry-delete-feature" />).
+
+<Figure
+  figKey="dst-users-guide-fig-inundation-geometry-editing"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/inundation-geometry-editing.png"
+  alt="The river centerline Platte River being edited. White vertices mark the line on the map along the river through the mesh. The map toolbar ends with a green check and a gray X. The River Centerline Properties panel shows Name Platte River, Bankfull Width (ft) 60.0, Manning's n 0.0350, River Cell Size (ft) 100.0 and a Centerline Summary of Length 65,806 ft, Est. Cells 658 and Vertices 138, with Save and Cancel at the bottom."
+  caption="A river centerline during an edit."
+  width="100%"
+/>
+
+<Video
+  videoKey="dst-users-guide-video-inundation-geometry-rename-feature"
+  src="/videos/web-applications/dst/users-guide/v1.0/inundation-geometry-rename-feature.mp4"
+  caption="Renaming a feature in its properties panel."
+  width={MEDIA_WIDTH}
+/>
+
+<Video
+  videoKey="dst-users-guide-video-inundation-geometry-edit-vertices"
+  src="/videos/web-applications/dst/users-guide/v1.0/inundation-geometry-edit-vertices.mp4"
+  caption="Moving, adding and deleting vertices of a breakline, then saving the edit."
+  width={MEDIA_WIDTH}
+/>
+
+<Video
+  videoKey="dst-users-guide-video-inundation-geometry-delete-feature"
+  src="/videos/web-applications/dst/users-guide/v1.0/inundation-geometry-delete-feature.mp4"
+  caption="Deleting a feature from its properties panel."
+  width={MEDIA_WIDTH}
+/>
+
+The download button on a tree row or in a properties panel saves the feature as GeoJSON, and the terrain or land cover as its file. The **Model
+Geometry** download saves all the geometry as one GeoJSON file, with the mesh files (.h5, .hdf) once the mesh is computed.
+
+Changes on this page do not clear the simulation results. When a change reaches the inputs of a simulation, DST marks its results out of date until
+it runs again.
+
+## Common Problems
+
+<CollectionList
+  anchorPrefix="problem"
+  defaultOpen="none"
+  items={[
+    {
+      title: 'Terrain or land cover download is unavailable',
+      child: (
+        <>
+          <p>
+            The dialog reads "No download area available." or "No bounding box available." until the model has geometry. Add the model area, or
+            another feature with geometry, first.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: 'A terrain or land cover fails to process',
+      child: (
+        <>
+          <p>
+            DST reports "Terrain failed: [reason]" or "Land cover failed: [reason]". Add it again, or upload a file instead. When a service the
+            dialog depends on is down or degraded, the tab shows the outage's site alert at the top (see <Link
+            to="/docs/web-applications/dst/users-guide/v1.0/working-in-dst#site-alerts">Site alerts</Link>). You can still start the download or
+            upload, but it may fail until the service recovers.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: 'The model geometry extends past the terrain',
+      child: (
+        <>
+          <p>
+            The terrain's properties panel warns that part of the model has no ground elevations, and the Inundation Analysis page does not run.
+            Download a terrain again to cover the model, upload one that covers it, or move the model area inside the terrain.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: 'The mesh fails or has warnings',
+      child: (
+        <>
+          <p>
+            <strong>Show on Map</strong> in the <strong>Mesh failed</strong> or <strong>Mesh warnings</strong> card finds each problem. Adjust
+            the geometry or cell sizes there and select <strong>Mesh</strong> again.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: 'Geometry changes do not show in the simulation',
+      child: (
+        <>
+          <p>
+            DST does not recompute the mesh automatically. Select <strong>Mesh</strong> again, then run the analysis again.
+          </p>
+        </>
+      ),
+    },
+  ]}
+/>
