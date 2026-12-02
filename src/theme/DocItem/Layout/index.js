@@ -10,6 +10,8 @@
  *  - Added DraftStatusStrip at the top of the content column and wrapped the
  *    content in DraftPrintFrame, so draft documents carry a sticky status
  *    strip on screen and a repeating DRAFT band on every printed page.
+ *  - Added UnlistedNoIndex, which tags pages of docs flagged `unlisted: true`
+ *    in docConfig.js with a robots noindex meta tag.
  */
 import React from 'react';
 import clsx from 'clsx';
@@ -25,6 +27,7 @@ import DocBreadcrumbs from '@theme/DocBreadcrumbs';
 import ContentVisibility from '@theme/ContentVisibility';
 import FloatingNav, { InlineNav } from '@site/src/components/FloatingNav';
 import { DraftPrintFrame, DraftStatusStrip } from '@site/src/components/DraftNotice';
+import UnlistedNoIndex from '@site/src/components/UnlistedNoIndex';
 import styles from './styles.module.css';
 
 function useDocTOC() {
@@ -42,6 +45,7 @@ export default function DocItemLayout({ children }) {
   return (
     <div className="row">
       <div className={clsx('col', !docTOC.hidden && styles.docItemCol)}>
+        <UnlistedNoIndex />
         <ContentVisibility metadata={metadata} />
         <DocVersionBanner />
         <div className={styles.docItemContainer}>

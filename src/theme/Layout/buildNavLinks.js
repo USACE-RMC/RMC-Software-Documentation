@@ -335,12 +335,6 @@ export default function buildNavLinks(useBaseUrl, latestVersions = {}) {
             : { text: 'Dam Screening Tool (Coming Soon)' }),
         },
         {
-          id: 'system-response',
-          ...(hasActiveDocs('web-applications', 'system-response')
-            ? { text: 'System Response Library', href: systemResponseHref }
-            : { text: 'System Response Library (Coming Soon)' }),
-        },
-        {
           id: 'lst',
           ...(hasActiveDocs('web-applications', 'lst')
             ? { text: 'Levee Screening Tool', href: lstHref }
@@ -352,6 +346,12 @@ export default function buildNavLinks(useBaseUrl, latestVersions = {}) {
               href: lstUsersGuideHref,
             },
           ],*/
+        },
+        {
+          id: 'system-response',
+          ...(hasActiveDocs('web-applications', 'system-response')
+            ? { text: 'System Response Library', href: systemResponseHref }
+            : { text: 'System Response Library (Coming Soon)' }),
         },
         {
           id: 'rrft',

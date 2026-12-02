@@ -9,8 +9,11 @@ import { createRequire } from 'module';
 // is happy with glob patterns; we expand each inactive doc_location to a
 // "**/*" glob so every nested MDX under it is excluded from the build.
 const require = createRequire(import.meta.url);
-const { getInactiveDocLocations } = require('./src/docConfig');
+const { getInactiveDocLocations, getUnlistedDocLocations } = require('./src/docConfig');
 const inactiveDocExcludes = process.env.DOCS_MODE === 'prod' ? getInactiveDocLocations().map((loc) => `${loc}/**`) : [];
+
+const siteBaseUrl = process.env.DOCUSAURUS_BASE_URL || '/RMC-Software-Documentation/';
+const unlistedSitemapIgnores = getUnlistedDocLocations().map((loc) => `${siteBaseUrl}docs/${loc}/**`);
 
 // Setting `exclude` replaces Docusaurus's default list, so it is restated here to keep
 // underscore-prefixed partials and authoring notes (e.g. `_input-needed.md`) unpublished.
@@ -60,7 +63,7 @@ export default {
   tagline: 'Documentation for RMC Software Packages',
   onBrokenAnchors: 'warn',
   url: process.env.DOCUSAURUS_URL || 'https://USACE-RMC.github.io',
-  baseUrl: process.env.DOCUSAURUS_BASE_URL || '/RMC-Software-Documentation/',
+  baseUrl: siteBaseUrl,
   customFields: {
     isPreview: process.env.DOCUSAURUS_IS_PREVIEW === 'true',
   },
@@ -92,6 +95,9 @@ export default {
         // enables the blog plugin on defaults; Docusaurus 3.10+ then emits an
         // empty /blog/ listing page and adds it to sitemap.xml.
         blog: false,
+        sitemap: {
+          ignorePatterns: unlistedSitemapIgnores,
+        },
         theme: {
           customCss: normalizeDriveLetter(require.resolve('./src/css/custom.css')),
         },

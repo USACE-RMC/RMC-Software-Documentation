@@ -26,6 +26,16 @@
  * with watermark, fully searchable) or inactive+draft (unpublished, no
  * watermark visible because the doc isn't on the prod site).
  *
+ * Unlisted flag (optional, controls discoverability of an active doc):
+ *   unlisted: true → the doc is built and served at its direct address, but
+ *                    nothing on the site links to it: its landing page shows no
+ *                    tile for it, and if every doc of that software is unlisted
+ *                    or inactive, the home page tile and header link read
+ *                    "Coming Soon". It is left out of sitemap.xml and the
+ *                    Algolia crawler config, and its pages carry a
+ *                    robots noindex tag. Hidden, not access-controlled: anyone
+ *                    with the address can read it.
+ *
  * Sidebar label (optional): `sidebar_label` sets the document's name in its sidebar
  * and breadcrumbs. Without it, the name is the title-cased folder name, which is
  * wrong for folders that abbreviate (e.g. "cle-freezing-screening" → "Cle …").
@@ -302,6 +312,7 @@ const docs = [
     sidebar_label: "Dam Screening Tool User's Guide",
     active: true,
     draft: true,
+    unlisted: true,
   },
   {
     category: 'web-applications',
@@ -464,15 +475,21 @@ const docs = [
 ];
 
 function filterByCategoryAndSoftware(category, software) {
-  return docs.filter((doc) => doc.category === category && doc.software === software);
+  return docs.filter((doc) => doc.category === category && doc.software === software && doc.unlisted !== true);
 }
 
 function hasActiveDocs(category, software) {
-  return docs.some((doc) => doc.category === category && doc.software === software && doc.active === true);
+  return docs.some(
+    (doc) => doc.category === category && doc.software === software && doc.active === true && doc.unlisted !== true,
+  );
 }
 
 function getInactiveDocLocations() {
   return docs.filter((doc) => doc.active === false && doc.doc_location).map((doc) => doc.doc_location);
+}
+
+function getUnlistedDocLocations() {
+  return docs.filter((doc) => doc.active === true && doc.unlisted === true && doc.doc_location).map((doc) => doc.doc_location);
 }
 
 function getDraftDocLocations() {
@@ -494,6 +511,7 @@ module.exports = {
   filterByCategoryAndSoftware,
   hasActiveDocs,
   getInactiveDocLocations,
+  getUnlistedDocLocations,
   getDraftDocLocations,
   shouldExcludeFromBuild,
 };
