@@ -28,8 +28,8 @@
  *
  * Unlisted flag (optional, controls discoverability of an active doc):
  *   unlisted: true → the doc is built and served at its direct address, but
- *                    nothing on the site links to it: its landing page shows no
- *                    tile for it, and if every doc of that software is unlisted
+ *                    nothing on the site links to it: its landing page shows a
+ *                    "Coming Soon" tile for it, and if every doc of that software is unlisted
  *                    or inactive, the home page tile and header link read
  *                    "Coming Soon". It is left out of sitemap.xml and the
  *                    Algolia crawler config, and its pages carry a
@@ -475,7 +475,9 @@ const docs = [
 ];
 
 function filterByCategoryAndSoftware(category, software) {
-  return docs.filter((doc) => doc.category === category && doc.software === software && doc.unlisted !== true);
+  return docs
+    .filter((doc) => doc.category === category && doc.software === software)
+    .map((doc) => (doc.unlisted === true ? { ...doc, active: false } : doc));
 }
 
 function hasActiveDocs(category, software) {
