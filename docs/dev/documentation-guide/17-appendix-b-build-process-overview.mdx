@@ -631,6 +631,20 @@ These files configure the build process but are rarely modified:
 
 Unlike the scripts above, this is **not** part of the automated build — it is an on-demand helper. Run `npm run compress-video -- <path-to-video>` to re-encode a video in place (H.264/CRF via the bundled `ffmpeg-static`, so no system install is required). The original is preserved as a gitignored `*-raw.*` file. See [Videos and GIFs](./06-creating-editing-pages.mdx) for the contributor workflow.
 
+It also enforces the video quality floor: CRF 26 at most, at the recorded size, with an SSIM check against the original that re-encodes at higher quality if the result scores below 0.985.
+
+### `scripts/cap-figures.js` (manual utility)
+
+**Purpose:** Shrink figures wider than 2,400 pixels before committing them.
+
+Run `npm run cap-figures -- <file|folder>`. Wider PNG and JPEG figures are resized in place to 2,400 pixels wide with the bundled `ffmpeg-static`; narrower ones are left alone.
+
+### `scripts/checkMedia.js` (PR build check)
+
+**Purpose:** Stop large media from pushing the site toward GitHub's limits (1 GB per Pages site, 100 MB per file).
+
+The PR build (`ci-build.yml`) runs it on the files the PR adds or changes, so existing files never fail a PR they weren't part of. It fails the build for a figure wider than 2,400 pixels, a file over 25 MB, or an Office lock file. It warns on a video over 10 MB, and after the build it warns if the built site is over 900 MB. Run it locally with `npm run check-media -- --base origin/main`.
+
 ---
 
 ## Production Build and Deployment
