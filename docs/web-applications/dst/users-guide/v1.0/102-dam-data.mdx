@@ -398,8 +398,8 @@ and are read-only.
       'The surface area of the reservoir at its normal retention level.',
       'The area that drains to the dam.',
       'Yes, No or Not Required. Read-only for an NID dam.',
-      'The date the EAP was last revised, entered as YYYY-MM-DD. Read-only for an NID dam, which shows the NID date.',
-      'The date the EAP was last exercised, entered as YYYY-MM-DD. Read-only for an NID dam, which shows the NID date.',
+      'The date the EAP was last revised, chosen with a date picker. It cannot be in the future. Read-only for an NID dam, which shows the NID date.',
+      'The date the EAP was last exercised, chosen with a date picker. It cannot be in the future. Read-only for an NID dam, which shows the NID date.',
     ],
   ]}
 />
@@ -428,9 +428,23 @@ overrides · 1 needs justification".
 ## Dam Data Messages
 
 The page messages button lists each missing required value as a required input (see [Page Messages](./040-working-in-dst.mdx#page-messages)).
-When the key elevations are out of order, DST shows a warning. Warnings do not block submission. "Provide the Spillway
-Crest Elevation." appears only when Controlled or Uncontrolled is selected. When the only dam type is a general NID classification, the Dam Type
-message names it, "Concrete" or "Other".
+"Provide the Spillway Crest Elevation." appears only when Controlled or Uncontrolled is selected. When the only dam type is a general NID
+classification, the Dam Type message names it, "Concrete" or "Other".
+
+A value that cannot exist, such as a zero or negative size, a Year Completed outside 1700 to the current year or an EAP date in the future, is an
+error. The field has a red outline (<FigReference figKey="dst-users-guide-fig-dam-data-field-error" />), and the page stays Incomplete on the
+Submission Readiness page until you correct the value. When such a value comes from the NID and you have not changed it, the message is a warning
+instead and ends "This value comes from the NID." Check the value, and enter the correct one if it is wrong.
+
+<Figure
+  figKey="dst-users-guide-fig-dam-data-field-error"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/dam-data-field-error.png"
+  alt="The Physical Data section of the Dam Data page of Blue Marsh Dam – User's Guide Example. Dam Length (ft) reads 0 in a field with a red outline, with an Edited badge and a justification chip with a pencil. Dam Height is empty; Structural Height reads 100, Year Completed 1977, Spillway Width 300, Max Discharge 70,000, Latitude 40.379033 and Longitude -76.031427."
+  caption="A Dam Data field in error."
+  width="100%"
+/>
+
+When the key elevations are out of order, or a higher key elevation has a smaller storage, DST shows a warning. Warnings do not block submission.
 
 <TableReference tableKey="dst-users-guide-table-screening-information-dam-data-messages" /> lists the messages.
 
@@ -454,6 +468,22 @@ message names it, "Concrete" or "Other".
       'Required input',
       'Required input',
       'Required input',
+      'Error',
+      'Error',
+      'Error',
+      'Error',
+      'Error',
+      'Error',
+      'Error',
+      'Error',
+      'Error',
+      'Error',
+      'Error',
+      'Error',
+      'Error',
+      'Error',
+      'Warning',
+      'Warning',
       'Warning',
       'Warning',
       'Warning',
@@ -473,18 +503,34 @@ message names it, "Concrete" or "Other".
       'Provide the Dam Crest Elevation.',
       'Provide the Spillway Crest Elevation.',
       'Provide the Normal Pool Elevation.',
+      'The Dam Height must be greater than zero.',
+      'The Structural Height must be greater than zero.',
+      'The Dam Length must be greater than zero.',
+      'The Year Completed must be between 1700 and [current year].',
+      'The Spillway Width must be greater than zero.',
+      "The Spillway Width can't be negative.",
+      "The Max Discharge can't be negative.",
+      'The Surface Area must be greater than zero.',
+      "The Drainage Area can't be negative.",
+      "The Max storage can't be negative.",
+      "The Normal storage can't be negative.",
+      "The storage at the spillway crest can't be negative.",
+      "The EAP Last Revised date can't be in the future.",
+      "The EAP Last Exercise date can't be in the future.",
+      '[Error message] This value comes from the NID.',
       'The Normal Pool Elevation is at or above the Dam Crest Elevation.',
       'The Spillway Crest Elevation is at or above the Dam Crest Elevation.',
       'The Streambed Elevation is above the Normal Pool Elevation.',
       'The Streambed Elevation is at or above the Spillway Crest Elevation.',
       'The Normal Pool Elevation is above the crest of an uncontrolled spillway. Check both values.',
       'The Dam Crest Elevation is more than the Dam Height above the Streambed Elevation. Check the three values.',
+      'A higher key elevation has a smaller storage. Check the storage beside each key elevation.',
     ],
   ]}
 />
 
-The Dam Data page is Ready on the Submission Readiness page when every required value is present, every required justification is written and the
-page is verified.
+The Dam Data page is Ready on the Submission Readiness page when every required value is present, no value is in error, every required
+justification is written and the page is verified.
 
 ## What a Change Affects
 
@@ -553,6 +599,17 @@ Other modules use Dam Data, so a change here can alter other pages:
           <p>
             An NID override is missing its justification, and the tray status reads "needs justification". Write the justification from the field's chip or
             in the tray.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: 'Dam Data is Incomplete on the Submission Readiness page, and a field has a red outline',
+      child: (
+        <>
+          <p>
+            A value cannot exist, such as a zero or negative size, a Year Completed outside 1700 to the current year or an EAP date in the future.
+            The page messages name the field. Correct the value.
           </p>
         </>
       ),
