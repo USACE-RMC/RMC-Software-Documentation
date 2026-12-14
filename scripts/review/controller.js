@@ -5,6 +5,10 @@ const { synchronizeBuilds } = require('./builds');
 const { LANES, createState, currentStage, isComplete, transition } = require('./policy');
 const { readRegistry, documentScope, validLocation, registryChanges, inScope } = require('./documents');
 const { startDirector, resumePreparing, preparePublication, reconcilePublished, deployedMain, dispatchBuild } = require('./sessions');
+const { latestBuilds, artifactFor } = require('./builds');
+const { previewDefault, previewEnabled, previewDocument, checkPreviewChoice } = require('./previewPolicy');
+// Commands a PR's authors may use as well as administrators.
+const AUTHOR_COMMANDS = new Set(['ready', 'preview']);
 function parseCommand(body) {
   if (!body?.trim().startsWith('/review ')) return null;
   const parts = body.trim().split(/\s+/),
@@ -31,6 +35,10 @@ function parseCommand(body) {
     case 'waive':
       if (!args.length) throw Error('Choose a stage to waive');
       return { type, stage: args[0], reason: args.slice(1).join(' ') };
+    case 'preview':
+      count(1);
+      if (!['on', 'off'].includes(args[0])) throw Error('Use /review preview on or /review preview off');
+      return { type, mode: args[0] };
     case 'ready':
     case 'cancel':
     case 'retry':
@@ -68,7 +76,14 @@ function summary(state, session) {
     '',
     `**Next:** ${state.cancelled ? 'Cancelled' : state.error || (!state.lane ? 'Administrator: classify this PR' : stage ? `${stage}: ${state.stages[stage]?.reviewer ? 'reviewer approval' : 'administrator action needed'}` : state.kind === 'director' ? 'Director requirement complete; publication preparation' : 'Administrator: inspect and merge after CI passes')}`,
   );
-  if (state.preview)
+  if (state.previewOn === false)
+    lines.push(
+      '',
+      state.previewLocked === 'off'
+        ? '**Preview:** none. This PR changes no document; build the site locally to check it.'
+        : '**Preview:** off. The author or an administrator can post `/review preview on` to build one.',
+    );
+  else if (state.preview)
     lines.push(
       '',
       `**Review preview:** ${state.preview.url}`,
@@ -86,7 +101,7 @@ function summary(state, session) {
     );
   lines.push(
     '',
-    'Completed stages persist until an administrator restarts them. Replies and resolved threads are not approval requirements. Use `/review ready` to request re-review within an active stage.',
+    'Completed stages persist until an administrator restarts them. Replies and resolved threads are not approval requirements. Use `/review ready` to request re-review within an active stage, and `/review preview on` or `/review preview off` to choose whether this PR has a preview.',
   );
   if (state.lifecycle === 'merged')
     lines.push(
@@ -148,19 +163,7 @@ class Controller {
   async validate(state, pr) {
     if (state.kind === 'director') return null; // synthetic comparison is never a production merge
     if (pr.base.ref !== 'main') throw Error('Content and publication PRs must target main');
-    const raw = await this.api.file('src/docConfig.js', pr.head.sha);
-    if (!raw) throw Error('Missing document registry');
-    const registry = readRegistry(raw);
-    const comparison = await this.api.request('GET', `${this.api.root}/compare/${pr.base.sha}...${pr.head.sha}`);
-    const baseRaw = await this.api.file('src/docConfig.js', comparison.merge_base_commit?.sha || pr.base.sha),
-      base = baseRaw ? readRegistry(baseRaw) : [];
-    const files = await this.api.list(`${this.api.root}/pulls/${pr.number}/files`);
-    const scope = documentScope(
-      files.flatMap((f) => [f.filename, ...(f.previous_filename ? [f.previous_filename] : [])]),
-      [...registry, ...base],
-    );
-    const changedRegistry = registryChanges(baseRaw || 'const docs = [];', raw);
-    scope.documents = [...new Set([...scope.documents, ...changedRegistry])];
+    const { scope, registry, base, files } = await this.changedScope(pr);
     if (scope.documents.length > 1) throw Error('One document per author PR: split this change');
     if (scope.unknown.length) throw Error('Document identity is ambiguous; register the selected document before review');
     if (state.lane && state.lane === 'code' && scope.documents.length) throw Error('Code classification cannot bypass document review');
@@ -197,17 +200,56 @@ class Controller {
     }
     return scope;
   }
+  // The documents, unknown paths and code a PR's changed files touch.
+  async changedScope(pr) {
+    const raw = await this.api.file('src/docConfig.js', pr.head.sha);
+    if (!raw) throw Error('Missing document registry');
+    const registry = readRegistry(raw);
+    const comparison = await this.api.request('GET', `${this.api.root}/compare/${pr.base.sha}...${pr.head.sha}`);
+    const baseRaw = await this.api.file('src/docConfig.js', comparison.merge_base_commit?.sha || pr.base.sha),
+      base = baseRaw ? readRegistry(baseRaw) : [];
+    const files = await this.api.list(`${this.api.root}/pulls/${pr.number}/files`);
+    const scope = documentScope(
+      files.flatMap((f) => [f.filename, ...(f.previous_filename ? [f.previous_filename] : [])]),
+      [...registry, ...base],
+    );
+    const changedRegistry = registryChanges(baseRaw || 'const docs = [];', raw);
+    scope.documents = [...new Set([...scope.documents, ...changedRegistry])];
+    return { scope, registry, base, files };
+  }
+  // Records whether this PR gets a preview and which document it shows. Reuses the scope
+  // validation found; reads it again only if validation stopped before computing it.
+  async settlePreview(state, pr, scope) {
+    if (!scope && state.kind !== 'director')
+      try {
+        scope = (await this.changedScope(pr)).scope;
+      } catch {
+        // Without a readable scope, a PR only gets a preview once it is classified with a document.
+      }
+    state.previewOn = previewEnabled(state, scope);
+    state.previewLocked = previewDefault(state, scope).locked || null;
+    state.previewDocument = previewDocument(state, scope);
+    return scope;
+  }
+  // Publishes the latest build of the PR's head, or starts one if it has none to publish.
+  async requestPreview(pr) {
+    const build = (await latestBuilds(this.api)).find((b) => b.number === pr.number && b.sha === pr.head.sha);
+    if (build && (build.run.status !== 'completed' || (await artifactFor(this.api, build)))) return; // the publisher picks it up
+    await dispatchBuild(this.api, pr);
+  }
   async display(state) {
     const pr = await this.pr(state.number),
       session = this.store.data.sessions[state.session];
     state.lifecycle = pr.merged ? 'merged' : pr.state;
-    let failure = state.operationError || null;
+    let failure = state.operationError || null,
+      scope = null;
     try {
-      await this.validate(state, pr);
+      scope = await this.validate(state, pr);
     } catch (e) {
       failure = e.message;
     }
     state.error = failure;
+    await this.settlePreview(state, pr, scope);
     const body = summary(state, session),
       comments = await this.comments(state.number);
     const previous = comments.find(
@@ -268,24 +310,45 @@ class Controller {
       `purpose:${state.kind || 'content'}`,
       `stage:${state.cancelled ? 'cancelled' : !state.lane ? 'needs-lane' : currentStage(state) || 'ready-to-merge'}`,
       ...(state.lane ? [`lane:${state.lane}`] : []),
+      ...(typeof state.previewOn === 'boolean' ? [`preview:${state.previewOn ? 'on' : 'off'}`] : []),
     ];
     for (const name of desired) {
       if (pr.labels.some((l) => l.name === name)) continue;
       try {
-        await this.api.request('POST', `${this.api.root}/labels`, { name, color: name.startsWith('purpose:') ? '5319e7' : '0366d6' });
+        await this.api.request('POST', `${this.api.root}/labels`, {
+          name,
+          color: name.startsWith('purpose:') ? '5319e7' : name.startsWith('preview:') ? '0e8a16' : '0366d6',
+        });
       } catch (e) {
         if (e.status !== 422) throw e;
       }
       await this.api.request('POST', `${this.api.root}/issues/${state.number}/labels`, { labels: [name] });
     }
     for (const l of pr.labels)
-      if (/^(stage|lane|purpose):/.test(l.name) && !desired.includes(l.name))
+      if (/^(stage|lane|purpose|preview):/.test(l.name) && !desired.includes(l.name))
         await this.api.request('DELETE', `${this.api.root}/issues/${state.number}/labels/${encodeURIComponent(l.name)}`);
   }
   async command(state, action, actor, key) {
     if (state.processed?.includes(key)) return state;
-    if (action.type !== 'ready' && !actor.isAdmin) throw Error('Only administrators can perform this action');
-    if (action.type === 'ready') {
+    if (!AUTHOR_COMMANDS.has(action.type) && !actor.isAdmin) throw Error('Only administrators can perform this action');
+    if (action.type === 'preview') {
+      if (!actor.isAdmin && !state.authors.includes(actor.login)) throw Error('Only authors or administrators choose the preview');
+      const pr = await this.pr(state.number);
+      const scope = state.kind === 'director' ? null : (await this.changedScope(pr)).scope;
+      try {
+        checkPreviewChoice(state, scope, action.mode);
+      } catch (e) {
+        // Tell whoever asked, author or administrator, why the setting didn't change.
+        await this.notice(state, `preview-refused-${key}`, e.message);
+        state.processed ||= [];
+        state.processed.push(key);
+        await this.store.save();
+        return state;
+      }
+      state.previewChoice = action.mode;
+      // Turning a preview off removes it at the publisher's next cleanup, which follows this run.
+      if (action.mode === 'on' && pr.state === 'open') await this.requestPreview(pr);
+    } else if (action.type === 'ready') {
       if (!actor.isAdmin && !state.authors.includes(actor.login)) throw Error('Only authors or administrators request re-review');
       const stage = currentStage(state);
       if (!stage) throw Error('Only an administrator can restart a completed review');
@@ -385,7 +448,7 @@ class Controller {
         }
         if (action) {
           // Untrusted comments must not be able to hold a valid PR hostage.
-          if (!actor.isAdmin && !(action.type === 'ready' && state.authors.includes(actor.login))) return;
+          if (!actor.isAdmin && !(AUTHOR_COMMANDS.has(action.type) && state.authors.includes(actor.login))) return;
           try {
             await this.command(state, action, actor, `comment-${event.comment.id}`);
           } catch (e) {
@@ -438,7 +501,7 @@ class Controller {
         if (!actor.isAdmin && !state.authors.includes(actor.login)) continue;
         try {
           const action = parseCommand(comment.body);
-          if (action && (actor.isAdmin || action.type === 'ready')) await this.command(state, action, actor, key);
+          if (action && (actor.isAdmin || AUTHOR_COMMANDS.has(action.type))) await this.command(state, action, actor, key);
         } catch (e) {
           if (actor.isAdmin) {
             state.operationError = e.message;
