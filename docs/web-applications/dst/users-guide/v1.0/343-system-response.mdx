@@ -186,7 +186,7 @@ from 0.80 to 0.40 at the same headwater halves it again, to 2.5E-04.
 Three buttons undo revisions, each after a confirmation dialog whose **Continue and revert** button proceeds:
 
 - **Revert to DST Estimates** in the node dialog clears that node's revised estimates and keeps its headwaters.
-- **Revert to DST Headwaters** in the node dialog replaces that node's custom headwaters with DST's.
+- **Revert to DST Headwaters** in the node dialog replaces that node's custom headwaters with DST's and clears its revised estimates.
 - **Revert to DST Estimates** beside the Nodal System Response heading clears every revised estimate and custom headwater of the location.
 
 <VideoReference videoKey="dst-users-guide-video-system-response-revert" /> shows the location-wide **Revert to DST Estimates** beside the Nodal System
@@ -200,12 +200,54 @@ the table returns to the DST values.
   width={MEDIA_WIDTH}
 />
 
-:::caution
+### Previous Revisions
 
-Nodal revisions belong to the calculated results. When an input on this page or another page changes and the system response recalculates, DST
-clears the location's nodal revisions together with its results and verification. The justifications of revised nodes are kept.
+When an input on this page or another page changes and the system response recalculates, DST keeps the location's nodal revisions as previous
+revisions. The new nodal table holds only DST's new estimates. The previous revisions are kept for reference and are not used in the results until
+you copy them back. A note titled **Previous revisions kept** gives the date of the recalculation and names the revised nodes, and the card of each
+of those nodes reads **Previous revisions to review** (<FigReference figKey="dst-users-guide-fig-system-response-previous-revisions" />).
 
-:::
+<Figure
+  figKey="dst-users-guide-fig-system-response-previous-revisions"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/system-response-previous-revisions.png"
+  alt="The note 'Previous revisions kept', reading 'This location was recalculated on Dec 14, 2026. Your revisions to Node 5 from before are kept for reference. Open a node to see them or copy them into the new table.', with a Dismiss button. Below it, the open Nodal System Response section shows five node cards tagged DST: Node 1 Unsuccessful Intervention, Node 2 Slope Protection Failure, Node 3 Initiation, Node 4 Continuation and Node 5 Breach. The Node 5 card reads 'Previous revisions to review'."
+  caption="Previous revisions kept after a recalculation."
+  width="100%"
+/>
+
+The node's dialog shows the previous revisions below its own table, under **Previous revisions** with the date
+(<FigReference figKey="dst-users-guide-fig-system-response-previous-revisions-node" />). Their table lists the headwaters, **DST Estimate Then** and
+**Your Revised Estimate**, and the node's chart plots the previous revised estimates as points against the new DST curve.
+
+<Figure
+  figKey="dst-users-guide-fig-system-response-previous-revisions-node"
+  src="figures/web-applications/dst/users-guide/v1.0/figures/system-response-previous-revisions-node.png"
+  alt="The dialog 'Node 5 - Breach' after a recalculation. Its table of Overtopping Depth (ft), DST Estimate and Revised Estimate holds the new DST estimates, from 0.00E+00 at 0.00 through 4.87E-01 at 1.63 to 1.00E+00 at 10.00, with the Revised Estimate cells empty. The chart plots the DST Estimate curve and three Previous Revision points below it. Below, Previous revisions (Dec 14, 2026), with the note 'Your table from before this location was recalculated. It isn't used in the results until you copy it to this node.' and the buttons Dismiss and Copy to this node, lists the earlier table: at 1.84, 2.24 and 3.27 ft the DST Estimate Then is 5.30E-01, 6.91E-01 and 8.84E-01, and Your Revised Estimate is 3.50E-01, 5.50E-01 and 8.00E-01."
+  caption="The previous revisions of a node."
+  width="100%"
+/>
+
+To review the previous revisions of a node:
+
+<ProcessList
+  variant="steps"
+  items={[
+    { title: <>Select the node's card to open its dialog.</> },
+    { title: <>Compare the previous revised estimates with the new DST estimates in the chart and the tables.</> },
+    {
+      title: (
+        <>
+          Select <strong>Copy to this node</strong> to put the previous headwaters and revised estimates back into the node, or{' '}
+          <strong>Dismiss</strong> to discard them.
+        </>
+      ),
+    },
+  ]}
+/>
+
+A copied node is revised again, against the new DST estimates, and its justification returns. **Dismiss** in the note discards the previous
+revisions of every node. The location cannot be verified until the previous revisions of every node are copied or dismissed. When the
+recalculation gives the same DST estimates as before, DST restores the revisions as they were, and no note appears.
 
 ## Calculation Currency
 
@@ -243,6 +285,10 @@ of the results. The chart and the copy and download buttons do not appear, and t
 
 Out-of-date results cannot be verified or exported, and they keep the screening from being submitted (see
 [Submission Readiness](./040-working-in-dst.mdx#submission-readiness)).
+
+A newer version of the calculation does not make the results of a screening in review out of date. While the screening is Submitted, Under Review
+or Complete, or has No Facilitator, its stored results stay current, and the notices about an older model version do not appear. When a review lead rejects the
+screening, it returns to In Progress and the notices apply again.
 
 ## User-Defined SRP
 
@@ -300,13 +346,27 @@ These problems apply to the System Response section of every failure mode page. 
       ),
     },
     {
-      title: 'The nodal revisions disappeared',
+      title: 'The nodal revisions moved to Previous revisions kept',
       child: (
         <>
           <p>
-            An input on the page, or on a page the location reads, changed, and DST recalculated the system response. Recalculation clears the nodal
-            revisions with the results and the verification; the justifications are kept. Enter the revisions again against the new DST
-            estimates.
+            An input on the page, or on a page the location reads, changed, and DST recalculated the system response. The revisions are kept as
+            previous revisions. Open each node that reads <strong>Previous revisions to review</strong> and select <strong>Copy to this node</strong>
+            or <strong>Dismiss</strong> (see <a href="#previous-revisions">Previous Revisions</a>). Until then, the location cannot be verified.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: 'A revised estimate decreases as the headwater rises',
+      child: (
+        <>
+          <p>
+            DST saves the revision but reports an error in the page messages: "[node]: your revised estimates decrease between headwaters [x] and
+            [y]. A node's probability can't decrease as the headwater rises." or "The revised system response decreases between headwaters [x]
+            and [y]. Revise the nodal estimates so the system response doesn't decrease as the headwater rises." On PFM-01 the messages read
+            "overtopping depth" in place of "headwater". The location cannot be verified, and it stays Incomplete on Submission Readiness, until you
+            correct the revised estimates.
           </p>
         </>
       ),

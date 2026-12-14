@@ -78,7 +78,7 @@ describes each numbered region.
     {
       n: 2,
       region: 'Read-only values',
-      text: 'Embankment height, downstream slope, crest width and grass cover quality, taken from Dam Information.',
+      text: 'Embankment height, downstream slope, crest width and grass cover quality (or slope protection), taken from Dam Information.',
     },
     { n: 3, region: 'Overtopping duration', text: 'The base overtopping duration.' },
     { n: 4, region: 'Downstream shell material', text: 'The material that represents the embankment.' },
@@ -113,7 +113,7 @@ describes every field.
       'Embankment height',
       'Downstream slope',
       'Crest width',
-      'Grass cover quality',
+      'Grass cover quality or Slope protection',
       'Overtopping duration at 0.5 ft depth (hrs)',
       'Downstream shell material',
     ],
@@ -125,8 +125,9 @@ describes every field.
       'The crest width of the selected cross section.',
       <>
         From the downstream slope protection cover entered on the Dam Information page (see{' '}
-        <Link to="/docs/web-applications/dst/users-guide/v1.0/dam-information#embankment-features">Embankment Features</Link>). Riprap and no cover
-        are both treated as no grass cover.
+        <Link to="/docs/web-applications/dst/users-guide/v1.0/dam-information#embankment-features">Embankment Features</Link>). No cover is
+        treated as no grass cover. For riprap, the row reads <strong>Slope protection</strong> with the riprap D<sub>50</sub> and thickness, and
+        the model includes removal of the riprap.
       </>,
       'How long the crest stays overtopped during an event that overtops the dam by 0.5 ft. DST scales the durations at other depths from it.',
       'The material treated as representative of the whole embankment, chosen from the materials of the screening. Default: the material at the downstream crest of the cross section drawing, marked (Default) and Auto. The material sets the default erodibility parameters.',
@@ -162,19 +163,28 @@ distributions. <TableReference tableKey="dst-users-guide-table-pfm-01-overrides"
   caption="PFM-01 erodibility overrides"
   headers={[[{ value: 'Field' }, { value: 'Units' }, { value: 'Required' }, { value: 'Description' }]]}
   columns={[
-    ['Erodibility Coefficient, k<sub>d</sub>', 'Critical Shear Stress, τ<sub>c</sub>', "Manning's roughness coefficient, n"],
-    ['(ft/hr)/psf', 'psf', '—'],
-    ['Optional', 'Optional', 'Optional'],
+    [
+      'Erodibility Coefficient, k<sub>d</sub>',
+      'Critical Shear Stress, τ<sub>c</sub>',
+      "Manning's roughness coefficient, n",
+      'Coefficient of Uniformity, C<sub>u</sub>',
+      'Specific Gravity, G<sub>s</sub>',
+    ],
+    ['(ft/hr)/psf', 'psf', '—', '—', '—'],
+    ['Optional', 'Optional', 'Optional', 'Conditional: riprap slope protection', 'Conditional: riprap slope protection'],
     [
       'The rate at which the embankment erodes under shear.',
       'The shear stress below which the embankment does not erode.',
       'The roughness of the downstream face for the overtopping flow.',
+      'The gradation of the riprap stone. At least 1.',
+      'The specific gravity of the riprap stone. At least 1.',
     ],
   ]}
 />
 
 For each parameter, the **Distribution** drop-down offers the default, labeled with its distribution type, for example **PERT (Default)**, and
-**Deterministic**, **Uniform**, **Triangular**, **PERT** and **Normal**. The section works as described in
+**Deterministic**, **Uniform**, **Triangular**, **PERT** and **Normal**. The two riprap parameters appear only when the downstream slope protection
+is riprap, and they offer **Uniform**, **Triangular**, **PERT** and **Normal**. The section works as described in
 [Parameter Overrides](./342-failure-mode-pages.mdx#parameter-overrides).
 
 ## System Response
@@ -206,12 +216,12 @@ The **Max overtopping depth evaluated (ft)** box above the table sets the larges
 Entering a value changes the badge to **Manual**. The reset button beside the badge restores the default. A depth below the default needs a
 justification when the system response at that depth is less than 1.0.
 
-:::caution
+:::note
 
 When the location has nodal revisions, changing the maximum depth opens the dialog **Clear nodal probability adjustments?**
 (<FigReference figKey="dst-users-guide-fig-pfm-01-clear-adjustments-dialog" />). It gives the old and new depths. **Continue and clear
-adjustments** applies the change and clears all revised estimates and custom headwaters of the location. The cleared revisions cannot be
-recovered.
+adjustments** applies the change and recalculates the system response. DST keeps the location's revisions as previous revisions (see
+[Previous Revisions](./343-system-response.mdx#previous-revisions)).
 
 :::
 
@@ -251,8 +261,8 @@ table works as described in [User-Defined SRP](./343-system-response.mdx#user-de
 For PFM-01, the **Parameter overrides** section of the **Failure mode summary** tray lists (see
 [Failure Mode Summary](./342-failure-mode-pages.mdx#failure-mode-summary)):
 
-- the erodibility coefficient k<sub>d</sub>, the critical shear stress τ<sub>c</sub> and Manning's roughness coefficient n, when a distribution is
-  chosen;
+- the erodibility coefficient k<sub>d</sub>, the critical shear stress τ<sub>c</sub>, Manning's roughness coefficient n and, for riprap, the
+  coefficient of uniformity C<sub>u</sub> and specific gravity G<sub>s</sub>, when a distribution is chosen;
 - the downstream shell material, when it differs from the drawing default;
 - the max overtopping depth evaluated, when a value is entered. It needs a justification only when it is below the default and the system response
   at that depth is less than 1.0.
@@ -283,6 +293,8 @@ for the value shown.
       'Required input',
       'Required input',
       'Required input',
+      'Required input',
+      'Required input',
       'Error',
       'Error',
       'Error',
@@ -296,7 +308,11 @@ for the value shown.
       'Error',
       'Error',
       'Error',
-      'Warning',
+      'Error',
+      'Error',
+      'Error',
+      'Error',
+      'Error',
       'Warning',
       'Warning',
       'Warning',
@@ -311,6 +327,8 @@ for the value shown.
       "The selected cross section '[name]' has no slope value on its first downstream face segment. Complete it on the Dam Information page.",
       "The selected cross section '[name]' has no bottom elevation on its last downstream face segment, so the downstream toe cannot be determined. Complete it on the Dam Information page.",
       'Select the downstream slope protection cover on the Dam Information page.',
+      'Enter the riprap D50 for the downstream slope protection on the Dam Information page.',
+      'Enter the riprap thickness for the downstream slope protection on the Dam Information page.',
       'Select the downstream shell material.',
       'The selected downstream shell material no longer has a USCS classification. Update it on the Dam Information page, or choose a different material.',
       'Base overtopping duration is required',
@@ -321,6 +339,11 @@ for the value shown.
       'Downstream slope must be greater than zero. Check the cross section geometry on the Dam Information page.',
       'Base overtopping duration must be between 0.1 and 500 hours',
       'Max overtopping depth evaluated must be between 0.1 and 100 ft',
+      'The riprap D50 must be greater than zero. Correct it on the Dam Information page.',
+      'The riprap thickness must be greater than zero. Correct it on the Dam Information page.',
+      'The coefficient of uniformity must be at least 1.',
+      'The specific gravity must be at least 1.',
+      '[Parameter]: choose a Uniform, Triangular, PERT or Normal distribution.',
       '[Parameter]: minimum must be greater than zero',
       '[Parameter]: minimum must be less than maximum',
       '[Parameter]: most likely value must be between minimum and maximum',
@@ -330,13 +353,14 @@ for the value shown.
       "[Parameter]: '[type]' is not a supported distribution kind. Choose PERT, Triangular, Uniform, or Normal.",
       'Downstream slope is steeper than 1H:1V, which is unusually steep for an earth embankment. Verify the value.',
       'The selected downstream shell material is no longer used in [the cross section]. Confirm it still represents the embankment, or choose a material from the drawing.',
-      'Downstream slope protection is riprap. The overtopping model does not yet account for riprap removal, so the analysis assumes no slope protection.',
       'Base overtopping duration exceeds 168 hours (one week). Verify the value.',
       'The annual exceedance probability of the top-of-dam loading for this cross section is less frequent than 1.00E-07, based on the flood hazard curve. The annual probability for this failure mode will be less than 1.00E-07 and can be considered for exclusion.',
       'The flood hazard curve ends at [elevation], below the top of dam at [elevation] ([the cross section]). DST cannot determine whether this failure mode presents an unacceptable risk. The annual probability of failure is still calculated as zero.',
     ],
   ]}
 />
+
+The page can also list warnings that the overtopping model reports about its inputs.
 
 ## Common Problems
 
@@ -354,7 +378,8 @@ Problems every failure mode page shares, such as no usable cross sections or a r
           <p>
             PFM-01 needs a complete embankment cross section, a downstream shell material and the overtopping duration on this page. It also needs
             the downstream slope protection cover on the Dam Information page ("Select the downstream slope protection cover on the Dam Information
-            page."). The page messages list whichever is missing.
+            page."), and for riprap, its D<sub>50</sub> and thickness ("Enter the riprap thickness for the downstream slope protection on the Dam
+            Information page."). The page messages list whichever is missing.
           </p>
         </>
       ),
@@ -402,17 +427,6 @@ Problems every failure mode page shares, such as no usable cross sections or a r
             The flood hazard curve does not reach the top of dam, so DST cannot evaluate overtopping and calculates the annual probability of failure
             as zero. Extend the curve on the <Link to="/docs/web-applications/dst/users-guide/v1.0/flood-hazard">Flood Hazard</Link> page
             when the data allow.
-          </p>
-        </>
-      ),
-    },
-    {
-      title: 'A riprap warning appears',
-      child: (
-        <>
-          <p>
-            The model does not account for riprap removal, so the analysis assumes no slope protection. No action is needed unless the slope
-            protection on the Dam Information page is wrong.
           </p>
         </>
       ),
