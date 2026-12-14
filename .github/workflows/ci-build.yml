@@ -42,6 +42,11 @@ jobs:
             core.setOutput('number', String(n));
             core.setOutput('sha', pr.head.sha);
             core.setOutput('repository', pr.head.repo.full_name);
+            // Files the PR adds or changes, for the media check. Written outside the
+            // workspace because checkout cleans it.
+            const files = await github.paginate(github.rest.pulls.listFiles, {...context.repo, pull_number:n, per_page:100});
+            require('fs').writeFileSync(`${process.env.RUNNER_TEMP}/changed-files.txt`,
+              files.filter((f) => f.status !== 'removed').map((f) => f.filename).join('\n'));
       - uses: actions/checkout@v4
         with:
           repository: ${{ steps.pr.outputs.repository }}
@@ -53,12 +58,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:review --if-present
+      - name: Check media
+        run: node scripts/checkMedia.js --files "$RUNNER_TEMP/changed-files.txt"
       - name: Build preview
         run: npm run build
         env:
           DOCUSAURUS_URL: https://usace-rmc.github.io
           DOCUSAURUS_BASE_URL: /RMC-Software-Documentation-Previews/pr-${{ steps.pr.outputs.number }}/
           DOCUSAURUS_IS_PREVIEW: 'true'
+      - name: Check built site size
+        run: node scripts/checkMedia.js --build build
       - uses: actions/upload-artifact@v4
         with:
           name: preview-${{ steps.pr.outputs.number }}-${{ steps.pr.outputs.sha }}
