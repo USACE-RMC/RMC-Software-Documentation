@@ -3,13 +3,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { select, validateArtifact, cleanupList, forgetPreviews, cleanup } = require('../scripts/review/preview');
+const { select, validateArtifact, cleanupList, forgetPreviews, cleanup, trimArtifact, notFoundPage } = require('../scripts/review/preview');
 const { Controller } = require('../scripts/review/controller');
 const { identity, synchronizeBuilds } = require('../scripts/review/builds');
 
 const sha = 'a'.repeat(40);
 test('preview selection rejects failed builds, obsolete revisions and wrong run identity', async () => {
-  const store = { data: { prs: { 1: {}, 2: {}, 3: {} } } };
+  const store = { data: { prs: { 1: { previewOn: true }, 2: { previewOn: true }, 3: { previewOn: true } } } };
   const api = {
     root: '/repo',
     async request(method, p) {
@@ -26,7 +26,7 @@ test('preview selection rejects failed builds, obsolete revisions and wrong run 
       return { number: 2, state: 'open', head: { sha } };
     },
   };
-  assert.deepEqual(await select(api, store, {}), { number: 2, sha, run: 4, artifact: 42 });
+  assert.deepEqual(await select(api, store, {}), { number: 2, sha, run: 4, artifact: 42, document: '' });
   store.data.prs[2].preview = { sha, stale: false };
   assert.equal(await select(api, store, {}), null);
 });
@@ -90,7 +90,11 @@ test('review activation starts when requested, then ready requests deduplicate',
 });
 
 test('latest failed rerun blocks an earlier successful build without blocking other previews', async () => {
-  const states = { 1: { number: 1, preview: { sha, stale: false } }, 2: { number: 2 }, 3: { number: 3 } };
+  const states = {
+    1: { number: 1, previewOn: true, preview: { sha, stale: false } },
+    2: { number: 2, previewOn: true },
+    3: { number: 3, previewOn: true },
+  };
   const store = { data: { prs: states }, async save() {} };
   const statuses = [];
   const api = {
@@ -122,7 +126,7 @@ test('latest failed rerun blocks an earlier successful build without blocking ot
   await synchronizeBuilds(api, store);
   assert.equal(statuses.length, 3);
   states[3].failedPreview = '4:14';
-  assert.deepEqual(await select(api, store, {}), { number: 2, sha, run: 3, artifact: 13 });
+  assert.deepEqual(await select(api, store, {}), { number: 2, sha, run: 3, artifact: 13, document: '' });
 });
 
 test('dispatch build identity is bound to main and the exact requested PR revision', () => {
@@ -167,7 +171,100 @@ test('cleanup removes a preview too large for buffered git output and keeps the 
   run(site, 'branch', '--set-upstream-to=origin/gh-pages');
   cleanup(site, [1]);
   const tree = require('node:child_process').execFileSync('git', ['ls-tree', '--name-only', 'gh-pages'], { cwd: remote }).toString().trim();
-  assert.equal(tree, 'pr-2');
+  assert.equal(tree, '404.html\npr-2');
   cleanup(site, [1]); // nothing left to remove: no empty commit, no error
   fs.rmSync(work, { recursive: true, force: true });
+});
+
+test('preview selection skips PRs whose preview is off and names the document to keep', async () => {
+  const runs = [{ id: 7, conclusion: 'success', event: 'pull_request', head_sha: sha, pull_requests: [{ number: 5 }] }];
+  const api = {
+    root: '/repo',
+    async request(method, p) {
+      if (p.includes('/workflows/')) return { workflow_runs: runs };
+      if (p.includes('/artifacts')) return { artifacts: [{ id: 9, name: `preview-5-${sha}` }] };
+      return { number: 5, state: 'open', head: { sha } };
+    },
+  };
+  const store = { data: { prs: { 5: { previewOn: false, previewDocument: 'a/manual' } } } };
+  assert.equal(await select(api, store, {}), null);
+  store.data.prs[5].previewOn = true;
+  assert.deepEqual(await select(api, store, {}), { number: 5, sha, run: 7, artifact: 9, document: 'a/manual' });
+});
+
+test('cleanup removes an open PR preview once it is switched off', async () => {
+  const api = { root: '/repo', request: async () => ({ state: 'open' }) };
+  const store = {
+    data: {
+      prs: {
+        1: { number: 1, kind: 'content', previewOn: false, preview: { sha } },
+        2: { number: 2, kind: 'content', previewOn: false },
+        3: { number: 3, kind: 'content', previewOn: true, preview: { sha } },
+      },
+      sessions: {},
+    },
+  };
+  assert.deepEqual(await cleanupList(api, store), [1]);
+});
+
+test('a trimmed preview keeps the shell, its document and the media its pages link to', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'review-trim-'));
+  const files = {
+    'index.html': 'home',
+    'assets/js/main.js': 'js',
+    'desktop-applications/index.html': 'landing',
+    'docs/a/manual/v1.0/intro/index.html': '<img src="/pr/figures/a/manual/v1.0/one.png"><img src="/pr/figures/c/shared/v1.0/logo.png">',
+    'docs/a/manual/v1.1/intro/index.html': '<img src="/pr/figures\\a\\old\\v1.0\\x.png">',
+    'docs/a/other/v1.0/intro/index.html': 'other',
+    'docs/b/manual/v1.0/intro/index.html': 'other document',
+    'figures/a/manual/v1.0/one.png': '1',
+    'figures/a/manual/v1.0/unlinked.png': 'kept: same document',
+    'figures/a/old/v1.0/x.png': 'linked with backslashes',
+    'figures/c/shared/v1.0/logo.png': 'linked',
+    'figures/b/manual/v1.0/two.png': 'removed',
+    'videos/b/manual/v1.0/clip.mp4': 'removed',
+    'source-documents/b/report.pdf': 'removed',
+    'counters/a.json': '{}',
+  };
+  for (const [name, content] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
+    fs.writeFileSync(path.join(dir, name), content);
+  }
+  try {
+    trimArtifact(dir, 'a/manual');
+    const kept = (name) => fs.existsSync(path.join(dir, name));
+    for (const name of [
+      'index.html',
+      'assets/js/main.js',
+      'desktop-applications/index.html',
+      'docs/a/manual/v1.0/intro/index.html',
+      'docs/a/manual/v1.1/intro/index.html',
+      'figures/a/manual/v1.0/one.png',
+      'figures/a/manual/v1.0/unlinked.png',
+      'figures/a/old/v1.0/x.png',
+      'figures/c/shared/v1.0/logo.png',
+      'counters/a.json',
+    ])
+      assert.equal(kept(name), true, name);
+    for (const name of ['docs/a/other', 'docs/b', 'figures/b/manual/v1.0/two.png', 'videos/b/manual/v1.0/clip.mp4', 'source-documents/b/report.pdf'])
+      assert.equal(kept(name), false, name);
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'preview-scope.json'), 'utf8')).document, 'a/manual');
+    assert.throws(() => trimArtifact(dir, '../escape'), /Invalid document location/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the previews 404 page sends a missing preview page to the same page on the live site', () => {
+  const script = notFoundPage().match(/<script>([\s\S]*?)<\/script>/)[1];
+  const open = (pathname) => {
+    let target = null;
+    new Function('location', script)({ pathname, search: '?q', hash: '#h', replace: (url) => (target = url) });
+    return target;
+  };
+  assert.equal(
+    open('/RMC-Software-Documentation-Previews/pr-12/docs/b/manual/v1.0/intro/'),
+    'https://usace-rmc.github.io/RMC-Software-Documentation/docs/b/manual/v1.0/intro/?q#h',
+  );
+  assert.equal(open('/RMC-Software-Documentation-Previews/unrelated'), null);
 });
