@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { select, validateArtifact, cleanupList, forgetPreviews } = require('../scripts/review/preview');
+const { select, validateArtifact, cleanupList, forgetPreviews, cleanup } = require('../scripts/review/preview');
 const { Controller } = require('../scripts/review/controller');
 const { identity, synchronizeBuilds } = require('../scripts/review/builds');
 
@@ -142,4 +142,32 @@ test('cleanup forgets removed previews so reopened PRs can republish without los
   assert.equal(state.stages.peer.status, 'approved');
   assert.deepEqual(state.history, ['approval']);
   assert.equal(other.preview.sha, sha);
+});
+
+test('cleanup removes a preview too large for buffered git output and keeps the others', () => {
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'preview-cleanup-'));
+  const run = (cwd, ...args) => require('node:child_process').execFileSync('git', args, { cwd, stdio: 'ignore' });
+  const remote = path.join(work, 'remote.git'),
+    site = path.join(work, 'site');
+  run(work, 'init', '--bare', '--initial-branch=gh-pages', remote);
+  run(work, 'clone', remote, site);
+  run(site, 'config', 'user.name', 'test');
+  run(site, 'config', 'user.email', 'test@example.com');
+  run(site, 'config', 'core.autocrlf', 'false');
+  // About 1.5 MB of "delete mode" lines, past execFileSync's 1 MB default buffer.
+  const dir = path.join(site, 'pr-1', 'assets', 'js');
+  fs.mkdirSync(dir, { recursive: true });
+  const stem = 'x'.repeat(90);
+  for (let i = 0; i < 12000; i++) fs.writeFileSync(path.join(dir, `${stem}-${i}.js`), '');
+  fs.mkdirSync(path.join(site, 'pr-2'));
+  fs.writeFileSync(path.join(site, 'pr-2', 'index.html'), 'kept');
+  run(site, 'add', '--all');
+  run(site, 'commit', '-q', '-m', 'seed');
+  run(site, 'push', '-q', 'origin', 'gh-pages');
+  run(site, 'branch', '--set-upstream-to=origin/gh-pages');
+  cleanup(site, [1]);
+  const tree = require('node:child_process').execFileSync('git', ['ls-tree', '--name-only', 'gh-pages'], { cwd: remote }).toString().trim();
+  assert.equal(tree, 'pr-2');
+  cleanup(site, [1]); // nothing left to remove: no empty commit, no error
+  fs.rmSync(work, { recursive: true, force: true });
 });

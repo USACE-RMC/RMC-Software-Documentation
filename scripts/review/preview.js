@@ -1,7 +1,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 const { GitHub, Store } = require('./github');
 const { Controller, shouldRetainPreview } = require('./controller');
 const { latestBuilds, artifactFor } = require('./builds');
@@ -81,9 +81,13 @@ function cleanup(directory, numbers) {
     if (path.dirname(target) !== root) throw Error('Unsafe cleanup target');
     fs.rmSync(target, { recursive: true, force: true });
   }
-  const git = (...args) => execFileSync('git', args, { cwd: root, stdio: 'pipe' }).toString();
+  // Removing a preview stages tens of thousands of deletions. Git's output is passed
+  // straight through instead of buffered, which overflowed (ENOBUFS) on large previews.
+  const git = (...args) => execFileSync('git', args, { cwd: root, stdio: ['ignore', 'inherit', 'inherit'] });
   git('add', '--all');
-  if (!git('diff', '--cached', '--name-only').trim()) return;
+  const staged = spawnSync('git', ['diff', '--cached', '--quiet'], { cwd: root, stdio: 'ignore' });
+  if (staged.status === 0) return;
+  if (staged.status !== 1) throw Error('Could not check staged preview deletions');
   git(
     '-c',
     'user.name=github-actions[bot]',
