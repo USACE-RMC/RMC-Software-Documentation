@@ -46,6 +46,12 @@ test('scope attributes supported asset roots and catches asset-only multi-docume
   assert.deepEqual(scope.documents, ['a/manual', 'b/manual']);
   assert.deepEqual(documentScope(['static/files/a/manual/data.zip'], registry).documents, ['a/manual']);
   assert.deepEqual(documentScope(['static/downloads/b/manual/report.pdf'], registry).documents, ['b/manual']);
+  assert.deepEqual(documentScope(['static/videos/a/manual/v1.0/clip.mp4'], registry).documents, ['a/manual']);
+  assert.deepEqual(documentScope(['conversion-sources/b/manual/v1.0/source.docx'], registry).documents, ['b/manual']);
+  assert.deepEqual(documentScope(['conversion-sources/not-registered/source.pdf'], registry).unknown, [
+    'conversion-sources/not-registered/source.pdf',
+  ]);
+  assert.deepEqual(documentScope(['static/source-documents/c/report.pdf'], registry).code, ['static/source-documents/c/report.pdf']);
   assert.deepEqual(documentScope(['static/figures/not-registered/image.png'], registry).unknown, ['static/figures/not-registered/image.png']);
   assert.deepEqual(documentScope(['static/css/site.css'], registry).code, ['static/css/site.css']);
 });
@@ -88,4 +94,12 @@ test('publication accepts only selected document asset roots', () => {
     /outside/i,
   );
   assert.throws(() => publicationChanges(original, { ...reviewed, 'static/site.css': 'foreign' }, original, 'a/manual'), /outside/i);
+});
+
+test('document scope covers videos and conversion sources but not other documents or published downloads', () => {
+  const { inScope } = require('../scripts/review/documents');
+  assert.equal(inScope('static/videos/a/manual/v1.0/clip.mp4', 'a/manual'), true);
+  assert.equal(inScope('conversion-sources/a/manual/v1.0/source.docx', 'a/manual'), true);
+  assert.equal(inScope('conversion-sources/b/manual/v1.0/source.docx', 'a/manual'), false);
+  assert.equal(inScope('static/source-documents/a/manual/report.pdf', 'a/manual'), false);
 });

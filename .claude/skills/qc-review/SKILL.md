@@ -46,7 +46,7 @@ From the provided MDX file path, automatically derive:
 1. **MDX_DIR**: The parent folder containing the MDX file (the version folder, e.g., `v1.0/`)
 2. **All MDX files**: All `.mdx` files in `MDX_DIR` to review
 3. **DOC_ROOT**: The path up to but not including the version folder
-4. **Source PDF** (Levels 2 & 3): Replace `docs/` with `static/source-documents/`, same path structure — find the `.pdf` file
+4. **Source PDF** (Levels 2 & 3): Replace `docs/` with `conversion-sources/`, same path structure — find the `.pdf` file
 5. **Bibliography** (Levels 2 & 3): Replace `docs/` with `static/bibliographies/`, same path structure — find the `bib.json` file
 6. **QC output path**: Replace `docs/` with `qc/reports/`, same path structure
 
@@ -57,7 +57,7 @@ Given: `docs/toolbox-technical-manuals/internal-erosion-suite/backward-erosion-p
 ```
 MDX_DIR:      docs/toolbox-technical-manuals/internal-erosion-suite/backward-erosion-piping-progression/v1.0/
 DOC_ROOT:     docs/toolbox-technical-manuals/internal-erosion-suite/backward-erosion-piping-progression
-SOURCE PDF:   static/source-documents/toolbox-technical-manuals/internal-erosion-suite/backward-erosion-piping-progression/v1.0/*.pdf
+SOURCE PDF:   conversion-sources/toolbox-technical-manuals/internal-erosion-suite/backward-erosion-piping-progression/v1.0/*.pdf
 BIBLIOGRAPHY: static/bibliographies/toolbox-technical-manuals/internal-erosion-suite/backward-erosion-piping-progression/v1.0/bib.json
 QC OUTPUT:    qc/reports/toolbox-technical-manuals/internal-erosion-suite/backward-erosion-piping-progression/v1.0/
 ```

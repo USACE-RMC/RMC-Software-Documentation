@@ -40,7 +40,10 @@ function flipDraft(source, location) {
   if (!values.draft) return source;
   return source.slice(0, positions.draft.start) + 'false' + source.slice(positions.draft.end);
 }
-const ASSET_ROOTS = ['figures', 'bibliographies', 'files', 'downloads'];
+// Folders whose next path segments name the owning document (its doc_location).
+// conversion-sources/ holds the Word or PDF files a document was converted from;
+// it sits outside static/ so it is never published.
+const ASSET_ROOTS = ['static/figures/', 'static/bibliographies/', 'static/files/', 'static/downloads/', 'static/videos/', 'conversion-sources/'];
 function registryMap(source) {
   const result = new Map();
   for (const entry of readRegistry(source)) {
@@ -73,9 +76,8 @@ function registryChanges(beforeSource, afterSource) {
 }
 function assetOwner(filename, locations) {
   for (const root of ASSET_ROOTS) {
-    const prefix = `static/${root}/`;
-    if (!filename.startsWith(prefix)) continue;
-    const path = filename.slice(prefix.length);
+    if (!filename.startsWith(root)) continue;
+    const path = filename.slice(root.length);
     return locations.find((location) => path.startsWith(`${location}/`)) || null;
   }
   return undefined;
@@ -99,18 +101,18 @@ function documentScope(files, registry) {
         if (version) documents.add(version[1]);
         else unknown.push(filename);
       }
-    } else if (filename.startsWith('static/')) {
+    } else if (filename !== 'src/docConfig.js') {
       const owner = assetOwner(filename, locations);
       if (owner) documents.add(owner);
       else if (owner === null) unknown.push(filename);
       else code.push(filename);
-    } else if (filename !== 'src/docConfig.js') code.push(filename);
+    }
   }
   return { documents: [...documents].sort(), unknown, code };
 }
 function inScope(path, location) {
   const selected = validLocation(location);
-  return path.startsWith(`docs/${selected}/`) || ASSET_ROOTS.some((root) => path.startsWith(`static/${root}/${selected}/`));
+  return path.startsWith(`docs/${selected}/`) || ASSET_ROOTS.some((root) => path.startsWith(`${root}${selected}/`));
 }
 function publicationChanges(original, reviewed, main, location) {
   const changes = {};

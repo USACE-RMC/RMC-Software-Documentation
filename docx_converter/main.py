@@ -41,7 +41,7 @@ NAVDOC = r"desktop-applications/lifesim/technical-reference-manual"
 if environment == "production":
     # PRODUCTION ENVIRONMENT - outputs directly to final locations
     # DOCX_PATH: Full path to the source Word document
-    DOCX_PATH = r"C:\Karen\Repositories\RMC-Software-Documentation\static\source-documents\desktop-applications\lifesim\technical-reference-manual\v1.0\LifeSim_Technical_Reference_Manual_kwm_forWebsiteFormat.docx"
+    DOCX_PATH = r"C:\Karen\Repositories\RMC-Software-Documentation\conversion-sources\desktop-applications\lifesim\technical-reference-manual\v1.0\LifeSim_Technical_Reference_Manual_kwm_forWebsiteFormat.docx"
 
     # BIB_PATH: Full path to the bib.json bibliography file
     BIB_PATH = r"C:\Karen\Repositories\RMC-Software-Documentation\static\bibliographies\desktop-applications\lifesim\technical-reference-manual\v1.0\bib.json"
@@ -55,7 +55,7 @@ if environment == "production":
 else:
     # DEVELOPMENT ENVIRONMENT - outputs to temporary location for testing
     # DOCX_PATH: Full path to the source Word document (typically same as production)
-    DOCX_PATH = r"C:\Karen\Repositories\RMC-Software-Documentation\static\source-documents\desktop-applications\lifesim\technical-reference-manual\v1.0\LifeSim_Technical_Reference_Manual_kwm_forWebsiteFormat.docx"
+    DOCX_PATH = r"C:\Karen\Repositories\RMC-Software-Documentation\conversion-sources\desktop-applications\lifesim\technical-reference-manual\v1.0\LifeSim_Technical_Reference_Manual_kwm_forWebsiteFormat.docx"
 
     # BIB_PATH: Full path to the bib.json bibliography file (typically same as production)
     BIB_PATH = r"C:\Karen\Repositories\RMC-Software-Documentation\static\bibliographies\desktop-applications\lifesim\technical-reference-manual\v1.0\bib.json"
