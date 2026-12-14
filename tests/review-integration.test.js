@@ -525,3 +525,63 @@ test('published reconciliation retries review closure after a transient failure'
   await reconcilePublished(api, store, 'deployed-final');
   assert.equal(api.prs[22].state, 'closed');
 });
+
+function authorComment(id, body, login = 'writer') {
+  return { id, body, user: { login, type: 'User' }, created_at: '2026-09-09T00:00:00Z', updated_at: '2026-09-09T00:00:00Z' };
+}
+async function post(api, store, number, comment) {
+  (api.comments[number] ||= []).push(comment);
+  await new Controller(api, store).event('issue_comment', { action: 'created', issue: { number, pull_request: {} }, comment, sender: comment.user });
+}
+
+test('an author can switch a document preview off and back on, which requests a build', async () => {
+  const api = new FakeGitHub(),
+    store = await storeFor(api),
+    pr = pull(20);
+  api.prs[20] = pr;
+  api.prFiles[20] = [{ filename: 'docs/a/manual/v1.0/01.mdx' }];
+  api.files[`${pr.head.sha}:src/docConfig.js`] = REGISTRY;
+  api.files['main:src/docConfig.js'] = REGISTRY;
+  await new Controller(api, store).reconcile();
+  assert.equal(store.data.prs[20].previewOn, true);
+  assert.equal(store.data.prs[20].previewDocument, 'a/manual');
+  assert.ok(pr.labels.some((l) => l.name === 'preview:on'));
+
+  await post(api, store, 20, authorComment(30, '/review preview off'));
+  assert.equal(store.data.prs[20].previewOn, false);
+  assert.ok(pr.labels.some((l) => l.name === 'preview:off'));
+  assert.match(api.comments[20].find((c) => c.body.includes('review-summary-v2')).body, /Preview:\*\* off/);
+
+  await post(api, store, 20, authorComment(31, '/review preview on'));
+  assert.equal(store.data.prs[20].previewOn, true);
+  assert.deepEqual(api.dispatches.at(-1), { ref: 'main', inputs: { pr: '20', sha: pr.head.sha } });
+});
+
+test('preview on is refused for a PR that changes no document, with a reason posted', async () => {
+  const api = new FakeGitHub(),
+    store = await storeFor(api),
+    pr = pull(21);
+  api.prs[21] = pr;
+  api.prFiles[21] = [{ filename: 'src/components/Figure.js' }];
+  api.files[`${pr.head.sha}:src/docConfig.js`] = REGISTRY;
+  api.files['main:src/docConfig.js'] = REGISTRY;
+  await post(api, store, 21, authorComment(32, '/review preview on'));
+  assert.equal(store.data.prs[21].previewOn, false);
+  assert.equal(store.data.prs[21].previewChoice, undefined);
+  assert.equal(api.dispatches.length, 0);
+  assert.ok(api.comments[21].some((c) => c.body.includes('changes no document')));
+});
+
+test('people who are not authors or administrators cannot change the preview', async () => {
+  const api = new FakeGitHub(),
+    store = await storeFor(api),
+    pr = pull(22);
+  api.prs[22] = pr;
+  api.prFiles[22] = [{ filename: 'docs/a/manual/v1.0/01.mdx' }];
+  api.files[`${pr.head.sha}:src/docConfig.js`] = REGISTRY;
+  api.files['main:src/docConfig.js'] = REGISTRY;
+  await new Controller(api, store).reconcile();
+  await post(api, store, 22, authorComment(33, '/review preview off', 'outsider'));
+  await new Controller(api, store).reconcile();
+  assert.equal(store.data.prs[22].previewOn, true);
+});
