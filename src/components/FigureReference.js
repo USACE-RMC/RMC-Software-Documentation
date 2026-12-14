@@ -1,4 +1,5 @@
 import useBaseUrl from '@docusaurus/useBaseUrl';
+import mediaPath from '../utils/mediaPath';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useReportId } from '../contexts/ReportIdContext';
 import '../css/custom.css';
@@ -76,7 +77,7 @@ const FigReference = ({ figKey, suffix }) => {
 
   if (!figInfo) return <span className="font-usace text-normal whitespace-nowrap">Figure</span>;
 
-  const imgSrc = figInfo.src ? `${staticBase}${figInfo.src.replace(/^\//, '')}` : '';
+  const imgSrc = figInfo.src ? `${staticBase}${mediaPath(figInfo.src).replace(/^\//, '')}` : '';
 
   return (
     <span className="relative inline whitespace-nowrap" onMouseEnter={handleEnter} onMouseLeave={handleLeave}>
