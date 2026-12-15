@@ -597,6 +597,16 @@ import Figure from '@site/src/components/Figure';
 
 See [React Components](./07-react-components.mdx) for full documentation.
 
+:::tip Keep figures 2400 px wide or less
+The site never shows a figure wider than about 1,200 pixels, so 2,400 pixels still looks sharp on high-resolution screens and in the zoom view. Anything wider only adds to the site's size. Shrink a wider figure before committing it:
+
+```bash
+npm run cap-figures -- static/figures/<path>/figure1.png
+```
+
+You can also pass a folder to cap every figure in it. The PR build checks each figure you add or change and fails if one is wider than 2,400 pixels. It also fails on files over 25 MB and on Office lock files (`~$name.docx`).
+:::
+
 #### Videos and GIFs
 
 For numbered video embeds with captions, use the `Video` component:
@@ -626,7 +636,9 @@ Screen-capture files are often much larger than they need to be. Before adding a
 npm run compress-video -- static/figures/<path>/your-video.mp4
 ```
 
-This re-encodes the file in place (so your `<Video src>` path stays the same) and preserves the untouched original beside it as `your-video-raw.mp4`. The `*-raw.*` originals are gitignored — kept locally as a backup, never committed or deployed. Add `--audio` to keep an audio track (dropped by default) or `--crf <n>` to adjust quality.
+This re-encodes the file in place (so your `<Video src>` path stays the same) and preserves the untouched original beside it as `your-video-raw.mp4`. The `*-raw.*` originals are gitignored — kept locally as a backup, never committed or deployed. Add `--audio` to keep an audio track (dropped by default) or `--crf <n>` (0–26) to raise quality.
+
+The tool holds every video to a quality floor. It keeps the recorded size, never goes above CRF 26, and compares the result with the original frame by frame. If the match (SSIM) scores below 0.985, it re-encodes at higher quality until it passes.
 :::
 
 :::tip Add a poster frame

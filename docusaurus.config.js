@@ -77,6 +77,7 @@ export default {
     normalizeDriveLetter(require.resolve('./src/clientModules/scrollToAnchor.js')),
     normalizeDriveLetter(require.resolve('./src/clientModules/tableScrollCue.js')),
     normalizeDriveLetter(require.resolve('./src/clientModules/tooltip.js')),
+    normalizeDriveLetter(require.resolve('./src/clientModules/previewScope.js')),
   ],
 
   presets: [

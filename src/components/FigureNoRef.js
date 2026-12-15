@@ -1,4 +1,5 @@
 import useBaseUrl from '@docusaurus/useBaseUrl';
+import mediaPath from '../utils/mediaPath';
 import imageDimensions from '../imageDimensions';
 import ZoomableImage from './ZoomableImage';
 import '../css/custom.css';
@@ -8,7 +9,7 @@ const FigureNoRef = ({ src, alt, width = '80%', background = 'filled', zoom = tr
 
   const normalizedSrc = src.replace(/^\//, '');
   const dims = imageDimensions[normalizedSrc];
-  const imgUrl = useBaseUrl(src);
+  const imgUrl = useBaseUrl(mediaPath(src));
 
   return (
     <figure className="my-[1em] ml-0 mr-auto w-full justify-items-start border-y border-border-color py-5">

@@ -1,4 +1,5 @@
 import useBaseUrl from '@docusaurus/useBaseUrl';
+import mediaPath from '../utils/mediaPath';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useReportId } from '../contexts/ReportIdContext';
@@ -56,7 +57,7 @@ const AnnotatedFigure = ({
 }) => {
   const reportId = useReportId();
   const countersBase = useBaseUrl('counters/');
-  const imgUrl = useBaseUrl(src);
+  const imgUrl = useBaseUrl(mediaPath(src));
   const [figNumber, setFigNumber] = useState(null);
   const [tableNumber, setTableNumber] = useState(null);
   const frameRef = useRef(null);

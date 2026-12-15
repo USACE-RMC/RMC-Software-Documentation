@@ -1,4 +1,5 @@
 import useBaseUrl from '@docusaurus/useBaseUrl';
+import mediaPath from '../utils/mediaPath';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import { useEffect, useRef, useState } from 'react';
 import { useReportId } from '../contexts/ReportIdContext';
@@ -36,7 +37,7 @@ const Video = ({
   // Register the anchor so Docusaurus's broken-anchor check (and VideoReference links) can see it.
   useBrokenLinks().collectAnchor(figureId);
 
-  const resolveAsset = (p) => (p ? `${assetsBase}${String(p).replace(/^\//, '')}` : undefined);
+  const resolveAsset = (p) => (p ? `${assetsBase}${mediaPath(String(p)).replace(/^\//, '')}` : undefined);
   const stripSlash = (p) => String(p || '').replace(/^\//, '');
 
   // Poster: an explicit `poster` prop wins. Otherwise use "<clip>-poster.jpg" (or .png) next to the

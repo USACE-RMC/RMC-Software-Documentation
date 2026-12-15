@@ -53,6 +53,12 @@ jobs:
       - name: Validate static artifact
         if: steps.preview.outputs.number != ''
         run: node scripts/review/preview.js validate preview-artifact
+      # Keep the site shell plus the PR's own document; other documents link to the live site.
+      - name: Trim preview to the PR's document
+        if: steps.preview.outputs.number != ''
+        run: node scripts/review/preview.js trim preview-artifact "$PREVIEW_DOCUMENT"
+        env:
+          PREVIEW_DOCUMENT: ${{ steps.preview.outputs.document }}
       - uses: peaceiris/actions-gh-pages@v4
         if: steps.preview.outputs.number != ''
         with:
@@ -61,7 +67,8 @@ jobs:
           publish_branch: gh-pages
           publish_dir: preview-artifact
           destination_dir: pr-${{ steps.preview.outputs.number }}
-          keep_files: true
+          # Replace only this PR's folder so files from earlier builds don't pile up.
+          keep_files: false
       - name: Update persistent review summary
         if: always()
         run: node scripts/review/preview.js record

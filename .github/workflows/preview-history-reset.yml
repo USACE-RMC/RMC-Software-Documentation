@@ -1,0 +1,33 @@
+name: Reset Preview History
+# Every preview publish commits a full site build to the previews repository's gh-pages
+# branch, so its history keeps growing after old previews are removed. Once a week this
+# replaces that history with a single commit of the current files. Live previews don't change.
+on:
+  schedule:
+    - cron: '0 6 * * 0' # Sundays, 06:00 UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    environment: review-control
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v4
+        with:
+          repository: usace-rmc/RMC-Software-Documentation-Previews
+          ref: gh-pages
+          fetch-depth: 1
+          ssh-key: ${{ secrets.PREVIEW_DEPLOY_KEY }}
+          path: preview-site
+      # The push uses a lease, so if a preview is published while this runs the reset is
+      # skipped instead of dropping that preview. The next weekly run tries again.
+      - name: Replace gh-pages history with one commit
+        run: node scripts/review/preview-history.js preview-site

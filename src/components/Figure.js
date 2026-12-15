@@ -1,4 +1,5 @@
 import useBaseUrl from '@docusaurus/useBaseUrl';
+import mediaPath from '../utils/mediaPath';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import { useEffect, useState } from 'react';
 import { useReportId } from '../contexts/ReportIdContext'; // Import the context hook to retrieve the reportId
@@ -9,7 +10,7 @@ import '../css/custom.css';
 const Figure = ({ figKey, src, alt, caption, width = '80%', background = 'filled', id, zoom = true }) => {
   const [figInfo, setFigInfo] = useState(null);
   const reportId = useReportId(); // Get the reportId from the context
-  const imgUrl = useBaseUrl(src);
+  const imgUrl = useBaseUrl(mediaPath(src));
   const countersBase = useBaseUrl('counters/');
 
   // If id is not passed, fall back to figKey

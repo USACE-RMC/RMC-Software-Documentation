@@ -7,6 +7,11 @@
  * Strategy:
  *   - Quality-based H.264 encode (CRF) so bitrate is derived from the content,
  *     not a fixed number. This is what actually shrinks over-encoded clips.
+ *   - Quality floor: CRF can't go above 26 (the approved setting), and the
+ *     video keeps its recorded size. After encoding, the result is compared with the original
+ *     frame by frame (SSIM). If it scores below 0.985 the clip is re-encoded at
+ *     a lower CRF (higher quality), down to CRF 18, so a video never ships
+ *     looking worse than the approved floor.
  *   - The clean filename always becomes the compressed, web-ready version (so it
  *     can be referenced directly in MDX). The untouched original is preserved
  *     alongside it with a "-raw" suffix, which .gitignore keeps out of git and
@@ -22,7 +27,7 @@
  *
  * Options:
  *   --audio        Keep the audio track (re-encoded to AAC ~96k). Default: drop.
- *   --crf <n>      Quality (0-51, lower = better/larger). Default: 26.
+ *   --crf <n>      Quality (0-26, lower = better/larger). Default and maximum: 26.
  *   --help         Show this help.
  */
 
@@ -35,6 +40,17 @@ const ffmpegPath = require('ffmpeg-static');
 // Extensions we accept as input. Output is always .mp4 (the clean web file).
 const VIDEO_EXTS = ['.mp4', '.mov', '.m4v', '.webm', '.mkv', '.avi'];
 const RAW_SUFFIX = '-raw';
+
+// Lowest acceptable SSIM between the original and the compressed clip. The approved
+// re-encode of all 69 DST User's Guide clips at CRF 26 scored 0.9874 at worst and was
+// judged visually identical; 0.985 leaves a small margin below that.
+const SSIM_FLOOR = 0.985;
+const MIN_CRF = 18;
+// Highest CRF allowed. CRF 26 at the recording's own size is the approved floor; SSIM
+// alone can't enforce it, because a mostly still screen recording scores well even when
+// moving text is blurred.
+const MAX_CRF = 26;
+const CRF_STEP = 2;
 
 // ---------------------------------------------------------------------------
 // Argument parsing
@@ -52,8 +68,8 @@ function parseArgs(argv) {
       opts.audio = true;
     } else if (arg === '--crf') {
       const val = parseInt(argv[++i], 10);
-      if (Number.isNaN(val) || val < 0 || val > 51) {
-        fail(`--crf must be an integer 0-51 (got "${argv[i]}")`);
+      if (Number.isNaN(val) || val < 0 || val > MAX_CRF) {
+        fail(`--crf must be an integer 0-${MAX_CRF} (got "${argv[i]}"). Above ${MAX_CRF}, screen text starts to blur.`);
       }
       opts.crf = val;
     } else if (arg.startsWith('--')) {
@@ -82,7 +98,7 @@ function printHelp() {
       '',
       '  Options:',
       '    --audio        Keep the audio track (AAC ~96k). Default: drop audio.',
-      '    --crf <n>      Quality 0-51, lower = better/larger. Default: 26.',
+      '    --crf <n>      Quality 0-26, lower = better/larger. Default and maximum: 26.',
       '    --help         Show this help.',
       '',
     ].join('\n')
@@ -146,6 +162,18 @@ function buildFfmpegArgs(srcPath, tmpPath, opts) {
   return args;
 }
 
+// SSIM of the compressed clip against its source (1 = identical), or null if ffmpeg
+// can't compare them. Both are scaled to the source's size, so a size change can't break it.
+function measureSsim(compressedPath, srcPath) {
+  const result = spawnSync(
+    ffmpegPath,
+    ['-hide_banner', '-i', compressedPath, '-i', srcPath, '-lavfi', '[0:v][1:v]scale2ref[a][b];[a][b]ssim', '-f', 'null', '-'],
+    { stdio: ['ignore', 'ignore', 'pipe'] },
+  );
+  const match = String(result.stderr).match(/SSIM [^\n]*All:([\d.]+)/);
+  return result.status === 0 && match ? Number(match[1]) : null;
+}
+
 // Returns 'compressed' | 'skipped' | 'no-gain' | 'failed'
 function compressOne(srcPath, opts) {
   const dir = path.dirname(srcPath);
@@ -164,13 +192,31 @@ function compressOne(srcPath, opts) {
   const inputSize = fs.statSync(srcPath).size;
   const tmpPath = path.join(dir, `${base}.compressing.mp4`);
 
-  const result = spawnSync(ffmpegPath, buildFfmpegArgs(srcPath, tmpPath, opts), { stdio: ['ignore', 'ignore', 'pipe'] });
-
-  if (result.status !== 0) {
-    if (fs.existsSync(tmpPath)) fs.rmSync(tmpPath);
-    console.error(`  ✗  ${rel} — ffmpeg failed`);
-    if (result.stderr) console.error(String(result.stderr).trim().split('\n').slice(-3).join('\n'));
+  // Encode, then step the CRF down until the result meets the quality floor.
+  let crf = opts.crf,
+    ssim = null;
+  for (;;) {
+    const result = spawnSync(ffmpegPath, buildFfmpegArgs(srcPath, tmpPath, { ...opts, crf }), { stdio: ['ignore', 'ignore', 'pipe'] });
+    if (result.status !== 0) {
+      if (fs.existsSync(tmpPath)) fs.rmSync(tmpPath);
+      console.error(`  ✗  ${rel} — ffmpeg failed`);
+      if (result.stderr) console.error(String(result.stderr).trim().split('\n').slice(-3).join('\n'));
+      return 'failed';
+    }
+    ssim = measureSsim(tmpPath, srcPath);
+    if (ssim === null || ssim >= SSIM_FLOOR || crf - CRF_STEP < MIN_CRF) break;
+    console.log(`     ${rel} — SSIM ${ssim.toFixed(4)} at CRF ${crf} is below ${SSIM_FLOOR}, retrying at CRF ${crf - CRF_STEP}`);
+    crf -= CRF_STEP;
+  }
+  if (ssim === null) {
+    fs.rmSync(tmpPath);
+    console.error(`  ✗  ${rel} — could not measure quality (SSIM); left unchanged`);
     return 'failed';
+  }
+  if (ssim < SSIM_FLOOR) {
+    fs.rmSync(tmpPath);
+    console.log(`  =  ${rel} — SSIM ${ssim.toFixed(4)} even at CRF ${crf}, below the ${SSIM_FLOOR} floor; left unchanged`);
+    return 'no-gain';
   }
 
   const outputSize = fs.statSync(tmpPath).size;
@@ -193,7 +239,9 @@ function compressOne(srcPath, opts) {
   fs.renameSync(tmpPath, finalPath);
 
   const pct = (100 * (1 - outputSize / inputSize)).toFixed(0);
-  console.log(`  ✓  ${rel} — ${fmtMB(inputSize)} → ${fmtMB(outputSize)} (−${pct}%)  [original kept as ${path.basename(rawPath)}]`);
+  console.log(
+    `  ✓  ${rel} — ${fmtMB(inputSize)} → ${fmtMB(outputSize)} (−${pct}%), CRF ${crf}, SSIM ${ssim.toFixed(4)}  [original kept as ${path.basename(rawPath)}]`,
+  );
   return 'compressed';
 }
 
