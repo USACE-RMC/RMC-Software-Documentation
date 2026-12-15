@@ -88,9 +88,10 @@ cards defines the feature. <TableReference tableKey="dst-users-guide-table-dam-i
       'Diaphragm Filter Around Conduit',
       'Downstream Slope Protection',
       'Cover',
-      'Riprap D<sub>50</sub>',
+      'D<sub>50</sub>',
+      'Thickness',
     ],
-    ['—', '—', '—', '—', 'ft or m', '—', 'ft or m', '—', '—', '—', 'in'],
+    ['—', '—', '—', '—', 'ft or m', '—', 'ft or m', '—', '—', '—', 'in', 'ft'],
     [
       'Optional',
       'Optional',
@@ -102,6 +103,7 @@ cards defines the feature. <TableReference tableKey="dst-users-guide-table-dam-i
       'Conditional: conduit selected',
       'Optional',
       'Conditional: slope protection selected',
+      'Conditional: Cover is Riprap',
       'Conditional: Cover is Riprap',
     ],
     [
@@ -116,6 +118,7 @@ cards defines the feature. <TableReference tableKey="dst-users-guide-table-dam-i
       'Cover on the downstream face. Leave the card unselected when the face is unprotected.',
       'Good Grass Cover, Average Grass Cover, Poor Grass Cover or Riprap. The information icon defines the grass cover classes.',
       'The median riprap stone size. Greater than zero.',
+      'The thickness of the riprap layer, measured perpendicular to the slope. Greater than zero. FM 01 uses it to model removal of the riprap.',
     ],
   ]}
 />
@@ -372,11 +375,11 @@ slopes also appear in a note at the top of the section.
   ]}
 />
 
-The information icons on the fields describe how PFM-02 uses the slopes.
+The information icons on the fields describe how FM 02 uses the slopes.
 
-### PFM-02 Locations
+### FM 02 Locations
 
-The abutment slopes also decide where PFM-02 is evaluated. When the slopes or benches change, DST updates the PFM-02 locations to match (see
+The abutment slopes also decide where FM 02 is evaluated. When the slopes or benches change, DST updates the FM 02 locations to match (see
 [Locations](./352-pfm-02.mdx#locations)):
 
 - **Abutments.** An abutment whose top slope is between 15° and 65° is a location, **Left Abutment** or **Right Abutment**.
@@ -384,11 +387,11 @@ The abutment slopes also decide where PFM-02 is evaluated. When the slopes or be
 - **Cutoff walls.** When the cutoff or seepage barrier wall is marked **At crest** and Failure Mode Screening question 7a says it ties into an
   abutment, DST hides that abutment's locations. They return, with their inputs, if question 7a is revised and the wall does not tie into the abutment.
 
-DST adds new locations only while PFM-02 is selected for evaluation. When no abutment or bench yields a location, PFM-02 keeps a single location,
+DST adds new locations only while FM 02 is selected for evaluation. When no abutment or bench yields a location, FM 02 keeps a single location,
 **Location 1**, that the team describes itself.
 
 :::caution
-Moving a top slope outside 15° to 65° deletes that abutment's PFM-02 location with its inputs and results. Deleting a bench deletes the location of
+Moving a top slope outside 15° to 65° deletes that abutment's FM 02 location with its inputs and results. Deleting a bench deletes the location of
 that side's last bench. The benches below move up a number and take over the locations and inputs of their new numbers.
 :::
 
@@ -411,7 +414,10 @@ then errors, then warnings.
   headers={[[{ value: 'Section' }, { value: 'Severity' }, { value: 'Message' }]]}
   columns={[
     [
-      { value: 'Embankment Features', rowSpan: 7 },
+      { value: 'Embankment Features', rowSpan: 10 },
+      '',
+      '',
+      '',
       '',
       '',
       '',
@@ -448,8 +454,11 @@ then errors, then warnings.
       'Required input',
       'Required input',
       'Required input',
+      'Required input',
       'Error',
       'Error',
+      'Error',
+      'Warning',
       'Required input',
       'Required input',
       'Required input',
@@ -480,8 +489,11 @@ then errors, then warnings.
       'Provide the base elevation of the conduit through the embankment.',
       'Select the downstream slope protection cover.',
       'Provide the riprap D50 for downstream slope protection.',
+      'Provide the riprap thickness for downstream slope protection.',
       'Select a listed downstream slope protection cover.',
       'Downstream slope protection: riprap D50 must be greater than zero.',
+      'Downstream slope protection: riprap thickness must be greater than zero.',
+      'Downstream slope protection: the riprap thickness is less than the D50. Check both values.',
       'Add at least one embankment material.',
       'Select the material type for [material].',
       'Indicate whether [material] contains dispersive soils.',
@@ -611,7 +623,7 @@ and the page is verified. Warnings do not block submission.
       ),
     },
     {
-      title: 'A PFM-02 location disappeared',
+      title: 'An FM 02 location disappeared',
       child: (
         <>
           <p>
